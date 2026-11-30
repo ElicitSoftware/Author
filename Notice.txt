@@ -1,6 +1,6 @@
 
 Lists of 15 third-party dependencies.
-     (Apache License Version 2.0) Vaadin Quarkus Extension (com.vaadin:vaadin-quarkus-extension:25.3.5 - https://vaadin.com/vaadin-quarkus-extension-parent/vaadin-quarkus-extension)
+     (Apache License Version 2.0) Vaadin Quarkus Extension (com.vaadin:vaadin-quarkus-extension:25.3.7 - https://vaadin.com/vaadin-quarkus-extension-parent/vaadin-quarkus-extension)
      (The Apache Software License, Version 2.0) Quarkus - ArC - Runtime (io.quarkus:quarkus-arc:3.40.1.2 - https://github.com/quarkusio/quarkus)
      (The Apache Software License, Version 2.0) Quarkus - Container Image - Docker (io.quarkus:quarkus-container-image-docker:3.40.1.2 - https://github.com/quarkusio/quarkus)
      (The Apache Software License, Version 2.0) Quarkus - Hibernate ORM with Panache - Runtime (io.quarkus:quarkus-hibernate-orm-panache:3.40.1.2 - https://github.com/quarkusio/quarkus)

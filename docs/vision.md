@@ -123,7 +123,7 @@ survey updates the same rows at every site instead of installing a second copy.
 - **Stack (do not deviate without explicit approval):**
   - Java 25
   - Quarkus 3.40.1.2 LTS
-  - Vaadin 25.3.5 (Flow / server-side UI)
+  - Vaadin 25.3.7 (Flow / server-side UI)
   - Hibernate ORM with Panache (JPA) — *not* jOOQ.
   - PostgreSQL. Author runs against **its own** database instance carrying the
     shared `survey` schema. Author owns no production Flyway migrations; the
