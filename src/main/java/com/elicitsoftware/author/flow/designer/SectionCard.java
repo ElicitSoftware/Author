@@ -116,8 +116,9 @@ public class SectionCard extends Div {
                 : getTranslation("sectionCard.aria", node.label(), questionCount.getText()));
         header.add(toggle, glyph, name, questionCount, mountBadge, tagBadge, reportBadge, menu);
         // Single click toggles and selects; double click edits (UC-018 step 1). Told apart on the
-        // client, as QuestionRow does: a debounced single vs. an immediate double, so the board
-        // rebuild after a single click never detaches the header mid-gesture and eats the double.
+        // client: a debounced single vs. an immediate double, so a double click opens the editor
+        // without first expanding and collapsing the element (#181). A question row, which a click
+        // only selects, needs no such wait.
         header.getElement().executeJs(
                 "let t;"
                         + "this.addEventListener('click', function(){ clearTimeout(t); t = setTimeout(function(){ this.dispatchEvent(new CustomEvent('header-toggle')); }.bind(this), 220); });"

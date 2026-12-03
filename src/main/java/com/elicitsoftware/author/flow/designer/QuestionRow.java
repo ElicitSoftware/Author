@@ -114,16 +114,15 @@ public class QuestionRow extends Div {
                 && (payload == DragPayload.RULE || payload == DragPayload.LIST || before.takes(payload)));
 
         add(glyph, label, type, tagBadge, reportBadge, menu);
-        // Single click selects; double click opens the edit screen. The distinction is made on the
-        // client (a debounced single vs. an immediate double) and delivered as two custom events, so
-        // the single-click rebuild never detaches the row mid-gesture and breaks the double click.
-        getElement().executeJs(
-                "let t;"
-                        + "this.addEventListener('click', function(){ clearTimeout(t); t = setTimeout(function(){ this.dispatchEvent(new CustomEvent('row-select')); }.bind(this), 220); });"
-                        + "this.addEventListener('dblclick', function(){ clearTimeout(t); this.dispatchEvent(new CustomEvent('row-edit')); });");
-        getElement().addEventListener("row-select", e -> view.select(node));
-        getElement().addEventListener("row-edit", e -> {
-            if (!node.retired()) {
+        // Single click selects at once; double click opens the edit screen (UC-011). The browser
+        // counts the clicks: the first of a double click selects, the second opens the editor. A
+        // selection changes the board in place (#180), so the row is still there for the second
+        // click (#181). The step and section headers still hold a single click back, because there
+        // it also expands or collapses.
+        addClickListener(e -> {
+            if (e.getClickCount() <= 1) {
+                view.select(node);
+            } else if (e.getClickCount() == 2 && !node.retired()) {
                 view.edit(node);
             }
         });
