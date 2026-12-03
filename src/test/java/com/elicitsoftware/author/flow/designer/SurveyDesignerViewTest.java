@@ -29,6 +29,7 @@ import com.elicitsoftware.model.QuestionType;
 import com.elicitsoftware.model.Survey;
 import com.elicitsoftware.test.PostgresTestResource;
 import com.vaadin.browserless.quarkus.QuarkusBrowserlessTest;
+import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.Html;
@@ -139,6 +140,32 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
         crumbs = view.breadcrumb.getChildren().map(c -> c.getElement().getText()).reduce("", String::concat);
         assertTrue(crumbs.contains(view.getTranslation("surveyDesignerView.crumb.question", "FixtureQ2")), crumbs);
         assertTrue(view.lanes.get(0).cards.get(0).isOpen(), "the selected question's card stays open");
+    }
+
+    @Test
+    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    void aQuestionRowSelectsOnTheFirstClickAndEditsOnTheSecond() {
+        // UC-011 trigger, #181: a click on a question row selects it at once, with no wait to rule
+        // out a double click; the second click of a double click opens the question's editor.
+        SurveyDesignerView view = open(fixture());
+        view.toggleAndSelect(view.lanes.get(0).node());
+        view.toggleAndSelect(view.lanes.get(0).cards.get(0).node());
+        QuestionRow row = view.lanes.get(0).cards.get(0).rows.get(1);
+
+        ComponentUtil.fireEvent(row, click(row, 1));
+        assertTrue(view.isSelected(row.node()), "the first click selects the row");
+        assertEquals("true", row.getElement().getAttribute("aria-selected"));
+        assertTrue(find(QuestionDialog.class).all().isEmpty(), "a single click opens no editor");
+
+        ComponentUtil.fireEvent(row, click(row, 2));
+        QuestionDialog dialog = find(QuestionDialog.class).single();
+        assertTrue(dialog.isOpened(), "the second click of a double click opens the question's editor");
+        assertTrue(view.isSelected(row.node()), "the row stays selected behind the editor");
+    }
+
+    /** A browser click on {@code component}; {@code count} is the click's place in a double click. */
+    private static ClickEvent<Component> click(Component component, int count) {
+        return new ClickEvent<>(component, true, 0, 0, 0, 0, count, 0, false, false, false, false);
     }
 
     @Test
