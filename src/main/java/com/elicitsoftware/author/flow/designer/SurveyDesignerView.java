@@ -124,6 +124,17 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     // of the same number never collide. Steps have a null assignmentId, so they key on the step id.
     final Set<String> openNodes = new HashSet<>();
 
+    /**
+     * What the preview shows beside the selection, read with the board and dropped by every
+     * {@link #render()}, so a selection reads nothing again (Author#179).
+     */
+    private record PreviewData(Map<Integer, Question> questions, Map<Integer, List<String>> optionTexts,
+                               TokenSamples samples, Set<String> ruleShown) {
+    }
+
+    /** The preview's data as of the last render; {@code null} until the preview first needs it. */
+    private PreviewData previewData;
+
     final Div breadcrumb = new Div();
     final Div board = new Div();
     final Checkbox showRemoved = new Checkbox();
@@ -165,7 +176,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         showRules.addValueChangeListener(e -> render());
         showPreview.addValueChangeListener(e -> {
             preview.setVisible(Boolean.TRUE.equals(e.getValue()));
-            refreshPreview(currentQuestions());
+            refreshPreview(null, null);
         });
         split.addClassName("designer-split");
         split.add(board, preview);
@@ -306,17 +317,52 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         }
     }
 
+    /**
+     * Redraws everything from the survey: the board, the panels, the preview and the drawer tree.
+     * Run after anything that changes the survey or the board's makeup; a selection or an
+     * expand/collapse runs {@link #showSelection()} instead.
+     */
     private void render() {
         rebuildBoard();
         Map<Integer, Question> questions = currentQuestions();
-        refreshToolbox(questions);
-        refreshPreview(questions);
+        Map<Integer, List<String>> optionTexts = survey == null ? Map.of() : listService.optionTexts(survey.id);
+        refreshToolbox(questions, optionTexts);
+        previewData = null;
+        refreshPreview(questions, optionTexts);
         updateBreadcrumb();
         syncAddress();
         mainLayout().ifPresent(layout -> {
             layout.refreshStructureTree(); // the drawer tree reads the same tables; keep it in step (UC-006 BR-003)
             layout.syncWith(this);
         });
+    }
+
+    /**
+     * Shows a new selection or expansion on the board as it is (Author#179): the lanes, cards and
+     * rows are built whether open or not, so only their open state and selection mark change.
+     * Then what follows the selection -- the rules' anchor, the preview, the breadcrumb, the
+     * address and the drawer tree's highlight (UC-006 BR-003). Nothing is read from the survey;
+     * the panels and the drawer tree's contents do not depend on the selection.
+     */
+    private void showSelection() {
+        if (lanes.isEmpty() && tree != null && !tree.roots().isEmpty()) {
+            render();
+            return;
+        }
+        for (StepLane lane : lanes) {
+            lane.show(isOpen(lane.node()), isSelected(lane.node()));
+            for (SectionCard card : lane.cards) {
+                card.show(isOpen(card.node()), isSelected(card.node()));
+                for (QuestionRow row : card.rows) {
+                    row.showSelected(isSelected(row.node()));
+                }
+            }
+        }
+        overlay.setSelectedAnchor(anchorOf(selected));
+        refreshPreview(null, null);
+        updateBreadcrumb();
+        syncAddress();
+        mainLayout().ifPresent(layout -> layout.syncWith(this));
     }
 
     private void rebuildBoard() {
@@ -517,7 +563,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     public void select(StructureNode node) {
         selected = node;
         openAncestors(node);
-        render();
+        showSelection();
     }
 
 
@@ -533,8 +579,9 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     }
 
     /**
-     * Bring the selected card into view. The board was just rebuilt, so this runs after the new
-     * DOM is attached; it looks only inside the board, since the preview tags its boxes alike.
+     * Bring the selected card into view. This runs after the board's changes reach the client,
+     * whether it was rebuilt or only reopened; it looks only inside the board, since the preview
+     * tags its boxes alike.
      */
     private void scrollToSelected() {
         if (selected == null) {
@@ -558,7 +605,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         }
         selected = node;
         openAncestors(node.parent());
-        render();
+        showSelection();
     }
 
     /** A drag of a list from the drawer: only the question rows take it (UC-014 step 6). */
@@ -846,7 +893,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     }
 
     /** The Lists, Sections and Questions panels read the same tables as the board; keep them in step. */
-    private void refreshToolbox(Map<Integer, Question> questions) {
+    private void refreshToolbox(Map<Integer, Question> questions, Map<Integer, List<String>> optionTexts) {
         if (toolbox == null || survey == null || tree == null) {
             return;
         }
@@ -871,7 +918,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         String needsQuestion = tree.all().stream().anyMatch(n -> n.kind() == StructureNode.Kind.QUESTION && current(n)) ? null
                 : Objects.requireNonNullElseGet(needsSection, () -> getTranslation("designer.needsQuestion"));
         palette.offer(needsStep, needsSection, needsQuestion);
-        toolbox.lists.refresh(this, listService.lists(survey.id), listService.optionCounts(survey.id), users, listService.optionTexts(survey.id),
+        toolbox.lists.refresh(this, listService.lists(survey.id), listService.optionCounts(survey.id), users, optionTexts,
                 needsQuestion);
         // UC-006 BR-003a: the panels are the survey's contents, so they hold the elements the board
         // cannot draw -- a section in no step, a question in no section.
@@ -889,18 +936,30 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         return true;
     }
 
-    /** The right-hand pane: the selection as a respondent sees it, rebuilt with the board. */
-    private void refreshPreview(Map<Integer, Question> questions) {
+    /**
+     * The right-hand pane: the selection as a respondent sees it. Its data is read the first time
+     * the pane needs it after a render and reused for every selection until the next one.
+     *
+     * @param questions   the current questions when the caller has just read them, else {@code null}
+     * @param optionTexts the lists' option texts when the caller has just read them, else {@code null}
+     */
+    private void refreshPreview(Map<Integer, Question> questions, Map<Integer, List<String>> optionTexts) {
         if (survey == null || tree == null || !preview.isVisible()) {
             return;
         }
-        Set<String> ruleShown = new HashSet<>();
-        for (RelationshipQuery.RuleEdge edge : relationshipQuery.edges(survey.id, false)) {
-            if ("SHOW".equals(edge.action())) {
-                ruleShown.add(edge.target());
+        if (previewData == null) {
+            Set<String> ruleShown = new HashSet<>();
+            for (RelationshipQuery.RuleEdge edge : relationshipQuery.edges(survey.id, false)) {
+                if ("SHOW".equals(edge.action())) {
+                    ruleShown.add(edge.target());
+                }
             }
+            previewData = new PreviewData(questions != null ? questions : currentQuestions(),
+                    optionTexts != null ? optionTexts : listService.optionTexts(survey.id),
+                    TokenSamples.load(survey.id), ruleShown);
         }
-        preview.show(this, selected, questions, listService.optionTexts(survey.id), TokenSamples.load(survey.id), ruleShown);
+        preview.show(this, selected, previewData.questions(), previewData.optionTexts(), previewData.samples(),
+                previewData.ruleShown());
     }
 
     // ---- lists (UC-014) ------------------------------------------------------------------------

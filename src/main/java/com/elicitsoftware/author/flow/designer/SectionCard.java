@@ -175,4 +175,23 @@ public class SectionCard extends Div {
     public boolean isOpen() {
         return body.isVisible();
     }
+
+    /**
+     * Shows the card open or closed, selected or not, in place: a selection redraws no card
+     * (Author#179). The question rows are built with the card whether it is open or not.
+     *
+     * @param open     whether the question rows show
+     * @param selected whether the section is the selected element
+     */
+    void show(boolean open, boolean selected) {
+        setClassName("open", open);
+        toggle.setIcon(open ? VaadinIcon.ANGLE_DOWN : VaadinIcon.ANGLE_RIGHT);
+        header.getElement().setAttribute("aria-expanded", String.valueOf(open));
+        body.setVisible(open);
+        if (selected) {
+            getElement().setAttribute("aria-selected", "true");
+        } else {
+            getElement().removeAttribute("aria-selected");
+        }
+    }
 }

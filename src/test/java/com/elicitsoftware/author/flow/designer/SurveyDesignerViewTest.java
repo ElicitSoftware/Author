@@ -45,6 +45,8 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -55,6 +57,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
@@ -136,6 +139,49 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
         crumbs = view.breadcrumb.getChildren().map(c -> c.getElement().getText()).reduce("", String::concat);
         assertTrue(crumbs.contains(view.getTranslation("surveyDesignerView.crumb.question", "FixtureQ2")), crumbs);
         assertTrue(view.lanes.get(0).cards.get(0).isOpen(), "the selected question's card stays open");
+    }
+
+    @Test
+    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    void selectingAndExpandingRedrawNothingAndReadNothing() {
+        // UC-006 BR-003, Author#179: a selection or an expand/collapse changes the board in place,
+        // and the breadcrumb, preview and drawer follow it without reading the survey again.
+        SurveyDesignerView view = open(fixture());
+        StepLane lane = view.lanes.get(0);
+        SectionCard card = lane.cards.get(0);
+
+        Statistics statistics = em.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+        boolean wasEnabled = statistics.isStatisticsEnabled();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        try {
+            view.toggleAndSelect(lane.node());
+            assertTrue(lane.isOpen() && lane.hasClassName("open"), "the lane opens in place");
+            assertEquals("true", lane.header.getElement().getAttribute("aria-expanded"));
+            assertEquals("true", lane.getElement().getAttribute("aria-selected"));
+
+            view.toggleAndSelect(card.node());
+            assertTrue(card.isOpen(), "the card opens in place");
+            assertNull(lane.getElement().getAttribute("aria-selected"), "the selection mark leaves the lane");
+            assertEquals("true", card.getElement().getAttribute("aria-selected"));
+
+            QuestionRow row = card.rows.get(1);
+            view.select(row.node());
+            assertEquals("true", row.getElement().getAttribute("aria-selected"));
+            assertNull(card.getElement().getAttribute("aria-selected"));
+            String crumbs = view.breadcrumb.getChildren().map(c -> c.getElement().getText()).reduce("", String::concat);
+            assertTrue(crumbs.contains(view.getTranslation("surveyDesignerView.crumb.question", "FixtureQ2")), crumbs);
+
+            view.toggleAndSelect(lane.node());
+            assertFalse(lane.isOpen() || lane.hasClassName("open"), "the lane closes in place");
+            assertEquals("false", lane.header.getElement().getAttribute("aria-expanded"));
+
+            assertSame(lane, view.lanes.get(0), "no lane was rebuilt");
+            assertSame(card, view.lanes.get(0).cards.get(0), "no card was rebuilt");
+            assertEquals(0, statistics.getPrepareStatementCount(), "nothing was read from the survey");
+        } finally {
+            statistics.setStatisticsEnabled(wasEnabled);
+        }
     }
 
     @Test
