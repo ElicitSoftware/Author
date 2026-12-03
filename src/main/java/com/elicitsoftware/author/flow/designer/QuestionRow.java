@@ -138,4 +138,17 @@ public class QuestionRow extends Div {
     public StructureNode node() {
         return node;
     }
+
+    /**
+     * Shows the row selected or not, in place: a selection redraws no row (Author#179).
+     *
+     * @param selected whether the question is the selected element
+     */
+    void showSelected(boolean selected) {
+        if (selected) {
+            getElement().setAttribute("aria-selected", "true");
+        } else {
+            getElement().removeAttribute("aria-selected");
+        }
+    }
 }

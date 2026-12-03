@@ -166,4 +166,23 @@ public class StepLane extends Div {
     public boolean isOpen() {
         return body.isVisible();
     }
+
+    /**
+     * Shows the lane open or closed, selected or not, in place: a selection redraws no lane
+     * (Author#179). The cards are built with the lane whether it is open or not.
+     *
+     * @param open     whether the section cards show
+     * @param selected whether the step is the selected element
+     */
+    void show(boolean open, boolean selected) {
+        setClassName("open", open);
+        toggle.setIcon(open ? VaadinIcon.ANGLE_DOWN : VaadinIcon.ANGLE_RIGHT);
+        header.getElement().setAttribute("aria-expanded", String.valueOf(open));
+        body.setVisible(open);
+        if (selected) {
+            getElement().setAttribute("aria-selected", "true");
+        } else {
+            getElement().removeAttribute("aria-selected");
+        }
+    }
 }
