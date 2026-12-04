@@ -57,9 +57,12 @@
 **Trigger:** The person chooses Sign out (step 5)  
 **Flow:**
 
-1. The system ends the Author session and returns to the start page.
-2. The proxy still signs the person in on the next request, as it does for every application behind it; signing out of the proxy is the proxy's own business.
-3. Use case ends.
+1. The system ends the Author session.
+2. When the site has named its gatekeeper's sign-out address, the system sends the browser there and the gatekeeper ends its own sign-in (BR-008); use case ends.
+3. Otherwise the system marks this browser as signed out and shows a page saying the person has signed out, with a way to sign in again (BR-006).
+4. While the browser is marked signed out, the system ignores the header the proxy still sends and shows that page on any request.
+5. The person chooses to sign in again; the system removes the mark, and the next request is signed in from the header (step 3).
+6. Use case ends.
 
 ## Postconditions
 
@@ -94,12 +97,25 @@ Without `ELICIT_AUTH_HEADER` the header is ignored, whatever a request carries.
 
 While the header is named and the trusted proxies are still the shipped default (loopback and every private range), Author writes a warning at start and the System overview shows it, because any machine in those ranges could name a user.
 
+### BR-006: Signing out is honoured even though the header keeps coming
+
+A gatekeeper such as a basic-authentication proxy has no sign-out of its own and keeps sending the header. After signing out, Author ignores it for that browser until the person chooses to sign in again, so Sign out visibly signs the person out. The mark lasts until the browser is closed. It does not end the gatekeeper's sign-in, which remains the site's protection.
+
+### BR-007: The signed-out page names no one
+
+The signed-out page and its way back in are reachable without signing in and show nothing about the person or the surveys.
+
+### BR-008: A gatekeeper's own sign-out takes over
+
+`ELICIT_AUTH_LOGOUT_URL` names the gatekeeper's sign-out address (`/oauth2/sign_out` for oauth2-proxy, for example). When it is set, Sign out sends the browser there and does not mark the browser, because the gatekeeper's sign-in has ended.
+
 ---
 
 ## Reference
 
 Traces to FR-084. Implemented by `ProxyHeaderAuthentication`, `ProxyHeaderIdentityProvider`,
-`TrustedProxies` and `ProxyHeaderConfigSourceFactory` (under `com.elicitsoftware.author.security`).
+`TrustedProxies` and `ProxyHeaderConfigSourceFactory` (under `com.elicitsoftware.author.security`), with
+`ProxySignOutResource` and `LogoutView` for signing out (A4).
 The umbrella's `docker-compose.yml` carries an nginx test proxy behind the `header-auth` profile
 that replicates such a gatekeeper with basic authentication. Verified by `ProxyHeaderSignInTest`,
-`ProxyHeaderOffTest` and `TrustedProxiesTest`.
+`ProxyHeaderOffTest`, `ProxySignOutTest` and `TrustedProxiesTest`.
