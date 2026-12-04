@@ -52,6 +52,14 @@
 1. The system checks the narrower role instead and, when it is missing, shows the access-restricted page.
 2. Use case ends.
 
+### A4: An author administrator without the authoring role
+
+**Trigger:** The session does not hold `elicit_author` but holds `elicit_author_admin` (step 5)  
+**Flow:**
+
+1. The system takes the author administrator to the list of users (UC-055) instead of the access-restricted page, where they can give themselves or others the authoring role in the `DATABASE` mode.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
