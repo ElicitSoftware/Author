@@ -1322,6 +1322,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `oidcDiagnosticsView.signIn.provider` | identity provider | Authorization page · value of Signed In Through | 30 |  |
 | `oidcDiagnosticsView.signIn.header` | trusted proxy header {0} | Authorization page · value of Signed In Through (a proxy in front of Author signed the person in) | 40 | params: {0} = a header name such as X-Forwarded-User, stays as it is |
 | `systemOverviewView.proxyHeader.broadTrust` | {0} is set while the trusted proxies are still the default (loopback and every private range): any machine there can name a user. Set {1} to the proxy''s address. | System overview · warning badge | 220 | params: {0} and {1} = environment variable names, stay as they are |
+| `signedOutPage.title` | Signed out | Signed-out page (behind a trusted proxy) · heading and browser tab title | 30 |  |
+| `signedOutPage.message` | You have signed out of Author. The sign-in in front of it may still remember you: close the browser to sign out of that too, or sign in again here. | Signed-out page · paragraph; the sign-in in front of it is the site's gatekeeper, such as a password prompt | 240 |  |
+| `signedOutPage.signInAgain` | Sign in again | Signed-out page · button | 25 |  |
 
 ## English source file
 
@@ -2578,4 +2581,7 @@ oidcDiagnosticsView.signIn=Signed In Through: {0}
 oidcDiagnosticsView.signIn.provider=identity provider
 oidcDiagnosticsView.signIn.header=trusted proxy header {0}
 systemOverviewView.proxyHeader.broadTrust={0} is set while the trusted proxies are still the default (loopback and every private range): any machine there can name a user. Set {1} to the proxy''s address.
+signedOutPage.title=Signed out
+signedOutPage.message=You have signed out of Author. The sign-in in front of it may still remember you: close the browser to sign out of that too, or sign in again here.
+signedOutPage.signInAgain=Sign in again
 ```

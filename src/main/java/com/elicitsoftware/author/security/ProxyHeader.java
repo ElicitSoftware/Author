@@ -36,8 +36,17 @@ public class ProxyHeader {
     /** {@value #SIGN_IN_ATTRIBUTE} for a session signed in through the proxy's header. */
     public static final String SIGN_IN_HEADER = "proxy header";
 
+    /**
+     * The cookie that marks a browser as signed out (UC-058 A4, BR-006). While it is present the
+     * header is ignored; it lasts until the browser is closed.
+     */
+    public static final String SIGNED_OUT_COOKIE = "elicit-signed-out";
+
     @ConfigProperty(name = "elicit.auth.header")
     Optional<String> configured;
+
+    @ConfigProperty(name = "elicit.auth.logout-url")
+    Optional<String> logoutUrl;
 
     @Inject
     TrustedProxies trustedProxies;
@@ -61,6 +70,15 @@ public class ProxyHeader {
      */
     public Optional<String> name() {
         return configured.map(String::strip).filter(n -> !n.isEmpty());
+    }
+
+    /**
+     * The gatekeeper's own sign-out address (UC-058 BR-008).
+     *
+     * @return the address, or empty when the site named none
+     */
+    public Optional<String> logoutUrl() {
+        return logoutUrl.map(String::strip).filter(u -> !u.isEmpty());
     }
 
     /**

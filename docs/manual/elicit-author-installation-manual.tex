@@ -308,8 +308,14 @@ from an address in \opt{ELICIT_TRUSTED_PROXIES}, judged by the connection itself
 gets exactly the roles assigned under \ui{Access} > \ui{Users}; the header never carries a role.
 \ui{System} > \ui{Authorization} reads \ui{Signed In Through: trusted proxy header
 X-Forwarded-User}. Have the gatekeeper replace any copy of the header a browser sends, and name
-the first author administrator in \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}. Signing out of Author ends
-its session only; the gatekeeper keeps its own.
+the first author administrator in \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}.
+
+A gatekeeper keeps sending the header after Author's session ends. If it has a sign-out address
+of its own (\val{/oauth2/sign_out} for oauth2-proxy), name it in \opt{ELICIT_AUTH_LOGOUT_URL} and
+\ui{Logout} goes there. Otherwise \ui{Logout} marks the browser signed out: Author ignores the
+header there and shows a page with \ui{Sign in again} until the person chooses it or closes the
+browser. Neither ends a basic-authentication gatekeeper's own sign-in, which stays the site's
+protection.
 
 \begin{elicitsecurity}
 The trusted proxies default to loopback and every private range, so any machine there could name
@@ -552,6 +558,9 @@ administrator in \val{DATABASE} mode. Environment variable
 \opt{elicit.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
 signed-in username, such as \val{X-Forwarded-User}; set, the identity provider is not used
 (Section~\ref{sec:proxyheader}). Environment variable \opt{ELICIT_AUTH_HEADER}. \\
+\opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address,
+which \ui{Logout} sends the browser to; unset, Author marks the browser signed out instead.
+Environment variable \opt{ELICIT_AUTH_LOGOUT_URL}. \\
 \end{settings}
 
 \subsection{Authoring}
