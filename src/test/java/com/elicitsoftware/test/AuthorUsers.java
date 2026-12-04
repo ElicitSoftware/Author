@@ -80,10 +80,13 @@ public final class AuthorUsers {
     }
 
     private static void removeNow(String username) {
+        // Bulk deletes run at once, so a user put back in the same transaction does not collide
+        // with the row being replaced (Hibernate would otherwise flush the insert first).
         AuthorUser existing = AuthorUser.findByUsername(username);
         if (existing != null) {
             AuthorUserRole.delete("id.userId", existing.id);
-            existing.delete();
+            AuthorUser.delete("id", existing.id);
+            AuthorUser.getEntityManager().clear();
         }
     }
 }

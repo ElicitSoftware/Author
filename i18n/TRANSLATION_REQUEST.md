@@ -1318,6 +1318,10 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.access.userGone` | That user no longer exists. | User page · error | 50 |  |
 | `error.access.unknownRole` | Only elicit_author and elicit_author_admin can be assigned. | User page · error; the two role names stay as they are | 80 |  |
 | `error.access.lastAdministrator` | This is the only active author administrator. Give another user elicit_author_admin first. | User page · error; elicit_author_admin is a role name and stays as it is | 130 |  |
+| `oidcDiagnosticsView.signIn` | Signed In Through: {0} | Authorization page · label in a monospace block | 40 | params: {0} = one of the two oidcDiagnosticsView.signIn.* values |
+| `oidcDiagnosticsView.signIn.provider` | identity provider | Authorization page · value of Signed In Through | 30 |  |
+| `oidcDiagnosticsView.signIn.header` | trusted proxy header {0} | Authorization page · value of Signed In Through (a proxy in front of Author signed the person in) | 40 | params: {0} = a header name such as X-Forwarded-User, stays as it is |
+| `systemOverviewView.proxyHeader.broadTrust` | {0} is set while the trusted proxies are still the default (loopback and every private range): any machine there can name a user. Set {1} to the proxy''s address. | System overview · warning badge | 220 | params: {0} and {1} = environment variable names, stay as they are |
 
 ## English source file
 
@@ -2570,4 +2574,8 @@ error.access.usernameTaken=A user named {0} already exists.
 error.access.userGone=That user no longer exists.
 error.access.unknownRole=Only elicit_author and elicit_author_admin can be assigned.
 error.access.lastAdministrator=This is the only active author administrator. Give another user elicit_author_admin first.
+oidcDiagnosticsView.signIn=Signed In Through: {0}
+oidcDiagnosticsView.signIn.provider=identity provider
+oidcDiagnosticsView.signIn.header=trusted proxy header {0}
+systemOverviewView.proxyHeader.broadTrust={0} is set while the trusted proxies are still the default (loopback and every private range): any machine there can name a user. Set {1} to the proxy''s address.
 ```

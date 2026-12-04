@@ -210,6 +210,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         assertTrue(info.contains("Has elicit_author_admin: true"), info);
         assertTrue(info.contains("Has elicit_author: false"), info);
         assertTrue(info.contains("Authorization Mode: OIDC"), "UC-038 BR-003: the mode is named: " + info);
+        assertTrue(info.contains("Signed In Through: identity provider"), "UC-058: " + info);
         assertEquals("Authorization", view.getTranslation("mainLayout.nav.systemOidc"), "the menu item names the page as its heading does");
         assertEquals("**cdef", OidcDiagnosticsView.maskToken("abcdef", false));
         assertEquals("********wxyz", OidcDiagnosticsView.maskToken("abcdefghwxyz", false));

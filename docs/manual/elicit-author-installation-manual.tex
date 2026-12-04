@@ -288,6 +288,38 @@ the only active user who holds it.
 The same page exists in \val{OIDC} mode, without the roles: it shows who has signed in to
 Author holding one of its roles and when they were last seen.
 
+\subsection{Behind a gatekeeper of the site's own}
+\label{sec:proxyheader}
+
+Many sites already put something in front of every application: an identity-aware proxy, an
+htaccess or LDAP check, an OIDC proxy such as oauth2-proxy. Author can rely on it instead of an
+identity provider of its own. The gatekeeper signs people in and passes the username on in a
+header; name that header in \opt{ELICIT_AUTH_HEADER}, with \opt{ELICIT_AUTHORIZATION} set to
+\val{DATABASE}:
+
+\begin{elicitcmd}
+ELICIT_AUTH_HEADER=X-Forwarded-User
+ELICIT_AUTHORIZATION=DATABASE
+ELICIT_TRUSTED_PROXIES=<the gatekeeper's address>
+\end{elicitcmd}
+
+Author then sends nobody to the identity provider. It believes the header only on a connection
+from an address in \opt{ELICIT_TRUSTED_PROXIES}, judged by the connection itself, and the person
+gets exactly the roles assigned under \ui{Access} > \ui{Users}; the header never carries a role.
+\ui{System} > \ui{Authorization} reads \ui{Signed In Through: trusted proxy header
+X-Forwarded-User}. Have the gatekeeper replace any copy of the header a browser sends, and name
+the first author administrator in \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}. Signing out of Author ends
+its session only; the gatekeeper keeps its own.
+
+\begin{elicitsecurity}
+The trusted proxies default to loopback and every private range, so any machine there could name
+a user. Narrow \opt{ELICIT_TRUSTED_PROXIES} to the gatekeeper; Author warns at start and on the
+\ui{System} overview until it is.
+\end{elicitsecurity}
+
+The umbrella's compose file carries a test gatekeeper of this kind, an nginx with basic
+authentication behind the \val{header-auth} profile, for trying it on the evaluation stack.
+
 \subsection{The bundled example}
 
 The umbrella's Keycloak realm, \file{keycloak/elicit-realm.json}, carries this client, both
@@ -517,6 +549,9 @@ gave no Author role (Section~\ref{sec:localroles}). Environment variable
 \opt{elicit.author.bootstrap-admin} & --- & \chgmay & The username of the first author
 administrator in \val{DATABASE} mode. Environment variable
 \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}. \\
+\opt{elicit.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
+signed-in username, such as \val{X-Forwarded-User}; set, the identity provider is not used
+(Section~\ref{sec:proxyheader}). Environment variable \opt{ELICIT_AUTH_HEADER}. \\
 \end{settings}
 
 \subsection{Authoring}
