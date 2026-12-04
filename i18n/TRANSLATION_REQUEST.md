@@ -914,10 +914,11 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemConnectionsView.result.connected` | connected to {0}:{1} | System connections · check detail | 40 | params: {0} = host, {1} = port |
 | `oidcDiagnosticsView.pageTitle` | OIDC Diagnostics | OIDC diagnostics page · browser tab title | 40 |  |
 | `oidcDiagnosticsView.title` | OIDC | OIDC diagnostics page · page heading; OIDC is a protocol name | 20 | identical |
-| `oidcDiagnosticsView.intro` | The identity the provider handed this session: who signed in, which roles arrived, and whether the authoring role is among them. Tokens are masked. | OIDC diagnostics page · introductory paragraph | 200 |  |
+| `oidcDiagnosticsView.intro` | The identity of this session: who signed in, which roles it holds and where they came from, and whether the authoring role is among them. In the DATABASE authorization mode a role the provider sends still takes precedence, so the source reads database only for someone the provider gave no Author role. Tokens are masked. | OIDC diagnostics page · introductory paragraph; DATABASE is a setting value and stays as it is, database is the role source as the page prints it | 360 |  |
 | `oidcDiagnosticsView.user` | User: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = user name |
 | `oidcDiagnosticsView.isAnonymous` | Is Anonymous: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = true or false |
 | `oidcDiagnosticsView.roles` | Roles: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = list of role names; identical in Romance languages |
+| `oidcDiagnosticsView.authorizationMode` | Authorization Mode: {0} | OIDC diagnostics page · label in a monospace block (where roles may come from) | 40 | params: {0} = OIDC or DATABASE, a setting value that stays as it is |
 | `oidcDiagnosticsView.roleSource` | Role Source: {0} | OIDC diagnostics page · label in a monospace block (where the roles were read from) | 40 | params: {0} = source name |
 | `oidcDiagnosticsView.hasRole` | Has {0}: {1} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = role name, {1} = true or false |
 | `oidcDiagnosticsView.issuer` | Issuer: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = issuer address |
@@ -2165,10 +2166,11 @@ systemConnectionsView.result.noHostPort=address {0} has no host and port
 systemConnectionsView.result.connected=connected to {0}:{1}
 oidcDiagnosticsView.pageTitle=OIDC Diagnostics
 oidcDiagnosticsView.title=OIDC
-oidcDiagnosticsView.intro=The identity the provider handed this session: who signed in, which roles arrived, and whether the authoring role is among them. Tokens are masked.
+oidcDiagnosticsView.intro=The identity of this session: who signed in, which roles it holds and where they came from, and whether the authoring role is among them. In the DATABASE authorization mode a role the provider sends still takes precedence, so the source reads database only for someone the provider gave no Author role. Tokens are masked.
 oidcDiagnosticsView.user=User: {0}
 oidcDiagnosticsView.isAnonymous=Is Anonymous: {0}
 oidcDiagnosticsView.roles=Roles: {0}
+oidcDiagnosticsView.authorizationMode=Authorization Mode: {0}
 oidcDiagnosticsView.roleSource=Role Source: {0}
 oidcDiagnosticsView.hasRole=Has {0}: {1}
 oidcDiagnosticsView.issuer=Issuer: {0}

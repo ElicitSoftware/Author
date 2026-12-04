@@ -209,6 +209,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         assertTrue(info.contains("User: system.admin"), info);
         assertTrue(info.contains("Has elicit_author_admin: true"), info);
         assertTrue(info.contains("Has elicit_author: false"), info);
+        assertTrue(info.contains("Authorization Mode: OIDC"), "UC-038 BR-003: the mode is named: " + info);
         assertEquals("**cdef", OidcDiagnosticsView.maskToken("abcdef", false));
         assertEquals("********wxyz", OidcDiagnosticsView.maskToken("abcdefghwxyz", false));
         assertEquals("abcdef", OidcDiagnosticsView.maskToken("abcdef", true));

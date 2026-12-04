@@ -16,7 +16,7 @@
 ## Main Success Scenario
 
 1. The administrator opens OIDC from the System section.
-2. The system displays the current identity's details: principal name, whether the identity is anonymous, the full set of roles, where the roles came from, whether the authoring and administrator roles are held, the token issuer and email claim, and the identity and access tokens masked to their last four characters.
+2. The system displays the current identity's details: principal name, whether the identity is anonymous, the full set of roles, the authorization mode, where the roles came from, whether the authoring and administrator roles are held, the token issuer and email claim, and the identity and access tokens masked to their last four characters.
 3. The administrator reads the information to diagnose an access issue, typically an author whose token carries no `elicit_author` role.
 
 ## Alternative Flows
@@ -48,6 +48,10 @@ Tokens show only their last four characters unless `elicit.debug.reveal-tokens=t
 ### BR-002: Roles are shown as granted, with their source
 
 The screen reports the roles the session holds, unchanged, so a missing `elicit_author` is visible as such (UC-002), and names where they came from: `oidc` for the identity provider, `database` for Author's own assignments (UC-056).
+
+### BR-003: The authorization mode is shown
+
+The screen names the authorization mode Author runs in, `OIDC` or `DATABASE` (UC-056 BR-002), because the role source alone cannot tell them apart: a session whose roles the provider sent reads `oidc` in both modes (UC-056 BR-001).
 
 ---
 

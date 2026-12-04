@@ -12,6 +12,7 @@ package com.elicitsoftware.author.flow;
  */
 
 import com.elicitsoftware.author.security.AuthorRoles;
+import com.elicitsoftware.author.security.AuthorizationModeConfig;
 import com.elicitsoftware.author.security.RoleSecurityIdentityAugmentor;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
@@ -30,8 +31,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
 /**
- * OIDC diagnostics (UC-038): the current sign-in's principal, roles, where the roles came
- * from, and the tokens masked to their last four characters unless
+ * OIDC diagnostics (UC-038): the current sign-in's principal, roles, the authorization mode and
+ * where the roles came from, and the tokens masked to their last four characters unless
  * {@code elicit.debug.reveal-tokens=true}. Mirrors the Admin console's page.
  */
 @Route(value = "oidc", layout = MainLayout.class)
@@ -42,6 +43,9 @@ public class OidcDiagnosticsView extends VerticalLayout implements HasDynamicTit
 
     @Inject
     SecurityIdentity identity;
+
+    @Inject
+    AuthorizationModeConfig authorizationMode;
 
     @Inject
     @IdToken
@@ -68,6 +72,8 @@ public class OidcDiagnosticsView extends VerticalLayout implements HasDynamicTit
         sb.append(getTranslation("oidcDiagnosticsView.user", identity.getPrincipal().getName())).append('\n');
         sb.append(getTranslation("oidcDiagnosticsView.isAnonymous", String.valueOf(identity.isAnonymous()))).append('\n');
         sb.append(getTranslation("oidcDiagnosticsView.roles", String.valueOf(identity.getRoles()))).append('\n');
+        // UC-038 BR-003: the mode, so DATABASE is visible even for a session whose roles the provider sent.
+        sb.append(getTranslation("oidcDiagnosticsView.authorizationMode", authorizationMode.getMode().name())).append('\n');
         String roleSource = identity.getAttribute(RoleSecurityIdentityAugmentor.ROLE_SOURCE_ATTRIBUTE);
         sb.append(getTranslation("oidcDiagnosticsView.roleSource", String.valueOf(roleSource))).append('\n');
         sb.append(getTranslation("oidcDiagnosticsView.hasRole", AuthorRoles.AUTHOR,
