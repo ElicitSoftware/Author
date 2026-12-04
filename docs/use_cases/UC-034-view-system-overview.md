@@ -18,7 +18,7 @@
 1. The administrator opens Overview from the System section of the navigation.
 2. The system shows what is running: application name, version, build time, active profile and the time since the service started.
 3. The system shows health: the database connection, whether the survey schema is present, a one-line branding summary, and how many outbound targets are configured, each linking to its own screen (UC-035 to UC-037).
-4. The system lists every setting that has no default and must be supplied by the deployment (the database password, the OIDC client secret and the service token) and reports each as present or absent, never its value.
+4. The system lists every setting that has no default and must be supplied by the deployment (the database password, the schema owner's password, the OIDC client secret and the service token) and reports each as present or absent, never its value.
 5. The administrator reads the result and follows a link to the screen that explains a failure.
 
 ## Alternative Flows

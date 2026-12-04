@@ -7,12 +7,17 @@ actor "System Administrator" as admin
 actor "Identity Provider\n(Keycloak/OIDC)" as idp
 actor "Admin App\n(Apply Survey Definition)" as adminapp
 actor "Release Engineer" as releng
+actor "Author Administrator" as authoradmin
 
 rectangle "Elicit Author" {
 
     ' Access (FR-032, FR-033)
     usecase "UC-001\nAuthenticate via OIDC" as UC001
     usecase "UC-002\nRestrict Authoring Access" as UC002
+
+    ' Access management (FR-082, FR-083)
+    usecase "UC-055\nManage Author Users" as UC055
+    usecase "UC-056\nAssign Roles from the Local Database" as UC056
 
     ' Survey Definition Lifecycle (FR-001..FR-009, FR-065)
     usecase "UC-003\nCreate Survey" as UC003
@@ -97,6 +102,13 @@ author --> UC001
 admin --> UC001
 idp --> UC001
 admin --> UC002
+
+' Access management
+authoradmin --> UC055
+authoradmin --> UC056
+admin --> UC056
+UC056 ..> UC001 : <<extend>> roles for an identity the provider gave none
+UC055 ..> UC001 : <<extend>> a user is recorded at first sign-in
 
 ' Survey Definition Lifecycle
 author --> UC003

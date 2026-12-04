@@ -45,9 +45,9 @@
 
 Tokens show only their last four characters unless `elicit.debug.reveal-tokens=true` is set for a debugging session (NFR-014).
 
-### BR-002: Roles are shown as received
+### BR-002: Roles are shown as granted, with their source
 
-The screen reports the roles the identity provider supplied, unchanged, so a missing `elicit_author` is visible as such (UC-002).
+The screen reports the roles the session holds, unchanged, so a missing `elicit_author` is visible as such (UC-002), and names where they came from: `oidc` for the identity provider, `database` for Author's own assignments (UC-056).
 
 ---
 

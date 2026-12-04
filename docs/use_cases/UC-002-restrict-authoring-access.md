@@ -17,7 +17,7 @@
 
 ## Main Success Scenario
 
-1. The system administrator assigns the `elicit_author` role, on the Author client, to a user in the identity provider.
+1. The system administrator assigns the `elicit_author` role, on the Author client, to a user in the identity provider. At a site whose provider does not send Elicit's roles, the role is assigned in Author instead (UC-056).
 2. The user signs in to Author (UC-001).
 3. The system grants the `elicit_author` role to the session.
 4. The user opens an authoring page.
@@ -67,7 +67,7 @@
 
 ### BR-001: Single authoring role
 
-`elicit_author` is the only role that grants authoring access. It is granted explicitly per user; neither `elicit_author_admin` nor `elicit_admin` on any client implies it.
+`elicit_author` is the only role that grants authoring access. It is granted explicitly per user, by the identity provider or by a local assignment (UC-056); neither `elicit_author_admin` nor `elicit_admin` on any client implies it.
 
 ### BR-002: Deny by default
 

@@ -22,7 +22,7 @@
 2. The system detects that the author is not authenticated and redirects to the identity provider.
 3. The author authenticates with the identity provider.
 4. The identity provider returns the author to Author with an identity.
-5. The system reads the roles the identity carries for the Author client and grants exactly those roles; no role is inferred from roles held for other Elicit applications.
+5. The system reads the roles the identity carries for the Author client and grants exactly those roles; no role is inferred from roles held for other Elicit applications. A person who holds an Author role is recorded as a user Author knows (UC-055).
 6. The system restores the page the author originally requested and displays it inside the branded application shell.
 
 ## Alternative Flows
@@ -38,7 +38,7 @@
 
 ### A2: Authenticated but holds no authoring role
 
-**Trigger:** The identity carries none of the Author roles (step 5)  
+**Trigger:** The identity carries none of the Author roles, and the local database supplies none either (UC-056) (step 5)  
 **Flow:**
 
 1. The system signs the author in but grants no authoring role.
@@ -70,7 +70,7 @@
 
 ### BR-001: Roles come only from the Author client
 
-Roles are read from what the identity provider assigns to the `elicit-author` client. Roles held for the Admin or Survey applications, including Admin's `elicit_admin`, do not grant authoring access; nor does Author's own `elicit_author_admin`.
+Roles are read from what the identity provider assigns to the `elicit-author` client. Only where the site has switched on the `DATABASE` authorization mode, and only for an identity the provider gave no Author role, are they read from Author's own assignments instead (UC-056). Roles held for the Admin or Survey applications, including Admin's `elicit_admin`, do not grant authoring access; nor does Author's own `elicit_author_admin`.
 
 ### BR-002: Every authoring route requires authentication
 

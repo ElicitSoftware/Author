@@ -28,8 +28,10 @@ and expresses removals as retirements (`effective_to` closed). See
 - Java 25, Quarkus 3.40.1.2 LTS, Maven build
 - Vaadin 25.3.7 (Flow, server-side UI)
 - Hibernate ORM with Panache (JPA) — **not jOOQ**. Author owns **no
-  production Flyway migrations**; it maps entities onto the `survey` schema that
-  Survey's `db/migration` creates. Tests replay a verbatim mirror of those
+  Flyway migrations of the `survey` schema**; it maps entities onto the schema that
+  Survey's `db/migration` creates. Its own migrations (`src/main/resources/db/migration`,
+  run at start as `elicit_owner`) create only the `author` schema: users, locally
+  assigned roles and survey grants (C-005, C-029). Tests replay a verbatim mirror of Survey's
   scripts (`src/test/resources/db/schema-mirror`, refreshed by
   `scripts/sync-survey-schema.sh`) into a Testcontainers Postgres.
 - PostgreSQL — Author's **own** database carrying the `survey` schema (the
@@ -37,7 +39,9 @@ and expresses removals as retirements (`effective_to` closed). See
   site's database. Connects as `survey_user`.
 - OIDC / Keycloak authorization (matches Admin's setup); client
   `elicit-author`, role `elicit_author` (not implied by `elicit_author_admin`
-  or Admin's `elicit_admin`).
+  or Admin's `elicit_admin`). With
+  `elicit.authorization.mode=DATABASE` an identity the provider gave no Author
+  role takes its roles from `author.user_roles` (UC-056), as in Admin.
   Dev port **8084**.
 - Docker for deployment
 

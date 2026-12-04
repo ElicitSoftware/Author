@@ -19,8 +19,9 @@ recorded answers at every site survive. See [`docs/scd-contract.md`](docs/scd-co
 contract and [`docs/vision.md`](docs/vision.md) for the mission, scope, and constraints that drive
 this project's [AIUP](https://unifiedprocess.ai/) artifacts under [`docs/`](docs/).
 
-Author has no production database migrations of its own — its local database carries the `survey`
-schema that Survey's `db/migration` scripts create. `samples/ElicitDesigner.elicit` is an example of
+Author's local database carries the `survey` schema that Survey's `db/migration` scripts create;
+Author never migrates it. Its own migrations create one small schema beside it, `author`, holding
+the users Author knows and their locally assigned roles. `samples/ElicitDesigner.elicit` is an example of
 the file Author produces.
 
 Authentication and authorization are controlled by an OpenID Connect (OIDC) provider — Keycloak

@@ -5,8 +5,9 @@ Source: `docs/requirements.md`, `docs/scd-contract.md`, and the shared
 the greenfield track with Kimball Type 2 SCD already baked in) as it lives in
 **Author's own working database**. Entity and attribute names below are the
 actual `survey.*` table/column names, since Author's JPA/Panache entities map
-directly onto them — this document describes the existing schema, it does not
-propose a new one.
+directly onto them — for those tables this document describes the existing schema, it does
+not propose a new one. The one schema Author creates itself, `author`, is described under
+[Author-owned schema](#author-owned-schema).
 
 > **Revision note (2026-09-17):** in Author every element has exactly one row —
 > `version = 0`, epoch `effective_from`, sentinel `effective_to` while current or
@@ -415,6 +416,65 @@ One field of one element in one language: the ninth Type 2 table and the first t
 | published_comment | Carried from the applied file; not set by Author                                              | String    | Unlimited (text)  | Optional                                            |
 
 **Constraints:** `(translation_id, version)` and `(translation_key, version)` are unique. At most one current row per `translation_id`, and at most one current row per `(survey_id, language, element_key, field)`. Retiring the translated element closes every current translation of it at the same instant; restoring it reopens them.
+
+## Author-owned schema
+
+The `author` schema exists only in the authoring database and is created by Author's own Flyway
+migrations (`src/main/resources/db/migration`, history in `author.flyway_author_history`; C-005).
+It holds who uses Author and what they may do. None of it is written to a `.elicit` file and none
+of it reaches a site (C-029). These rows are plain: no element key, no version, no validity
+interval.
+
+```mermaid
+erDiagram
+    AUTHOR_USER ||--o{ AUTHOR_USER_ROLE : "is assigned"
+    AUTHOR_USER ||--o{ AUTHOR_USER_SURVEY : "is granted"
+```
+
+### AUTHOR_USER
+
+A person Author knows (`author.users`; UC-055): recorded when someone holding an Author role first
+signs in, or added beforehand by an author administrator.
+
+| Attribute    | Description                                                                 | Data Type | Length/Precision | Validation Rules                  |
+|--------------|-----------------------------------------------------------------------------|-----------|------------------|-----------------------------------|
+| id           | Surrogate primary key                                                       | Long      | 19               | Primary Key, Identity             |
+| username     | The identity provider's principal name, as recorded in `published_by`       | String    | 255              | Not Null, Unique                  |
+| first_name   | Given name, from the provider when it sends one                             | String    | 255              | Optional                          |
+| last_name    | Family name, from the provider when it sends one                            | String    | 255              | Optional                          |
+| email        | Email address, from the provider when it sends one                          | String    | 255              | Optional                          |
+| active       | Whether the user receives locally assigned roles (UC-056 BR-004)            | Boolean   | -                | Not Null, Default: true           |
+| created_at   | When the user was recorded                                                  | DateTime  | -                | Not Null, Default: now            |
+| last_seen_at | When the user last opened a session; empty until the first sign-in          | DateTime  | -                | Optional                          |
+
+`active` here is a user's state, as in the Admin console's `survey.users`; the rule against
+`active` in the versioning vocabulary concerns survey elements.
+
+### AUTHOR_USER_ROLE
+
+A role assigned to a user locally (`author.user_roles`; UC-056). Read only in the `DATABASE`
+authorization mode, and only for an identity the provider gave no Author role.
+
+| Attribute | Description                    | Data Type | Length/Precision | Validation Rules                                              |
+|-----------|--------------------------------|-----------|------------------|---------------------------------------------------------------|
+| user_id   | The user                       | Long      | 19               | Primary Key (with role_name), Foreign Key to AUTHOR_USER      |
+| role_name | The role assigned              | String    | 100              | Primary Key (with user_id), one of `elicit_author`, `elicit_author_admin` |
+
+### AUTHOR_USER_SURVEY
+
+A user's grant on one survey (`author.user_surveys`). Created now so that grants can accumulate;
+nothing reads or writes it until the access screens and their enforcement arrive (#96).
+
+| Attribute  | Description                                                              | Data Type | Length/Precision | Validation Rules                                          |
+|------------|--------------------------------------------------------------------------|-----------|------------------|-----------------------------------------------------------|
+| user_id    | The user                                                                 | Long      | 19               | Primary Key (with survey_key), Foreign Key to AUTHOR_USER |
+| survey_key | The survey's element key (`survey.surveys.survey_key`), not a foreign key | UUID      | 36               | Primary Key (with user_id), Indexed                       |
+| granted_by | Username of whoever gave the grant                                       | String    | 255              | Not Null                                                  |
+| granted_at | When the grant was given                                                 | DateTime  | -                | Not Null, Default: now                                    |
+
+**Constraints:** the grant names the survey by its element key and carries no foreign key into the
+`survey` schema, so Author's migrations never depend on the preview Survey having run its own; a
+grant on a survey that no longer exists is inert.
 
 ## Excluded from This Model
 
