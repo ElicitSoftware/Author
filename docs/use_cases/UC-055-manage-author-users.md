@@ -17,8 +17,8 @@
 
 ## Main Success Scenario
 
-1. The author administrator opens the list of users.
-2. The system displays every user Author knows: username, name, email address, whether the user is active, and when the user was last seen.
+1. The author administrator opens Users from the Access section of the navigation.
+2. The system displays every user Author knows: username, name, email address, whether the user is active, when the user was last seen and, in the `DATABASE` authorization mode, the roles assigned to the user in Author (UC-056).
 3. The author administrator adds a user by the username the identity provider will sign that person in with.
 4. The system stores the user as active, with no name, no email address and no last-seen time yet.
 5. The person signs in for the first time (UC-001).
@@ -67,6 +67,22 @@
 1. The system adds no user and changes none.
 2. Use case ends.
 
+### A6: The username is missing or too long
+
+**Trigger:** The author administrator gives no username, or one longer than 255 characters (step 3)  
+**Flow:**
+
+1. The system refuses the addition and says what a username must be.
+2. Use case continues at step 3.
+
+### A7: The user is the only author administrator
+
+**Trigger:** In the `DATABASE` authorization mode, the user being deactivated is the only active user who holds `elicit_author_admin` in Author (step 2)  
+**Flow:**
+
+1. The system refuses the change and says that another user must be made an author administrator first (UC-056 BR-009).
+2. Use case continues at step 2.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -105,7 +121,15 @@ An inactive user who signs in stays inactive; only an author administrator, or t
 
 When the user cannot be recorded, the system writes a warning and the session continues with the roles it has.
 
-### BR-007: Users are local
+### BR-007: A user's name and email address come from the identity provider
+
+The author administrator sets the username when adding a user, and whether a user is active. The name and email address are shown but not edited; they are whatever the provider last sent.
+
+### BR-008: The username does not change
+
+Once a user is added the username is fixed, because roles and grants hang on it. A person whose name changes at the provider is a new user.
+
+### BR-009: Users are local
 
 Users are never written to a `.elicit` file and never reach a site (C-029).
 
@@ -115,5 +139,7 @@ Users are never written to a `.elicit` file and never reach a site (C-029).
 
 Traces to FR-082. Recording at sign-in (steps 5 and 6, A1, A2, A5) is implemented by
 `UserRegistrar` and `UserRegistrationInitializer` over `author.users`, and verified by
-`UserRegistrarTest`. The list and the add and deactivate actions (steps 1 to 4, A3, A4) come with
-the access screens of #96.
+`UserRegistrarTest`. The list and the add and deactivate actions (steps 1 to 4, A3, A4, A6, A7)
+are implemented by `AccessUsersView`, `AccessUserView` and `AccessAdminService`, and verified by
+`AccessAdminServiceTest`, `AccessAdminServiceDatabaseModeTest` and `AccessUsersViewTest`. A
+user's survey grants are not part of this use case; they come with #96.

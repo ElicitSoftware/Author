@@ -18,8 +18,8 @@
 
 ## Main Success Scenario
 
-1. The author administrator assigns one or both Author roles, `elicit_author` and `elicit_author_admin`, to the user.
-2. The system stores the assignment with the user.
+1. The author administrator opens the user from the list of users (UC-055) and chooses which of the two Author roles, `elicit_author` and `elicit_author_admin`, the user holds: one, both or neither.
+2. The system stores the assignment with the user, replacing what was assigned before.
 3. The user signs in through the identity provider (UC-001), which supplies no Author role.
 4. The system finds the active user whose username is the name the provider signed the person in with, and grants the session exactly the roles assigned to that user.
 5. The system records that the session's roles came from the local database.
@@ -41,7 +41,7 @@
 **Trigger:** Author runs in the default `OIDC` authorization mode (step 4)  
 **Flow:**
 
-1. The system does not read the local assignments and grants no Author role.
+1. The system does not read the local assignments and grants no Author role. In this mode the user's page offers no roles to choose, and says that roles are assigned in the identity provider.
 2. The user sees the access-restricted page on any authoring page (UC-002 A1).
 3. Use case ends.
 
@@ -70,6 +70,14 @@
 
 1. The system starts and writes a warning that nobody can administer Author until a first administrator is named.
 2. Use case ends.
+
+### A6: The last author administrator would lose the role
+
+**Trigger:** The change would leave no active user holding `elicit_author_admin` in Author (step 1)  
+**Flow:**
+
+1. The system refuses the change and says that another user must be made an author administrator first.
+2. Use case continues at step 1.
 
 ## Postconditions
 
@@ -117,6 +125,10 @@ The configured first administrator (`elicit.author.bootstrap-admin`) is applied 
 
 A change to a user's assignments takes effect at that user's next sign-in (UC-002 A2).
 
+### BR-009: One author administrator always remains
+
+In the `DATABASE` mode the only active user who holds `elicit_author_admin` in Author can neither lose that role nor be deactivated. An administrator whose role comes from the identity provider is not counted, because Author cannot know of one who is not signed in.
+
 ---
 
 ## Reference
@@ -125,6 +137,8 @@ Traces to FR-083; mirrors the Admin console's database role fallback (Admin UC-0
 The sign-in half (steps 3 to 5, A1 to A5) is implemented by `RoleSecurityIdentityAugmentor`,
 `UserRoleDatabaseLookup`, `AuthorizationModeConfig` and `BootstrapAdmin` over `author.users` and
 `author.user_roles`, and verified by `RoleSecurityIdentityAugmentorDatabaseModeTest`,
-`RoleSecurityIdentityAugmentorOidcModeTest` and `BootstrapAdminTest`. The screen for steps 1 and 2
-comes with the access screens of #96; until then an assignment is a row entered in
-`author.user_roles` directly.
+`RoleSecurityIdentityAugmentorOidcModeTest` and `BootstrapAdminTest`. Steps 1 and 2 and A6 are
+implemented by `AccessUserView` and `AccessAdminService`, the counterpart of the Admin console's
+Edit User role section (Admin UC-016), and verified by `AccessAdminServiceDatabaseModeTest` and
+`AccessUserViewDatabaseModeTest`. Admin assigns one role because its roles are cumulative;
+Author's two are independent, so a user may hold both.
