@@ -138,9 +138,9 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-logging-json</artifactId>
         </dependency>
-        <!-- Database — Author has no Flyway migrations of its own. It maps Hibernate/Panache
-             entities onto the tables Survey's db/migration already owns (schema generation
-             disabled; see application.properties). -->
+        <!-- Database — Author maps Hibernate/Panache entities onto the tables Survey's
+             db/migration owns and never migrates them (schema generation disabled; see
+             application.properties). Its own migrations create only the author schema (C-005). -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jdbc-postgresql</artifactId>
@@ -203,18 +203,18 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jacoco</artifactId>
         </dependency>
-        <!-- Test-only: replays a verbatim mirror of Survey's db/migration into the Testcontainers
-             Postgres (src/test/resources/db/schema-mirror, refreshed by scripts/sync-survey-schema.sh).
-             Author owns no production migrations (C-005); nothing Flyway-related ships in the image. -->
+        <!-- Flyway runs Author's own migrations (src/main/resources/db/migration) at start, as the
+             schema owner, and they create only the author schema (C-005, C-029). In tests it also
+             replays a verbatim mirror of Survey's db/migration into the Testcontainers Postgres
+             (src/test/resources/db/schema-mirror, refreshed by scripts/sync-survey-schema.sh); that
+             mirror is on the test classpath only and never ships. -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-flyway</artifactId>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-flyway-postgresql</artifactId>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 

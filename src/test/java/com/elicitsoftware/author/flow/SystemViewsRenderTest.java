@@ -101,6 +101,8 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         var settings = requiredConfig.requiredSettings();
 
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.password") && s.present()));
+        assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.owner.password")
+                && s.envVar().equals("ELICIT_OWNER_DB_PASSWORD") && s.present()), "the schema owner's password runs Author's migrations");
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.oidc.credentials.secret") && s.present()));
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("elicit.service.token")
                 && s.envVar().equals("ELICIT_SERVICE_TOKEN") && s.present()), "NFR-025: the service token is a required setting");

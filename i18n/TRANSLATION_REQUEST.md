@@ -821,6 +821,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemOverviewView.grid.suppliedBy` | Supplied by | System overview · grid column header (environment variable) | 20 |  |
 | `systemOverviewView.grid.purpose` | Purpose | System overview · grid column header | 20 |  |
 | `systemOverviewView.setting.datasourcePassword` | password of the database user Author connects as | System overview · purpose of a required setting | 60 |  |
+| `systemOverviewView.setting.ownerPassword` | password of the owner database user that runs migrations | System overview · purpose of a required setting; the owner is the database user that owns the schema | 70 |  |
 | `systemOverviewView.setting.oidcSecret` | client secret registered with the identity provider | System overview · purpose of a required setting | 60 |  |
 | `systemOverviewView.setting.serviceToken` | service token Author sends to the preview Survey | System overview · purpose of a required setting; the service token is the secret Elicit's applications authenticate each other with | 70 |  |
 | `systemOverviewView.serviceToken.developmentValue` | {0} is the development value. Replace it before this Author is used at a real site. | System overview · warning below the required settings | 140 | params: {0} = environment variable name |
@@ -2034,6 +2035,7 @@ systemOverviewView.grid.setting=Setting
 systemOverviewView.grid.suppliedBy=Supplied by
 systemOverviewView.grid.purpose=Purpose
 systemOverviewView.setting.datasourcePassword=password of the database user Author connects as
+systemOverviewView.setting.ownerPassword=password of the owner database user that runs migrations
 systemOverviewView.setting.oidcSecret=client secret registered with the identity provider
 systemOverviewView.setting.serviceToken=service token Author sends to the preview Survey
 systemOverviewView.serviceToken.developmentValue={0} is the development value. Replace it before this Author is used at a real site.

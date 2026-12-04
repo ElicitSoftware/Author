@@ -1,0 +1,75 @@
+package com.elicitsoftware.test;
+
+/*-
+ * ***LICENSE_START***
+ * Elicit Author
+ * %%
+ * Copyright (C) 2025 - 2026 Elicit Software LLC
+ * %%
+ * PolyForm Noncommercial License 1.0.0
+ * <https://polyformproject.org/licenses/noncommercial/1.0.0>
+ * ***LICENSE_END***
+ */
+
+import com.elicitsoftware.author.access.model.AuthorUser;
+import com.elicitsoftware.author.access.model.AuthorUserRole;
+import io.quarkus.narayana.jta.QuarkusTransaction;
+
+/** Puts users and local role assignments into {@code author.users} for a test (UC-055, UC-056). */
+public final class AuthorUsers {
+
+    private AuthorUsers() {
+    }
+
+    /**
+     * Adds a user with the given roles, replacing any user of that name.
+     *
+     * @param username the username
+     * @param active   whether the user is active
+     * @param roles    the roles to assign
+     */
+    public static void put(String username, boolean active, String... roles) {
+        QuarkusTransaction.requiringNew().run(() -> {
+            remove(username);
+            AuthorUser user = new AuthorUser();
+            user.username = username;
+            user.active = active;
+            user.persistAndFlush();
+            for (String role : roles) {
+                new AuthorUserRole(user.id, role).persist();
+            }
+        });
+    }
+
+    /**
+     * The user of that name, read in a transaction of its own.
+     *
+     * @param username the username
+     * @return the user, or {@code null}
+     */
+    public static AuthorUser find(String username) {
+        return QuarkusTransaction.requiringNew().call(() -> AuthorUser.findByUsername(username));
+    }
+
+    /**
+     * Whether the user holds the role locally.
+     *
+     * @param username the username
+     * @param role     the role
+     * @return {@code true} when the assignment exists
+     */
+    public static boolean holds(String username, String role) {
+        return QuarkusTransaction.requiringNew().call(() -> {
+            AuthorUser user = AuthorUser.findByUsername(username);
+            return user != null && AuthorUserRole.findById(new AuthorUserRole.Key(user.id, role)) != null;
+        });
+    }
+
+    private static void remove(String username) {
+        AuthorUser existing = AuthorUser.findByUsername(username);
+        if (existing != null) {
+            AuthorUserRole.delete("id.userId", existing.id);
+            existing.delete();
+        }
+    }
+}
