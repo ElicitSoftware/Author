@@ -24,6 +24,8 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteParameters;
@@ -42,7 +44,7 @@ import java.time.format.FormatStyle;
  */
 @Route(value = "access/users", layout = MainLayout.class)
 @RolesAllowed(AuthorRoles.AUTHOR_ADMIN)
-public class AccessUsersView extends VerticalLayout implements HasDynamicTitle {
+public class AccessUsersView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
 
     static final String GRID_ID = "access-users";
 
@@ -89,9 +91,18 @@ public class AccessUsersView extends VerticalLayout implements HasDynamicTitle {
         }
         grid.addThemeVariants(GridVariant.LUMO_COMPACT);
         grid.setAllRowsVisible(true);
-        grid.setItems(access.users());
         grid.addItemClickListener(e -> open(e.getItem()));
         add(grid);
+    }
+
+    /**
+     * Reads the users every time the page is entered, so coming back to it -- after saving a user,
+     * or by the forward that takes an author administrator here (UC-002 A4) -- shows them as they
+     * are now (UC-055 step 2).
+     */
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        grid.setItems(access.users());
     }
 
     private void open(UserRow user) {

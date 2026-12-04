@@ -43,7 +43,8 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
     void listShowsUsersAndNoRolesInOidcMode() {
         AuthorUsers.put("view.listed", true);
         AccessUsersView view = navigate(AccessUsersView.class);
-        assertTrue(view.grid.getGenericDataView().getItems().map(UserRow::username).anyMatch("view.listed"::equals));
+        var names = view.grid.getGenericDataView().getItems().map(UserRow::username).toList();
+        assertTrue(names.contains("view.listed"), "listed: " + names);
         assertEquals(5, view.grid.getColumns().size(), "username, name, email, active, last seen");
     }
 
