@@ -8,6 +8,7 @@ actor "Identity Provider\n(Keycloak/OIDC)" as idp
 actor "Admin App\n(Apply Survey Definition)" as adminapp
 actor "Release Engineer" as releng
 actor "Author Administrator" as authoradmin
+actor "Trusted Proxy" as proxy
 
 rectangle "Elicit Author" {
 
@@ -18,7 +19,7 @@ rectangle "Elicit Author" {
     ' Access management (FR-082, FR-083, FR-084)
     usecase "UC-055\nManage Author Users" as UC055
     usecase "UC-056\nAssign Roles from the Local Database" as UC056
-    usecase "UC-058\nSign In from an Access File" as UC058
+    usecase "UC-058\nSign In Through a Trusted Proxy" as UC058
 
     ' Survey Definition Lifecycle (FR-001..FR-009, FR-065)
     usecase "UC-003\nCreate Survey" as UC003
@@ -110,7 +111,8 @@ authoradmin --> UC056
 admin --> UC056
 UC056 ..> UC001 : <<extend>> roles for an identity the provider gave none
 UC055 ..> UC001 : <<extend>> a user is recorded at first sign-in
-admin --> UC058
+author --> UC058
+proxy --> UC058
 UC058 ..> UC056 : <<include>> roles come from the local database
 
 ' Survey Definition Lifecycle

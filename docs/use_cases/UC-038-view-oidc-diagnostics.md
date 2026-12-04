@@ -16,7 +16,7 @@
 ## Main Success Scenario
 
 1. The administrator opens Authorization from the System section.
-2. The system displays the current identity's details: principal name, whether the identity is anonymous, the full set of roles, how the session signed in (identity provider or access file, UC-058), the authorization mode, where the roles came from, whether the authoring and administrator roles are held, the token issuer and email claim, and the identity and access tokens masked to their last four characters.
+2. The system displays the current identity's details: principal name, whether the identity is anonymous, the full set of roles, how the session signed in (identity provider or a trusted proxy's header, UC-058), the authorization mode, where the roles came from, whether the authoring and administrator roles are held, the token issuer and email claim, and the identity and access tokens masked to their last four characters.
 3. The administrator reads the information to diagnose an access issue, typically an author whose token carries no `elicit_author` role.
 
 ## Alternative Flows
