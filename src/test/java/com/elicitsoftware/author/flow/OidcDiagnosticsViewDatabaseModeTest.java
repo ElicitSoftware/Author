@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * UC-038 BR-003: in the DATABASE mode the OIDC page says so, even for a session whose roles came
+ * UC-038 BR-003: in the DATABASE mode the Authorization page says so, even for a session whose roles came
  * from the provider and so read {@code oidc} as their source (UC-056 BR-001).
  */
 @QuarkusTest

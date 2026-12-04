@@ -73,7 +73,7 @@
 **Trigger:** A user signs in and is shown the unauthorized page (step 10)  
 **Flow:**
 
-1. The manual sends the administrator to the OIDC diagnostics screen (UC-038), which shows the roles the identity provider actually sent.
+1. The manual sends the administrator to the authorization diagnostics screen, System > Authorization (UC-038), which shows the roles the identity provider actually sent.
 2. The administrator grants `elicit_author` on the `elicit-author` client, not on Admin's client.
 3. Use case continues at step 10.
 

@@ -269,9 +269,9 @@ With \opt{ELICIT_AUTHORIZATION} set to \val{DATABASE}, a person who signs in wit
 Author role from the provider is given the roles assigned to their user in
 \val{author.user_roles}. A role from the provider always takes precedence: such a person's
 local roles are not read at all. An inactive user is given none. The username is the name the
-provider signs the person in with, compared exactly, capitals included; the OIDC diagnostics
-screen under \ui{System} shows it as \ui{User}, and shows \val{database} as the role source
-when the roles came from Author.
+provider signs the person in with, compared exactly, capitals included; \ui{System} > \ui{Authorization}
+shows it as \ui{User}, names the authorization mode, and shows \val{database} as the role
+source when the roles came from Author.
 
 \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN} names the first holder of \val{elicit_author_admin}. It is
 applied at start, and only while no active user holds that role, so it can stay set. In the
@@ -658,8 +658,8 @@ The database \val{author} does not exist. & The cluster was initialized before t
 script was mounted. Run it once by hand (Chapter~\ref{sec:database}). \\
 \addlinespace
 Sign-in works, then a page says access was not granted. & The user lacks
-\val{elicit_author}, or holds it on another client. The OIDC diagnostics screen under
-\ui{System} shows the roles the provider actually sent. A provider that sends none needs
+\val{elicit_author}, or holds it on another client. \ui{System} > \ui{Authorization}
+shows the roles the session holds and where they came from. A provider that sends none needs
 \val{DATABASE} mode (Section~\ref{sec:localroles}). \\
 \addlinespace
 Author does not start, naming a migration or \val{permission denied for database}. &

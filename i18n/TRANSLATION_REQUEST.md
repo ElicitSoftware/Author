@@ -783,7 +783,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `mainLayout.nav.systemDatabase` | Database | Navigation drawer · menu item | 25 |  |
 | `mainLayout.nav.systemBranding` | Branding | Navigation drawer · menu item | 25 |  |
 | `mainLayout.nav.systemConnections` | Connections | Navigation drawer · menu item | 25 |  |
-| `mainLayout.nav.systemOidc` | OIDC | Navigation drawer · menu item (the sign-in diagnostics page; OIDC is a protocol name) | 25 | identical |
+| `mainLayout.nav.systemOidc` | Authorization | Navigation drawer · menu item (the page showing who is signed in, with which roles, and where the roles came from) | 25 |  |
 | `system.grid.item` | Item | System pages · grid column header (the name of a row) | 20 |  |
 | `system.grid.value` | Value | System pages · grid column header | 20 |  |
 | `system.grid.state` | State | System pages · grid column header (a status badge) | 20 |  |
@@ -912,8 +912,8 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemConnectionsView.result.reachable` | reachable, HTTP {0} | System connections · check detail | 40 | params: {0} = HTTP status code |
 | `systemConnectionsView.result.noHostPort` | address {0} has no host and port | System connections · check detail | 60 | params: {0} = address |
 | `systemConnectionsView.result.connected` | connected to {0}:{1} | System connections · check detail | 40 | params: {0} = host, {1} = port |
-| `oidcDiagnosticsView.pageTitle` | OIDC Diagnostics | OIDC diagnostics page · browser tab title | 40 |  |
-| `oidcDiagnosticsView.title` | OIDC | OIDC diagnostics page · page heading; OIDC is a protocol name | 20 | identical |
+| `oidcDiagnosticsView.pageTitle` | Authorization Diagnostics | Authorization diagnostics page · browser tab title | 40 |  |
+| `oidcDiagnosticsView.title` | Authorization | Authorization diagnostics page · page heading, the same word as the menu item | 25 |  |
 | `oidcDiagnosticsView.intro` | The identity of this session: who signed in, which roles it holds and where they came from, and whether the authoring role is among them. In the DATABASE authorization mode a role the provider sends still takes precedence, so the source reads database only for someone the provider gave no Author role. Tokens are masked. | OIDC diagnostics page · introductory paragraph; DATABASE is a setting value and stays as it is, database is the role source as the page prints it | 360 |  |
 | `oidcDiagnosticsView.user` | User: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = user name |
 | `oidcDiagnosticsView.isAnonymous` | Is Anonymous: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = true or false |
@@ -1302,7 +1302,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `accessUserView.title.new` | Add user | User page · heading when adding | 30 |  |
 | `accessUserView.title.edit` | Edit user | User page · heading when editing | 30 |  |
 | `accessUserView.username` | Username | User page · field label | 20 |  |
-| `accessUserView.username.helper` | The name the identity provider signs this person in with, exactly, capitals included. System > OIDC shows it as User. | User page · helper text under the username field; System > OIDC is a navigation path, User is the label on that page | 160 |  |
+| `accessUserView.username.helper` | The name the identity provider signs this person in with, exactly, capitals included. System > Authorization shows it as User. | User page · helper text under the username field; System > Authorization is a navigation path, User is the label on that page | 160 |  |
 | `accessUserView.name` | Name | User page · read-only field label (a person's name) | 20 |  |
 | `accessUserView.email` | Email | User page · read-only field label | 20 |  |
 | `accessUserView.active` | Active | User page · checkbox label | 15 |  |
@@ -2035,7 +2035,7 @@ mainLayout.nav.systemOverview=Overview
 mainLayout.nav.systemDatabase=Database
 mainLayout.nav.systemBranding=Branding
 mainLayout.nav.systemConnections=Connections
-mainLayout.nav.systemOidc=OIDC
+mainLayout.nav.systemOidc=Authorization
 system.grid.item=Item
 system.grid.value=Value
 system.grid.state=State
@@ -2164,8 +2164,8 @@ systemConnectionsView.result.notDiscovery=HTTP {0} from {1} is not an OIDC disco
 systemConnectionsView.result.reachable=reachable, HTTP {0}
 systemConnectionsView.result.noHostPort=address {0} has no host and port
 systemConnectionsView.result.connected=connected to {0}:{1}
-oidcDiagnosticsView.pageTitle=OIDC Diagnostics
-oidcDiagnosticsView.title=OIDC
+oidcDiagnosticsView.pageTitle=Authorization Diagnostics
+oidcDiagnosticsView.title=Authorization
 oidcDiagnosticsView.intro=The identity of this session: who signed in, which roles it holds and where they came from, and whether the authoring role is among them. In the DATABASE authorization mode a role the provider sends still takes precedence, so the source reads database only for someone the provider gave no Author role. Tokens are masked.
 oidcDiagnosticsView.user=User: {0}
 oidcDiagnosticsView.isAnonymous=Is Anonymous: {0}
@@ -2554,7 +2554,7 @@ accessUserView.pageTitle.edit=Edit User
 accessUserView.title.new=Add user
 accessUserView.title.edit=Edit user
 accessUserView.username=Username
-accessUserView.username.helper=The name the identity provider signs this person in with, exactly, capitals included. System > OIDC shows it as User.
+accessUserView.username.helper=The name the identity provider signs this person in with, exactly, capitals included. System > Authorization shows it as User.
 accessUserView.name=Name
 accessUserView.email=Email
 accessUserView.active=Active
