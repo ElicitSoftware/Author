@@ -30,7 +30,7 @@ public final class AuthorUsers {
      */
     public static void put(String username, boolean active, String... roles) {
         QuarkusTransaction.requiringNew().run(() -> {
-            remove(username);
+            removeNow(username);
             AuthorUser user = new AuthorUser();
             user.username = username;
             user.active = active;
@@ -65,7 +65,21 @@ public final class AuthorUsers {
         });
     }
 
-    private static void remove(String username) {
+    /**
+     * Removes the user of that name with its role assignments, when there is one.
+     *
+     * @param username the username
+     */
+    public static void remove(String username) {
+        QuarkusTransaction.joiningExisting().run(() -> removeNow(username));
+    }
+
+    /** Leaves no user holding the administrator role, as on a database nobody has administered yet. */
+    public static void removeEveryAdministrator() {
+        QuarkusTransaction.requiringNew().run(() -> AuthorUserRole.delete("id.roleName", "elicit_author_admin"));
+    }
+
+    private static void removeNow(String username) {
         AuthorUser existing = AuthorUser.findByUsername(username);
         if (existing != null) {
             AuthorUserRole.delete("id.userId", existing.id);

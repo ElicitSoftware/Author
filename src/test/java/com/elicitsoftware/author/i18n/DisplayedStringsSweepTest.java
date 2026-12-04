@@ -20,6 +20,8 @@ import com.elicitsoftware.author.flow.SystemBrandingView;
 import com.elicitsoftware.author.flow.SystemConnectionsView;
 import com.elicitsoftware.author.flow.SystemDatabaseView;
 import com.elicitsoftware.author.flow.SystemOverviewView;
+import com.elicitsoftware.author.flow.access.AccessUserView;
+import com.elicitsoftware.author.flow.access.AccessUsersView;
 import com.elicitsoftware.author.flow.designer.SurveyDesignerView;
 import com.elicitsoftware.author.flow.reporting.ReportingView;
 import com.elicitsoftware.author.flow.translations.TranslationsView;
@@ -110,6 +112,11 @@ class DisplayedStringsSweepTest extends QuarkusBrowserlessTest {
         sweep("system/connections", problems);
         navigate(OidcDiagnosticsView.class);
         sweep("oidc", problems);
+        // UC-055 / UC-056: the Access pages carry the same gate.
+        navigate(AccessUsersView.class);
+        sweep("access/users", problems);
+        navigate(AccessUserView.class);
+        sweep("access/user", problems);
         assertTrue(problems.isEmpty(), report(problems));
     }
 

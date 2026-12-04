@@ -827,7 +827,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemOverviewView.serviceToken.developmentValue` | {0} is the development value. Replace it before this Author is used at a real site. | System overview · warning below the required settings | 140 | params: {0} = environment variable name |
 | `systemDatabaseView.pageTitle` | System Database | System database · browser tab title | 40 |  |
 | `systemDatabaseView.title` | Database | System database · page heading | 30 |  |
-| `systemDatabaseView.intro` | Author owns no migrations. The survey schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet. | System database · introductory paragraph | 300 |  |
+| `systemDatabaseView.intro` | Author owns no migrations of the survey schema. That schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet. | System database · introductory paragraph | 300 |  |
 | `systemDatabaseView.connection` | Connection | System database · section heading | 30 |  |
 | `systemDatabaseView.row.state` | State | System database · row label | 25 |  |
 | `systemDatabaseView.row.configuredUser` | Configured user | System database · row label (database user from configuration) | 25 |  |
@@ -1280,6 +1280,43 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `elementMarksDialog.grid.label` | Shown as | Element marks dialog · grid header | 15 |  |
 | `reportsView.preview` | Preview in Survey… | Reports page · link to the preview Survey, opens a new tab (keep the ellipsis) | 25 |  |
 | `reportsView.preview.hint` | Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand. | Reports page · line under the preview link | 160 |  |
+| `mainLayout.nav.access` | Access | Navigation · section heading above the user management page | 20 |  |
+| `mainLayout.nav.accessUsers` | Users | Navigation · link to the list of users | 20 |  |
+| `accessUsersView.pageTitle` | Users | Users page · browser tab title | 30 |  |
+| `accessUsersView.title` | Users | Users page · heading | 30 |  |
+| `accessUsersView.intro.oidc` | Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Roles are assigned in the identity provider. | Users page · introduction when roles come only from the identity provider | 220 |  |
+| `accessUsersView.intro.database` | Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Open a user to assign roles. A role the identity provider sends takes precedence over one assigned here. | Users page · introduction when roles can be assigned in Author | 280 |  |
+| `accessUsersView.add` | Add user | Users page · button | 20 |  |
+| `accessUsersView.grid.username` | Username | Users page · grid header | 20 |  |
+| `accessUsersView.grid.name` | Name | Users page · grid header (a person's name) | 20 |  |
+| `accessUsersView.grid.email` | Email | Users page · grid header | 20 |  |
+| `accessUsersView.grid.active` | Active | Users page · grid header (whether the user is active) | 15 |  |
+| `accessUsersView.grid.lastSeen` | Last seen | Users page · grid header (when the user last signed in) | 20 |  |
+| `accessUsersView.grid.roles` | Roles assigned here | Users page · grid header (roles assigned in Author, not in the identity provider) | 30 |  |
+| `accessUsersView.active.yes` | Yes | Users page · grid cell, the user is active | 10 |  |
+| `accessUsersView.active.no` | No | Users page · grid cell, the user is not active | 10 | identical |
+| `accessUsersView.lastSeen.never` | never | Users page · grid cell, the user has not signed in yet | 15 |  |
+| `accessUserView.pageTitle.new` | Add User | User page · browser tab title when adding | 30 |  |
+| `accessUserView.pageTitle.edit` | Edit User | User page · browser tab title when editing | 30 |  |
+| `accessUserView.title.new` | Add user | User page · heading when adding | 30 |  |
+| `accessUserView.title.edit` | Edit user | User page · heading when editing | 30 |  |
+| `accessUserView.username` | Username | User page · field label | 20 |  |
+| `accessUserView.username.helper` | The name the identity provider signs this person in with, exactly, capitals included. System > OIDC shows it as User. | User page · helper text under the username field; System > OIDC is a navigation path, User is the label on that page | 160 |  |
+| `accessUserView.name` | Name | User page · read-only field label (a person's name) | 20 |  |
+| `accessUserView.email` | Email | User page · read-only field label | 20 |  |
+| `accessUserView.active` | Active | User page · checkbox label | 15 |  |
+| `accessUserView.active.helper` | An inactive user receives no role assigned here. | User page · helper text under the Active checkbox | 80 |  |
+| `accessUserView.roles.heading` | Roles assigned here | User page · section heading | 30 |  |
+| `accessUserView.roles.info` | Used only when the identity provider sends this person neither role. elicit_author opens the authoring pages; elicit_author_admin opens Access and System. Neither includes the other. | User page · explanation above the role checkboxes; elicit_author and elicit_author_admin are role names and stay as they are | 260 |  |
+| `accessUserView.roles` | Roles | User page · checkbox group label | 15 | identical |
+| `accessUserView.roles.oidc` | Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode. | User page · shown instead of the role checkboxes; DATABASE is a setting value and stays as it is | 180 |  |
+| `accessUserView.saved` | User saved | User page · notification after saving | 30 |  |
+| `error.access.usernameRequired` | Enter a username. | User page · error | 40 |  |
+| `error.access.usernameTooLong` | A username has at most {0} characters. | User page · error | 60 | params: {0} = number |
+| `error.access.usernameTaken` | A user named {0} already exists. | User page · error | 60 | params: {0} = username |
+| `error.access.userGone` | That user no longer exists. | User page · error | 50 |  |
+| `error.access.unknownRole` | Only elicit_author and elicit_author_admin can be assigned. | User page · error; the two role names stay as they are | 80 |  |
+| `error.access.lastAdministrator` | This is the only active author administrator. Give another user elicit_author_admin first. | User page · error; elicit_author_admin is a role name and stays as it is | 130 |  |
 
 ## English source file
 
@@ -2041,7 +2078,7 @@ systemOverviewView.setting.serviceToken=service token Author sends to the previe
 systemOverviewView.serviceToken.developmentValue={0} is the development value. Replace it before this Author is used at a real site.
 systemDatabaseView.pageTitle=System Database
 systemDatabaseView.title=Database
-systemDatabaseView.intro=Author owns no migrations. The survey schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet.
+systemDatabaseView.intro=Author owns no migrations of the survey schema. That schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet.
 systemDatabaseView.connection=Connection
 systemDatabaseView.row.state=State
 systemDatabaseView.row.configuredUser=Configured user
@@ -2494,4 +2531,41 @@ elementMarksDialog.grid.appliesTo=Applies to
 elementMarksDialog.grid.label=Shown as
 reportsView.preview=Preview in Survey…
 reportsView.preview.hint=Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand.
+mainLayout.nav.access=Access
+mainLayout.nav.accessUsers=Users
+accessUsersView.pageTitle=Users
+accessUsersView.title=Users
+accessUsersView.intro.oidc=Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Roles are assigned in the identity provider.
+accessUsersView.intro.database=Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Open a user to assign roles. A role the identity provider sends takes precedence over one assigned here.
+accessUsersView.add=Add user
+accessUsersView.grid.username=Username
+accessUsersView.grid.name=Name
+accessUsersView.grid.email=Email
+accessUsersView.grid.active=Active
+accessUsersView.grid.lastSeen=Last seen
+accessUsersView.grid.roles=Roles assigned here
+accessUsersView.active.yes=Yes
+accessUsersView.active.no=No
+accessUsersView.lastSeen.never=never
+accessUserView.pageTitle.new=Add User
+accessUserView.pageTitle.edit=Edit User
+accessUserView.title.new=Add user
+accessUserView.title.edit=Edit user
+accessUserView.username=Username
+accessUserView.username.helper=The name the identity provider signs this person in with, exactly, capitals included. System > OIDC shows it as User.
+accessUserView.name=Name
+accessUserView.email=Email
+accessUserView.active=Active
+accessUserView.active.helper=An inactive user receives no role assigned here.
+accessUserView.roles.heading=Roles assigned here
+accessUserView.roles.info=Used only when the identity provider sends this person neither role. elicit_author opens the authoring pages; elicit_author_admin opens Access and System. Neither includes the other.
+accessUserView.roles=Roles
+accessUserView.roles.oidc=Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode.
+accessUserView.saved=User saved
+error.access.usernameRequired=Enter a username.
+error.access.usernameTooLong=A username has at most {0} characters.
+error.access.usernameTaken=A user named {0} already exists.
+error.access.userGone=That user no longer exists.
+error.access.unknownRole=Only elicit_author and elicit_author_admin can be assigned.
+error.access.lastAdministrator=This is the only active author administrator. Give another user elicit_author_admin first.
 ```

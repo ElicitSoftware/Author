@@ -243,8 +243,9 @@ redirect pattern above covers.
 and the AI drafting page. Without it a signed-in user sees only a page saying access was not
 granted. \\
 \addlinespace
-\val{elicit_author_admin} & The \ui{System} section: setup and diagnostics. It grants no
-authoring; give a person both roles if they need both. \\
+\val{elicit_author_admin} & The \ui{Access} section, the users Author knows and their roles
+(Section~\ref{sec:localroles}), and the \ui{System} section, setup and diagnostics. It grants
+no authoring; give a person both roles if they need both. \\
 \end{plaintable}
 
 Neither role implies the other, and neither is implied by Admin's \val{elicit_admin}. Being an
@@ -276,20 +277,16 @@ when the roles came from Author.
 applied at start, and only while no active user holds that role, so it can stay set. In the
 default mode, \val{OIDC}, both the table and this setting are ignored.
 
-This version has no screen for assigning the roles. Until it has, assign them in the
-database, as the schema owner or as \val{survey_user}:
+The first administrator assigns everyone else's roles in Author, as an administrator of a
+site does in the Admin console: \ui{Access}, then \ui{Users}, lists the people Author knows.
+\ui{Add user} takes the username a person will sign in with, before they ever have; opening a
+user offers the two roles, either, both or neither, and whether the user is active. An
+inactive user keeps the assignment but is given no role, and a change takes effect at the
+person's next sign-in. Author refuses to take \val{elicit_author_admin} from, or deactivate,
+the only active user who holds it.
 
-\begin{elicitsql}
-INSERT INTO author.users (username) VALUES ('<username>')
-  ON CONFLICT (username) DO NOTHING;
-INSERT INTO author.user_roles (user_id, role_name)
-  SELECT id, 'elicit_author' FROM author.users
-  WHERE username = '<username>';
-\end{elicitsql}
-
-A person who signs in holding an Author role is added to \val{author.users} by Author itself.
-Setting \val{active} to \val{false} on a user withdraws the locally assigned roles at the
-person's next sign-in.
+The same page exists in \val{OIDC} mode, without the roles: it shows who has signed in to
+Author holding one of its roles and when they were last seen.
 
 \subsection{The bundled example}
 

@@ -59,7 +59,9 @@ class DisplayedStringsCoverageTest {
             "src/main/java/com/elicitsoftware/author/survey/ListService.java",
             "src/main/java/com/elicitsoftware/author/survey/ReportingService.java",
             "src/main/java/com/elicitsoftware/author/survey/ReportingNames.java",
-            "src/main/java/com/elicitsoftware/author/survey/RelationshipQuery.java");
+            "src/main/java/com/elicitsoftware/author/survey/RelationshipQuery.java",
+            // UC-055 / UC-056: what the access service refuses is shown by the user page.
+            "src/main/java/com/elicitsoftware/author/access/AccessAdminService.java");
     // The definition package (importer, exporter, ElicitFormat) raises displayed messages too, all
     // through error.import.* / error.export.* keys, but it is mostly SQL and file-format literals,
     // which this scan cannot tell from prose; it is left out rather than drowned in ignore markers.

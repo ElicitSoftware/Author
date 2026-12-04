@@ -175,10 +175,23 @@ public class MainLayout extends AppLayout implements AfterNavigationListener {
             nav.addItem(new SideNavItem(getTranslation("mainLayout.nav.importDefinition"), ImportDefinitionView.class, VaadinIcon.UPLOAD.create()));
         }
         if (identity != null && identity.hasRole(com.elicitsoftware.author.security.AuthorRoles.AUTHOR_ADMIN)) {
+            nav.addItem(createAccessSection());
             nav.addItem(createSystemSection());
         }
         nav.addItem(new SideNavItem(getTranslation("mainLayout.nav.logout"), LogoutView.class, VaadinIcon.LOCK.create()));
         setDrawerContent(nav);
+    }
+
+    /**
+     * The Access section: the users Author knows and, in the {@code DATABASE} authorization mode,
+     * their roles (UC-055, UC-056). Gated on {@code elicit_author_admin}, like the System section.
+     */
+    private SideNavItem createAccessSection() {
+        SideNavItem accessSection = new SideNavItem(getTranslation("mainLayout.nav.access"));
+        accessSection.setPrefixComponent(VaadinIcon.KEY.create());
+        accessSection.addItem(new SideNavItem(getTranslation("mainLayout.nav.accessUsers"),
+                com.elicitsoftware.author.flow.access.AccessUsersView.class, VaadinIcon.USERS.create()));
+        return accessSection;
     }
 
     /**
