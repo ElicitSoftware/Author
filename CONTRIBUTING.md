@@ -89,8 +89,8 @@ This project follows **strict Test-Driven Development** practices. All contribut
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/ElicitSoftware/Elicit.git
-cd Elicit/Author
+git clone https://github.com/ElicitSoftware/ElicitSurvey.git
+cd ElicitSurvey/Author
 ```
 
 2. **Set up PostgreSQL** (or use Docker)
