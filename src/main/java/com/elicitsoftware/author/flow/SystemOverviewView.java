@@ -11,6 +11,7 @@ package com.elicitsoftware.author.flow;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.security.ProxyHeader;
 import com.elicitsoftware.author.diagnostics.BrandDiagnostics;
 import com.elicitsoftware.author.diagnostics.BuildInfo;
 import com.elicitsoftware.author.diagnostics.CheckResult;
@@ -48,6 +49,10 @@ public class SystemOverviewView extends VerticalLayout implements HasDynamicTitl
     static final String HEALTH_GRID_ID = "system-health-grid";
     static final String CONFIG_GRID_ID = "system-config-grid";
     static final String SERVICE_TOKEN_WARNING_ID = "system-service-token-warning";
+    static final String PROXY_TRUST_WARNING_ID = "system-proxy-trust-warning";
+
+    @Inject
+    ProxyHeader proxyHeader;
 
     record Row(String label, String value) {
     }
@@ -115,6 +120,13 @@ public class SystemOverviewView extends VerticalLayout implements HasDynamicTitl
         config.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_WRAP_CELL_CONTENT);
         add(config);
         // UC-034 A4: the development value is named as outstanding work, never shown.
+        if (proxyHeader.isTrustTooBroad()) {
+            // UC-058 BR-005: with the shipped trust list, any machine in the private ranges can name a user.
+            Component warning = SystemBadges.badge(getTranslation("systemOverviewView.proxyHeader.broadTrust",
+                    ProxyHeader.VARIABLE, "ELICIT_TRUSTED_PROXIES"), "warning");
+            warning.setId(PROXY_TRUST_WARNING_ID);
+            add(warning);
+        }
         if (serviceToken.isDevelopmentValue()) {
             Component warning = SystemBadges.badge(
                     getTranslation("systemOverviewView.serviceToken.developmentValue", ServiceToken.VARIABLE), "warning");

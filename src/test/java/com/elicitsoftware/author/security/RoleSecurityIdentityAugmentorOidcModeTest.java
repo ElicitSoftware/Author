@@ -11,6 +11,8 @@ package com.elicitsoftware.author.security;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.BootstrapAdmin;
+import com.elicitsoftware.test.AuthorUsers;
 import com.elicitsoftware.test.PostgresTestResource;
 import io.quarkus.security.identity.AuthenticationRequestContext;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -24,9 +26,13 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** UC-001 BR-001 / UC-002 BR-001: roles are taken verbatim from the identity provider; nothing is implied. */
+/**
+ * UC-001 BR-001 / UC-002 BR-001: roles are taken verbatim from the identity provider; nothing is
+ * implied. In the default OIDC authorization mode nothing comes from the local database (UC-056 A2).
+ */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
 class RoleSecurityIdentityAugmentorOidcModeTest {
@@ -36,6 +42,9 @@ class RoleSecurityIdentityAugmentorOidcModeTest {
 
     @Inject
     RoleSecurityIdentityAugmentor augmentor;
+
+    @Inject
+    BootstrapAdmin bootstrapAdmin;
 
     @Test
     void authorRolePassesThroughAndIsStampedAsOidc() {
@@ -57,6 +66,26 @@ class RoleSecurityIdentityAugmentorOidcModeTest {
                 .build();
         SecurityIdentity augmented = augmentor.augment(identity, SYNC_CONTEXT).await().indefinitely();
         assertFalse(augmented.hasRole(AuthorRoles.AUTHOR));
+    }
+
+    /** UC-056 A2 / BR-002: in the default OIDC mode the local assignments are never read. */
+    @Test
+    void localAssignmentsAreNotReadInOidcMode() {
+        AuthorUsers.put("oidc.mode.local", true, AuthorRoles.AUTHOR);
+        SecurityIdentity identity = QuarkusSecurityIdentity.builder()
+                .setPrincipal(new QuarkusPrincipal("oidc.mode.local"))
+                .build();
+        SecurityIdentity augmented = augmentor.augment(identity, SYNC_CONTEXT).await().indefinitely();
+        assertTrue(augmented.getRoles().isEmpty());
+        assertEquals(RoleSecurityIdentityAugmentor.ROLE_SOURCE_OIDC,
+                augmented.getAttribute(RoleSecurityIdentityAugmentor.ROLE_SOURCE_ATTRIBUTE));
+    }
+
+    /** UC-056 BR-007: the first-administrator setting is ignored in OIDC mode. */
+    @Test
+    void firstAdministratorSettingIsIgnoredInOidcMode() {
+        assertFalse(bootstrapAdmin.apply("oidc.mode.bootstrap"));
+        assertNull(AuthorUsers.find("oidc.mode.bootstrap"));
     }
 
     @Test

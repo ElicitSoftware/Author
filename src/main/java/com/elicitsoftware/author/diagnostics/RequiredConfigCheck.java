@@ -44,6 +44,8 @@ public class RequiredConfigCheck {
     private static final List<Required> REQUIRED = List.of(
             new Required("quarkus.datasource.password", "ELICIT_DB_PASSWORD",
                     "systemOverviewView.setting.datasourcePassword"),
+            new Required("quarkus.datasource.owner.password", "ELICIT_OWNER_DB_PASSWORD",
+                    "systemOverviewView.setting.ownerPassword"),
             new Required("quarkus.oidc.credentials.secret", "OIDC_CLIENT_SECRET",
                     "systemOverviewView.setting.oidcSecret"),
             new Required("elicit.service.token", "ELICIT_SERVICE_TOKEN",

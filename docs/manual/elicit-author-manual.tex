@@ -135,9 +135,9 @@ Author in a browser and you are sent to the sign-in page.
 \screenshot{01-sign-in}{The identity provider's sign-in page. Author itself never asks for a
 password.}
 
-Authoring requires the \val{elicit_author} role. The \ui{System} pages require another,
-\val{elicit_author_admin}. Neither implies the other, and neither is implied by the Admin
-console's \val{elicit_admin}: an account with only \val{elicit_author_admin} can read the System
+Authoring requires the \val{elicit_author} role. The \ui{Access} and \ui{System} pages require
+another, \val{elicit_author_admin}. Neither implies the other, and neither is implied by the Admin
+console's \val{elicit_admin}: an account with only \val{elicit_author_admin} can read those
 pages but not open a survey. If you sign in and the surveys are not there, \val{elicit_author} is
 the first thing to check with whoever administers your identity provider.
 
@@ -737,8 +737,10 @@ collected at a site are never affected.
   \item \ui{Draft with AI} — the specification that lets an AI agent write a first draft,
         and the round trip it belongs to.
   \item \ui{Import definition} — bring an existing \file{.elicit} file into Author.
+  \item \ui{Access} (with \val{elicit_author_admin}) — the people who use Author and, where
+        the site keeps roles in Author itself, the roles each of them holds.
   \item \ui{System} (with \val{elicit_author_admin}) — version, database, branding, connections
-        and OIDC diagnostics for a deployment.
+        and the authorization diagnostics for a deployment.
 \end{itemize}
 
 \screenshot{19-guide}{The in-app guide. It is always the version you are running, because it

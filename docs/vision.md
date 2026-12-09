@@ -126,12 +126,14 @@ survey updates the same rows at every site instead of installing a second copy.
   - Vaadin 25.3.7 (Flow / server-side UI)
   - Hibernate ORM with Panache (JPA) — *not* jOOQ.
   - PostgreSQL. Author runs against **its own** database instance carrying the
-    shared `survey` schema. Author owns no production Flyway migrations; the
+    shared `survey` schema. Author owns no Flyway migrations of that schema; the
     schema is created by Survey's `db/migration`. (A verbatim, test-only mirror
     of those scripts may be replayed into a throwaway test database.)
   - Maven build, Docker deploy
   - OIDC / Keycloak authorization, matching Admin's setup; Author uses its own
-    Keycloak client (`elicit-author`) and role (`elicit_author`).
+    Keycloak client (`elicit-author`) and role (`elicit_author`). Where the provider
+    sends no Elicit role, roles can come from Author's own `author` schema instead
+    (`elicit.authorization.mode=DATABASE`, as in Admin).
 - **Definition-file contract:** Author must stay byte-compatible with the
   `ELICIT_SURVEY_EXPORT_V1` format as implemented by Admin's
   `SurveyDefinitionExportService` / `SurveyDefinitionImportService` /

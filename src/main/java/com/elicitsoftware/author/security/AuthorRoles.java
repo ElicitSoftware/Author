@@ -14,8 +14,9 @@ package com.elicitsoftware.author.security;
 import java.util.Set;
 
 /**
- * Roles Author understands. They are Keycloak <em>client</em> roles of the {@code elicit-author}
- * client; roles held for other Elicit clients (including Admin's {@code elicit_admin})
+ * Roles Author understands. They are roles of the {@code elicit-author} client at the identity
+ * provider (client roles in Keycloak), or, in the {@code DATABASE} authorization mode, local
+ * assignments (UC-056); roles held for other Elicit clients (including Admin's {@code elicit_admin})
  * grant nothing here (UC-002 BR-001).
  */
 public final class AuthorRoles {
@@ -30,7 +31,11 @@ public final class AuthorRoles {
      */
     public static final String AUTHOR_ADMIN = "elicit_author_admin";
 
-    public static final Set<String> ALL = Set.of(AUTHOR);
+    /**
+     * Every role Author understands. An identity carrying one of them from the identity provider
+     * never takes roles from the local assignments (UC-056 BR-001).
+     */
+    public static final Set<String> ALL = Set.of(AUTHOR, AUTHOR_ADMIN);
 
     private AuthorRoles() {
     }

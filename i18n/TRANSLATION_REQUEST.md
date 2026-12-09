@@ -783,7 +783,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `mainLayout.nav.systemDatabase` | Database | Navigation drawer · menu item | 25 |  |
 | `mainLayout.nav.systemBranding` | Branding | Navigation drawer · menu item | 25 |  |
 | `mainLayout.nav.systemConnections` | Connections | Navigation drawer · menu item | 25 |  |
-| `mainLayout.nav.systemOidc` | OIDC | Navigation drawer · menu item (the sign-in diagnostics page; OIDC is a protocol name) | 25 | identical |
+| `mainLayout.nav.systemOidc` | Authorization | Navigation drawer · menu item (the page showing who is signed in, with which roles, and where the roles came from) | 25 |  |
 | `system.grid.item` | Item | System pages · grid column header (the name of a row) | 20 |  |
 | `system.grid.value` | Value | System pages · grid column header | 20 |  |
 | `system.grid.state` | State | System pages · grid column header (a status badge) | 20 |  |
@@ -821,12 +821,13 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemOverviewView.grid.suppliedBy` | Supplied by | System overview · grid column header (environment variable) | 20 |  |
 | `systemOverviewView.grid.purpose` | Purpose | System overview · grid column header | 20 |  |
 | `systemOverviewView.setting.datasourcePassword` | password of the database user Author connects as | System overview · purpose of a required setting | 60 |  |
+| `systemOverviewView.setting.ownerPassword` | password of the owner database user that runs migrations | System overview · purpose of a required setting; the owner is the database user that owns the schema | 70 |  |
 | `systemOverviewView.setting.oidcSecret` | client secret registered with the identity provider | System overview · purpose of a required setting | 60 |  |
 | `systemOverviewView.setting.serviceToken` | service token Author sends to the preview Survey | System overview · purpose of a required setting; the service token is the secret Elicit's applications authenticate each other with | 70 |  |
 | `systemOverviewView.serviceToken.developmentValue` | {0} is the development value. Replace it before this Author is used at a real site. | System overview · warning below the required settings | 140 | params: {0} = environment variable name |
 | `systemDatabaseView.pageTitle` | System Database | System database · browser tab title | 40 |  |
 | `systemDatabaseView.title` | Database | System database · page heading | 30 |  |
-| `systemDatabaseView.intro` | Author owns no migrations. The survey schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet. | System database · introductory paragraph | 300 |  |
+| `systemDatabaseView.intro` | Author owns no migrations of the survey schema. That schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet. | System database · introductory paragraph | 300 |  |
 | `systemDatabaseView.connection` | Connection | System database · section heading | 30 |  |
 | `systemDatabaseView.row.state` | State | System database · row label | 25 |  |
 | `systemDatabaseView.row.configuredUser` | Configured user | System database · row label (database user from configuration) | 25 |  |
@@ -911,12 +912,13 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemConnectionsView.result.reachable` | reachable, HTTP {0} | System connections · check detail | 40 | params: {0} = HTTP status code |
 | `systemConnectionsView.result.noHostPort` | address {0} has no host and port | System connections · check detail | 60 | params: {0} = address |
 | `systemConnectionsView.result.connected` | connected to {0}:{1} | System connections · check detail | 40 | params: {0} = host, {1} = port |
-| `oidcDiagnosticsView.pageTitle` | OIDC Diagnostics | OIDC diagnostics page · browser tab title | 40 |  |
-| `oidcDiagnosticsView.title` | OIDC | OIDC diagnostics page · page heading; OIDC is a protocol name | 20 | identical |
-| `oidcDiagnosticsView.intro` | The identity the provider handed this session: who signed in, which roles arrived, and whether the authoring role is among them. Tokens are masked. | OIDC diagnostics page · introductory paragraph | 200 |  |
+| `oidcDiagnosticsView.pageTitle` | Authorization Diagnostics | Authorization diagnostics page · browser tab title | 40 |  |
+| `oidcDiagnosticsView.title` | Authorization | Authorization diagnostics page · page heading, the same word as the menu item | 25 |  |
+| `oidcDiagnosticsView.intro` | The identity of this session: who signed in, which roles it holds and where they came from, and whether the authoring role is among them. In the DATABASE authorization mode a role the provider sends still takes precedence, so the source reads database only for someone the provider gave no Author role. Tokens are masked. | OIDC diagnostics page · introductory paragraph; DATABASE is a setting value and stays as it is, database is the role source as the page prints it | 360 |  |
 | `oidcDiagnosticsView.user` | User: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = user name |
 | `oidcDiagnosticsView.isAnonymous` | Is Anonymous: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = true or false |
 | `oidcDiagnosticsView.roles` | Roles: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = list of role names; identical in Romance languages |
+| `oidcDiagnosticsView.authorizationMode` | Authorization Mode: {0} | OIDC diagnostics page · label in a monospace block (where roles may come from) | 40 | params: {0} = OIDC or DATABASE, a setting value that stays as it is |
 | `oidcDiagnosticsView.roleSource` | Role Source: {0} | OIDC diagnostics page · label in a monospace block (where the roles were read from) | 40 | params: {0} = source name |
 | `oidcDiagnosticsView.hasRole` | Has {0}: {1} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = role name, {1} = true or false |
 | `oidcDiagnosticsView.issuer` | Issuer: {0} | OIDC diagnostics page · label in a monospace block | 40 | params: {0} = issuer address |
@@ -1279,6 +1281,50 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `elementMarksDialog.grid.label` | Shown as | Element marks dialog · grid header | 15 |  |
 | `reportsView.preview` | Preview in Survey… | Reports page · link to the preview Survey, opens a new tab (keep the ellipsis) | 25 |  |
 | `reportsView.preview.hint` | Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand. | Reports page · line under the preview link | 160 |  |
+| `mainLayout.nav.access` | Access | Navigation · section heading above the user management page | 20 |  |
+| `mainLayout.nav.accessUsers` | Users | Navigation · link to the list of users | 20 |  |
+| `accessUsersView.pageTitle` | Users | Users page · browser tab title | 30 |  |
+| `accessUsersView.title` | Users | Users page · heading | 30 |  |
+| `accessUsersView.intro.oidc` | Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Roles are assigned in the identity provider. | Users page · introduction when roles come only from the identity provider | 220 |  |
+| `accessUsersView.intro.database` | Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Open a user to assign roles. A role the identity provider sends takes precedence over one assigned here. | Users page · introduction when roles can be assigned in Author | 280 |  |
+| `accessUsersView.add` | Add user | Users page · button | 20 |  |
+| `accessUsersView.grid.username` | Username | Users page · grid header | 20 |  |
+| `accessUsersView.grid.name` | Name | Users page · grid header (a person's name) | 20 |  |
+| `accessUsersView.grid.email` | Email | Users page · grid header | 20 |  |
+| `accessUsersView.grid.active` | Active | Users page · grid header (whether the user is active) | 15 |  |
+| `accessUsersView.grid.lastSeen` | Last seen | Users page · grid header (when the user last signed in) | 20 |  |
+| `accessUsersView.grid.roles` | Roles assigned here | Users page · grid header (roles assigned in Author, not in the identity provider) | 30 |  |
+| `accessUsersView.active.yes` | Yes | Users page · grid cell, the user is active | 10 |  |
+| `accessUsersView.active.no` | No | Users page · grid cell, the user is not active | 10 | identical |
+| `accessUsersView.lastSeen.never` | never | Users page · grid cell, the user has not signed in yet | 15 |  |
+| `accessUserView.pageTitle.new` | Add User | User page · browser tab title when adding | 30 |  |
+| `accessUserView.pageTitle.edit` | Edit User | User page · browser tab title when editing | 30 |  |
+| `accessUserView.title.new` | Add user | User page · heading when adding | 30 |  |
+| `accessUserView.title.edit` | Edit user | User page · heading when editing | 30 |  |
+| `accessUserView.username` | Username | User page · field label | 20 |  |
+| `accessUserView.username.helper` | The name the identity provider signs this person in with, exactly, capitals included. System > Authorization shows it as User. | User page · helper text under the username field; System > Authorization is a navigation path, User is the label on that page | 160 |  |
+| `accessUserView.name` | Name | User page · read-only field label (a person's name) | 20 |  |
+| `accessUserView.email` | Email | User page · read-only field label | 20 |  |
+| `accessUserView.active` | Active | User page · checkbox label | 15 |  |
+| `accessUserView.active.helper` | An inactive user receives no role assigned here. | User page · helper text under the Active checkbox | 80 |  |
+| `accessUserView.roles.heading` | Roles assigned here | User page · section heading | 30 |  |
+| `accessUserView.roles.info` | Used only when the identity provider sends this person neither role. elicit_author opens the authoring pages; elicit_author_admin opens Access and System. Neither includes the other. | User page · explanation above the role checkboxes; elicit_author and elicit_author_admin are role names and stay as they are | 260 |  |
+| `accessUserView.roles` | Roles | User page · checkbox group label | 15 | identical |
+| `accessUserView.roles.oidc` | Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode. | User page · shown instead of the role checkboxes; DATABASE is a setting value and stays as it is | 180 |  |
+| `accessUserView.saved` | User saved | User page · notification after saving | 30 |  |
+| `error.access.usernameRequired` | Enter a username. | User page · error | 40 |  |
+| `error.access.usernameTooLong` | A username has at most {0} characters. | User page · error | 60 | params: {0} = number |
+| `error.access.usernameTaken` | A user named {0} already exists. | User page · error | 60 | params: {0} = username |
+| `error.access.userGone` | That user no longer exists. | User page · error | 50 |  |
+| `error.access.unknownRole` | Only elicit_author and elicit_author_admin can be assigned. | User page · error; the two role names stay as they are | 80 |  |
+| `error.access.lastAdministrator` | This is the only active author administrator. Give another user elicit_author_admin first. | User page · error; elicit_author_admin is a role name and stays as it is | 130 |  |
+| `oidcDiagnosticsView.signIn` | Signed In Through: {0} | Authorization page · label in a monospace block | 40 | params: {0} = one of the two oidcDiagnosticsView.signIn.* values |
+| `oidcDiagnosticsView.signIn.provider` | identity provider | Authorization page · value of Signed In Through | 30 |  |
+| `oidcDiagnosticsView.signIn.header` | trusted proxy header {0} | Authorization page · value of Signed In Through (a proxy in front of Author signed the person in) | 40 | params: {0} = a header name such as X-Forwarded-User, stays as it is |
+| `systemOverviewView.proxyHeader.broadTrust` | {0} is set while the trusted proxies are still the default (loopback and every private range): any machine there can name a user. Set {1} to the proxy''s address. | System overview · warning badge | 220 | params: {0} and {1} = environment variable names, stay as they are |
+| `signedOutPage.title` | Signed out | Signed-out page (behind a trusted proxy) · heading and browser tab title | 30 |  |
+| `signedOutPage.message` | You have signed out of Author. The sign-in in front of it may still remember you: close the browser to sign out of that too, or sign in again here. | Signed-out page · paragraph; the sign-in in front of it is the site's gatekeeper, such as a password prompt | 240 |  |
+| `signedOutPage.signInAgain` | Sign in again | Signed-out page · button | 25 |  |
 
 ## English source file
 
@@ -1996,7 +2042,7 @@ mainLayout.nav.systemOverview=Overview
 mainLayout.nav.systemDatabase=Database
 mainLayout.nav.systemBranding=Branding
 mainLayout.nav.systemConnections=Connections
-mainLayout.nav.systemOidc=OIDC
+mainLayout.nav.systemOidc=Authorization
 system.grid.item=Item
 system.grid.value=Value
 system.grid.state=State
@@ -2034,12 +2080,13 @@ systemOverviewView.grid.setting=Setting
 systemOverviewView.grid.suppliedBy=Supplied by
 systemOverviewView.grid.purpose=Purpose
 systemOverviewView.setting.datasourcePassword=password of the database user Author connects as
+systemOverviewView.setting.ownerPassword=password of the owner database user that runs migrations
 systemOverviewView.setting.oidcSecret=client secret registered with the identity provider
 systemOverviewView.setting.serviceToken=service token Author sends to the preview Survey
 systemOverviewView.serviceToken.developmentValue={0} is the development value. Replace it before this Author is used at a real site.
 systemDatabaseView.pageTitle=System Database
 systemDatabaseView.title=Database
-systemDatabaseView.intro=Author owns no migrations. The survey schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet.
+systemDatabaseView.intro=Author owns no migrations of the survey schema. That schema in its database is created by the Survey preview instance that shares the database, so a missing schema means that instance has not started against this database yet.
 systemDatabaseView.connection=Connection
 systemDatabaseView.row.state=State
 systemDatabaseView.row.configuredUser=Configured user
@@ -2124,12 +2171,13 @@ systemConnectionsView.result.notDiscovery=HTTP {0} from {1} is not an OIDC disco
 systemConnectionsView.result.reachable=reachable, HTTP {0}
 systemConnectionsView.result.noHostPort=address {0} has no host and port
 systemConnectionsView.result.connected=connected to {0}:{1}
-oidcDiagnosticsView.pageTitle=OIDC Diagnostics
-oidcDiagnosticsView.title=OIDC
-oidcDiagnosticsView.intro=The identity the provider handed this session: who signed in, which roles arrived, and whether the authoring role is among them. Tokens are masked.
+oidcDiagnosticsView.pageTitle=Authorization Diagnostics
+oidcDiagnosticsView.title=Authorization
+oidcDiagnosticsView.intro=The identity of this session: who signed in, which roles it holds and where they came from, and whether the authoring role is among them. In the DATABASE authorization mode a role the provider sends still takes precedence, so the source reads database only for someone the provider gave no Author role. Tokens are masked.
 oidcDiagnosticsView.user=User: {0}
 oidcDiagnosticsView.isAnonymous=Is Anonymous: {0}
 oidcDiagnosticsView.roles=Roles: {0}
+oidcDiagnosticsView.authorizationMode=Authorization Mode: {0}
 oidcDiagnosticsView.roleSource=Role Source: {0}
 oidcDiagnosticsView.hasRole=Has {0}: {1}
 oidcDiagnosticsView.issuer=Issuer: {0}
@@ -2492,4 +2540,48 @@ elementMarksDialog.grid.appliesTo=Applies to
 elementMarksDialog.grid.label=Shown as
 reportsView.preview=Preview in Survey…
 reportsView.preview.hint=Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand.
+mainLayout.nav.access=Access
+mainLayout.nav.accessUsers=Users
+accessUsersView.pageTitle=Users
+accessUsersView.title=Users
+accessUsersView.intro.oidc=Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Roles are assigned in the identity provider.
+accessUsersView.intro.database=Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Open a user to assign roles. A role the identity provider sends takes precedence over one assigned here.
+accessUsersView.add=Add user
+accessUsersView.grid.username=Username
+accessUsersView.grid.name=Name
+accessUsersView.grid.email=Email
+accessUsersView.grid.active=Active
+accessUsersView.grid.lastSeen=Last seen
+accessUsersView.grid.roles=Roles assigned here
+accessUsersView.active.yes=Yes
+accessUsersView.active.no=No
+accessUsersView.lastSeen.never=never
+accessUserView.pageTitle.new=Add User
+accessUserView.pageTitle.edit=Edit User
+accessUserView.title.new=Add user
+accessUserView.title.edit=Edit user
+accessUserView.username=Username
+accessUserView.username.helper=The name the identity provider signs this person in with, exactly, capitals included. System > Authorization shows it as User.
+accessUserView.name=Name
+accessUserView.email=Email
+accessUserView.active=Active
+accessUserView.active.helper=An inactive user receives no role assigned here.
+accessUserView.roles.heading=Roles assigned here
+accessUserView.roles.info=Used only when the identity provider sends this person neither role. elicit_author opens the authoring pages; elicit_author_admin opens Access and System. Neither includes the other.
+accessUserView.roles=Roles
+accessUserView.roles.oidc=Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode.
+accessUserView.saved=User saved
+error.access.usernameRequired=Enter a username.
+error.access.usernameTooLong=A username has at most {0} characters.
+error.access.usernameTaken=A user named {0} already exists.
+error.access.userGone=That user no longer exists.
+error.access.unknownRole=Only elicit_author and elicit_author_admin can be assigned.
+error.access.lastAdministrator=This is the only active author administrator. Give another user elicit_author_admin first.
+oidcDiagnosticsView.signIn=Signed In Through: {0}
+oidcDiagnosticsView.signIn.provider=identity provider
+oidcDiagnosticsView.signIn.header=trusted proxy header {0}
+systemOverviewView.proxyHeader.broadTrust={0} is set while the trusted proxies are still the default (loopback and every private range): any machine there can name a user. Set {1} to the proxy''s address.
+signedOutPage.title=Signed out
+signedOutPage.message=You have signed out of Author. The sign-in in front of it may still remember you: close the browser to sign out of that too, or sign in again here.
+signedOutPage.signInAgain=Sign in again
 ```

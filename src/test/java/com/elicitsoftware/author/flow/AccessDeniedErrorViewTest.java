@@ -11,6 +11,10 @@ package com.elicitsoftware.author.flow;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.flow.access.AccessUsersView;
+import io.quarkus.test.security.TestSecurity;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import com.elicitsoftware.test.PostgresTestResource;
 import com.vaadin.browserless.quarkus.QuarkusBrowserlessTest;
 import com.vaadin.flow.component.UI;
@@ -53,6 +57,22 @@ class AccessDeniedErrorViewTest extends QuarkusBrowserlessTest {
 
         H1 heading = find(H1.class, view).single();
         assertEquals(UI.getCurrent().getTranslation("unauthorizedView.title"), heading.getText());
+    }
+
+    /** UC-002 A4: an author administrator without elicit_author is taken to the user list. */
+    @Test
+    @TestSecurity(user = "denied.admin", roles = {"elicit_author_admin"})
+    void anAuthorAdministratorIsTakenToTheUserList() {
+        // The root route is the survey list, which needs elicit_author.
+        navigate("", AccessUsersView.class);
+        assertFalse(find(AccessDeniedErrorView.class).exists(), "not the access-restricted page");
+    }
+
+    /** UC-002 A1: anyone else without elicit_author still sees the access-restricted page. */
+    @Test
+    @TestSecurity(user = "denied.nobody", roles = {"elicit_admin"})
+    void anyoneElseSeesTheAccessRestrictedPage() {
+        navigate("", AccessDeniedErrorView.class);
     }
 
     /** The view remains reachable independent of any @RolesAllowed annotation. */

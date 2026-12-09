@@ -66,6 +66,9 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.logout")));
         // UC-034..UC-038: elicit_author_admin sees the System section and its five entries.
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.system")), "elicit_author_admin should see the System section");
+        // UC-055 / UC-056: and the Access section with its user list.
+        assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.access")), "elicit_author_admin should see the Access section");
+        assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.accessUsers")));
         for (String entry : List.of("systemOverview", "systemDatabase", "systemBranding", "systemConnections", "systemOidc")) {
             assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav." + entry)), "elicit_author_admin should see System > " + entry);
         }
@@ -77,6 +80,7 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
         MainLayout layout = attachLayout();
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.surveys")));
         assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.system")), "elicit_author alone must not see the System section");
+        assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.access")), "elicit_author alone must not see the Access section");
         assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.systemOidc")));
     }
 

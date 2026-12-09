@@ -101,6 +101,8 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         var settings = requiredConfig.requiredSettings();
 
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.password") && s.present()));
+        assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.owner.password")
+                && s.envVar().equals("ELICIT_OWNER_DB_PASSWORD") && s.present()), "the schema owner's password runs Author's migrations");
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.oidc.credentials.secret") && s.present()));
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("elicit.service.token")
                 && s.envVar().equals("ELICIT_SERVICE_TOKEN") && s.present()), "NFR-025: the service token is a required setting");
@@ -197,7 +199,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         }
     }
 
-    /** UC-038: the OIDC screen shows the identity and masks tokens. */
+    /** UC-038: the Authorization screen shows the identity and masks tokens. */
     @Test
     void oidcViewShowsIdentityAndMasksTokens() {
         OidcDiagnosticsView view = attach(OidcDiagnosticsView.class);
@@ -207,6 +209,9 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         assertTrue(info.contains("User: system.admin"), info);
         assertTrue(info.contains("Has elicit_author_admin: true"), info);
         assertTrue(info.contains("Has elicit_author: false"), info);
+        assertTrue(info.contains("Authorization Mode: OIDC"), "UC-038 BR-003: the mode is named: " + info);
+        assertTrue(info.contains("Signed In Through: identity provider"), "UC-058: " + info);
+        assertEquals("Authorization", view.getTranslation("mainLayout.nav.systemOidc"), "the menu item names the page as its heading does");
         assertEquals("**cdef", OidcDiagnosticsView.maskToken("abcdef", false));
         assertEquals("********wxyz", OidcDiagnosticsView.maskToken("abcdefghwxyz", false));
         assertEquals("abcdef", OidcDiagnosticsView.maskToken("abcdef", true));

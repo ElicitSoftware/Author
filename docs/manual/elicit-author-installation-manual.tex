@@ -84,7 +84,8 @@ authors work in it from a browser. \\
 \addlinespace
 A database & Author's own database, called \val{author} here, carrying the same
 \val{survey} schema a site's database carries. Author writes working copies of surveys into
-it. It is never a site's survey database (Chapter~\ref{sec:database}). \\
+it. Beside it sits a small \val{author} schema that Author creates itself, for the people who
+use it. It is never a site's survey database (Chapter~\ref{sec:database}). \\
 \addlinespace
 The preview Survey & A second instance of the Survey application, image
 \file{elicitsoftware/survey}, pointed at the \val{author} database. It builds the
@@ -103,10 +104,11 @@ default brand and in English. \\
 \label{sec:startorder}
 
 The database first, then the preview Survey, then Author. The preview Survey creates the
-schema Author maps its entities onto. Author never creates it and does not check it at start,
-so an Author started against an empty \val{author} database comes up, but every screen fails
-and the \ui{System} database screen reports the schema missing until the preview has started
-once.
+\val{survey} schema Author maps its entities onto. Author never creates it and does not check
+it at start, so an Author started against an empty \val{author} database comes up, but every
+survey screen fails and the \ui{System} database screen reports the schema missing until the
+preview has started once. The one schema Author does create at start, \val{author}
+(Section~\ref{sec:authorschema}), needs nothing from the preview.
 
 \subsection{Ports}
 
@@ -186,8 +188,22 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA surveyreport
 \end{elicitsql}
 
 Author connects as \val{survey_user}, the role the preview's migrations grant full access to
-every definition table. Author owns no migrations of its own and never creates or alters the
-schema.
+every definition table. Author never creates or alters the \val{survey} schema.
+
+\subsection{Author's own schema}
+\label{sec:authorschema}
+
+Author keeps one schema of its own in the same database, \val{author}: the people who use
+Author (\val{author.users}), the roles assigned to them locally (\val{author.user_roles},
+Section~\ref{sec:localroles}) and their grants on surveys (\val{author.user_surveys}, not used
+by this version). Author creates and upgrades it at every start, with migrations it runs as
+the schema owner, \val{elicit_owner}, so it needs that role's password as
+\opt{ELICIT_OWNER_DB_PASSWORD} and does not start without it. The script above already gives
+the owner what it needs, the right to create a schema in the database. The migrations record
+themselves in \val{author.flyway_author_history} and touch nothing in \val{survey}.
+
+None of this leaves the authoring database: a survey definition carries no user, role or
+grant, and no site ever receives one.
 
 \begin{elicitnote}[The umbrella's compose file does this for you, once]
 The umbrella mounts this script as \file{db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql} into
@@ -227,12 +243,88 @@ redirect pattern above covers.
 and the AI drafting page. Without it a signed-in user sees only a page saying access was not
 granted. \\
 \addlinespace
-\val{elicit_author_admin} & The \ui{System} section: setup and diagnostics. It grants no
-authoring; give a person both roles if they need both. \\
+\val{elicit_author_admin} & The \ui{Access} section, the users Author knows and their roles
+(Section~\ref{sec:localroles}), and the \ui{System} section, setup and diagnostics. It grants
+no authoring; give a person both roles if they need both. \\
 \end{plaintable}
 
 Neither role implies the other, and neither is implied by Admin's \val{elicit_admin}. Being an
 administrator of a site grants nothing in Author.
+
+\subsection{Roles from Author's own database}
+\label{sec:localroles}
+
+Author reads its roles from the token the provider issues. Keycloak puts a client's roles
+there by itself; a provider that does not, Microsoft Entra ID among them, either has to be
+told to (\opt{quarkus.oidc.roles.role-claim-path} names the claim) or can be left alone, with
+the roles kept in Author instead. That second way is the same one the Admin console offers,
+under the same setting:
+
+\begin{elicitcmd}
+ELICIT_AUTHORIZATION=DATABASE
+ELICIT_AUTHOR_BOOTSTRAP_ADMIN=<the first administrator's username>
+\end{elicitcmd}
+
+With \opt{ELICIT_AUTHORIZATION} set to \val{DATABASE}, a person who signs in with neither
+Author role from the provider is given the roles assigned to their user in
+\val{author.user_roles}. A role from the provider always takes precedence: such a person's
+local roles are not read at all. An inactive user is given none. The username is the name the
+provider signs the person in with, compared exactly, capitals included; \ui{System} > \ui{Authorization}
+shows it as \ui{User}, names the authorization mode, and shows \val{database} as the role
+source when the roles came from Author.
+
+\opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN} names the first holder of \val{elicit_author_admin}. It is
+applied at start, and only while no active user holds that role, so it can stay set. In the
+default mode, \val{OIDC}, both the table and this setting are ignored.
+
+The first administrator assigns everyone else's roles in Author, as an administrator of a
+site does in the Admin console: \ui{Access}, then \ui{Users}, lists the people Author knows.
+\ui{Add user} takes the username a person will sign in with, before they ever have; opening a
+user offers the two roles, either, both or neither, and whether the user is active. An
+inactive user keeps the assignment but is given no role, and a change takes effect at the
+person's next sign-in. Author refuses to take \val{elicit_author_admin} from, or deactivate,
+the only active user who holds it.
+
+The same page exists in \val{OIDC} mode, without the roles: it shows who has signed in to
+Author holding one of its roles and when they were last seen.
+
+\subsection{Behind a gatekeeper of the site's own}
+\label{sec:proxyheader}
+
+Many sites already put something in front of every application: an identity-aware proxy, an
+htaccess or LDAP check, an OIDC proxy such as oauth2-proxy. Author can rely on it instead of an
+identity provider of its own. The gatekeeper signs people in and passes the username on in a
+header; name that header in \opt{ELICIT_AUTH_HEADER}, with \opt{ELICIT_AUTHORIZATION} set to
+\val{DATABASE}:
+
+\begin{elicitcmd}
+ELICIT_AUTH_HEADER=X-Forwarded-User
+ELICIT_AUTHORIZATION=DATABASE
+ELICIT_TRUSTED_PROXIES=<the gatekeeper's address>
+\end{elicitcmd}
+
+Author then sends nobody to the identity provider. It believes the header only on a connection
+from an address in \opt{ELICIT_TRUSTED_PROXIES}, judged by the connection itself, and the person
+gets exactly the roles assigned under \ui{Access} > \ui{Users}; the header never carries a role.
+\ui{System} > \ui{Authorization} reads \ui{Signed In Through: trusted proxy header
+X-Forwarded-User}. Have the gatekeeper replace any copy of the header a browser sends, and name
+the first author administrator in \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}.
+
+A gatekeeper keeps sending the header after Author's session ends. If it has a sign-out address
+of its own (\val{/oauth2/sign_out} for oauth2-proxy), name it in \opt{ELICIT_AUTH_LOGOUT_URL} and
+\ui{Logout} goes there. Otherwise \ui{Logout} marks the browser signed out: Author ignores the
+header there and shows a page with \ui{Sign in again} until the person chooses it or closes the
+browser. Neither ends a basic-authentication gatekeeper's own sign-in, which stays the site's
+protection.
+
+\begin{elicitsecurity}
+The trusted proxies default to loopback and every private range, so any machine there could name
+a user. Narrow \opt{ELICIT_TRUSTED_PROXIES} to the gatekeeper; Author warns at start and on the
+\ui{System} overview until it is.
+\end{elicitsecurity}
+
+The umbrella's compose file carries a test gatekeeper of this kind, an nginx with basic
+authentication behind the \val{header-auth} profile, for trying it on the evaluation stack.
 
 \subsection{The bundled example}
 
@@ -400,6 +492,7 @@ JDBC_URL='jdbc:postgresql://db.example.org:5432/author'\
 docker run -d --name author -p 8084:8080 \
   -e QUARKUS_DATASOURCE_JDBC_URL="$JDBC_URL" \
   -e ELICIT_DB_PASSWORD='<survey_user password>' \
+  -e ELICIT_OWNER_DB_PASSWORD='<elicit_owner password>' \
   -e QUARKUS_OIDC_AUTH_SERVER_URL='https://idp.example.org/realms/elicit/' \
   -e OIDC_CLIENT_SECRET='<elicit-author client secret>' \
   -e ELICIT_SERVICE_TOKEN='<the token the preview was given>' \
@@ -446,12 +539,28 @@ Chapter~\ref{sec:images} shows in full. \\
 as. \\
 \opt{quarkus.datasource.password} & --- & \chgset & Its password. Environment variable
 \opt{ELICIT_DB_PASSWORD}. A secret. \\
+\opt{quarkus.datasource.owner.password} & --- & \chgset & The password of \val{elicit_owner},
+the schema owner Author runs its own migrations as (Section~\ref{sec:authorschema}).
+Environment variable \opt{ELICIT_OWNER_DB_PASSWORD}. A secret. \\
 \opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/elicit/} &
 \chgset & The identity provider's realm. It must resolve both from Author and from the
 browser, because the browser is redirected to it. \\
 \opt{quarkus.oidc.client-id} & \val{elicit-author} & \chgmay & Author's client. \\
 \opt{quarkus.oidc.credentials.secret} & --- & \chgset & The client's secret. Environment
 variable \opt{OIDC_CLIENT_SECRET}. A secret. \\
+\opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & Where Author's roles may come from:
+\val{OIDC}, the provider only, or \val{DATABASE}, Author's own table for a person the provider
+gave no Author role (Section~\ref{sec:localroles}). Environment variable
+\opt{ELICIT_AUTHORIZATION}. \\
+\opt{elicit.author.bootstrap-admin} & --- & \chgmay & The username of the first author
+administrator in \val{DATABASE} mode. Environment variable
+\opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}. \\
+\opt{elicit.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
+signed-in username, such as \val{X-Forwarded-User}; set, the identity provider is not used
+(Section~\ref{sec:proxyheader}). Environment variable \opt{ELICIT_AUTH_HEADER}. \\
+\opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address,
+which \ui{Logout} sends the browser to; unset, Author marks the browser signed out instead.
+Environment variable \opt{ELICIT_AUTH_LOGOUT_URL}. \\
 \end{settings}
 
 \subsection{Authoring}
@@ -582,8 +691,8 @@ from its own \ui{Manual} link.
 \label{sec:trouble}
 
 \begin{plaintable}{tab:trouble}{Failures actually seen, and their cures}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}p{0.58\linewidth}@{}}{\thead{Symptom} & \thead{Cause and cure}}
-Author does not start, naming \opt{ELICIT_DB_PASSWORD} or \opt{OIDC_CLIENT_SECRET}. & A
-required secret is unset. Supply it; the System overview lists every required setting. \\
+Author does not start, naming \opt{ELICIT_DB_PASSWORD}, \opt{ELICIT_OWNER_DB_PASSWORD} or
+\opt{OIDC_CLIENT_SECRET}. & A required secret is unset. Supply it; the System overview lists every required setting. \\
 \addlinespace
 Author starts, but every screen fails and the database screen reports the \val{survey}
 schema missing. & The preview Survey has not built the schema yet, or Author and the preview
@@ -593,8 +702,13 @@ The database \val{author} does not exist. & The cluster was initialized before t
 script was mounted. Run it once by hand (Chapter~\ref{sec:database}). \\
 \addlinespace
 Sign-in works, then a page says access was not granted. & The user lacks
-\val{elicit_author}, or holds it on another client. The OIDC diagnostics screen under
-\ui{System} shows the roles the provider actually sent. \\
+\val{elicit_author}, or holds it on another client. \ui{System} > \ui{Authorization}
+shows the roles the session holds and where they came from. A provider that sends none needs
+\val{DATABASE} mode (Section~\ref{sec:localroles}). \\
+\addlinespace
+Author does not start, naming a migration or \val{permission denied for database}. &
+\val{elicit_owner} may not create a schema in the \val{author} database. Grant \val{dbowner}
+\val{CREATE} on it, as the script in Chapter~\ref{sec:database} does. \\
 \addlinespace
 Sign-in loops, or the provider rejects the redirect. & The redirect URI on
 \val{elicit-author} does not cover the address the browser used, or
