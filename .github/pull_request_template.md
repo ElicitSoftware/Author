@@ -30,5 +30,5 @@ Closes #
 - [ ] A new rule, control or token form was added to the golden census survey
 - [ ] New user-facing text has its key in `translations.properties` and in the umbrella's `elicit-i18n/<app>/translations_es_419.properties` and `translations_ar.properties` (a branch of the same name there), a context note, and `i18n/TRANSLATION_REQUEST.md` regenerated
 - [ ] A change to the stack, the realm, the `author` database script or an end-to-end suite made in the umbrella, on a branch of the same name
-- [ ] Cross-module change: the tracking issue in `ElicitSoftware/Elicit` and the sibling PRs are linked above
+- [ ] Cross-module change: the tracking issue in `ElicitSoftware/ElicitSurvey` and the sibling PRs are linked above
 - [ ] No AI co-author trailer in any commit message

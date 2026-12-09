@@ -37,7 +37,7 @@ jobs:
       - name: Clone the umbrella (main, the integration branch)
         working-directory: .
         run: |
-          git clone --quiet --depth 1 --branch main https://github.com/ElicitSoftware/Elicit.git Elicit
+          git clone --quiet --depth 1 --branch main https://github.com/ElicitSoftware/ElicitSurvey.git Elicit
           echo "umbrella: main $(git -C Elicit log -1 --format='%h %s')"
           test -f Elicit/docs/manual/elicit-brand.sty
           test -x Elicit/docs/manual/check-properties.sh

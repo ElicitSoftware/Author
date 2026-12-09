@@ -3,7 +3,7 @@
 # both together). The release workflow (maven.yml) skips tests entirely and only runs at
 # tag-push time, so without this workflow nothing ever builds Author in CI.
 #
-# Author is developed inside a checkout of the umbrella repository (ElicitSoftware/Elicit) at
+# Author is developed inside a checkout of the umbrella repository (ElicitSoftware/ElicitSurvey) at
 # Elicit/Author, and some tests reach up into it: RepeatPerItemSampleTest and
 # SampleTemplateImportTest import the keyless templates from ../samples (UC-019 A6, UC-005), the language tests read the curated translations
 # from ../elicit-i18n (the image carries English only; the dev and test profiles read the same
@@ -43,7 +43,7 @@ jobs:
     steps:
       - name: Clone the umbrella (same-named branch or tag, else main)
         run: |
-          UMBRELLA=https://github.com/ElicitSoftware/Elicit.git
+          UMBRELLA=https://github.com/ElicitSoftware/ElicitSurvey.git
           BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           if ! git ls-remote --exit-code "$UMBRELLA" "refs/heads/$BRANCH" "refs/tags/$BRANCH" >/dev/null 2>&1; then
             BRANCH=main

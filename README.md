@@ -42,7 +42,7 @@ for local development and testing, though any OIDC-compliant server works in pro
 
 - Java 25
 - Docker, and **the Elicit umbrella checkout around this one**
-  ([ElicitSoftware/Elicit](https://github.com/ElicitSoftware/Elicit)), whose
+  ([ElicitSoftware/ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey)), whose
   `cloneAllProjects.sh` clones Author to `Elicit/Author/`. The umbrella holds everything Author
   shares with the platform: the stack (`docker-compose.yml`, with Postgres carrying a dedicated
   `author` database next to the site's `survey` database, Keycloak with the test user `author` /
