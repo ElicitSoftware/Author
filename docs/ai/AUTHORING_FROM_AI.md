@@ -280,6 +280,11 @@ which is what a draft is. Do not write `translations` records. A translation bel
 to wording that has been reviewed, and it is authored in Author's Translations view
 against the finished survey (UC-043).
 
+A thirteenth field, `url_path` (Survey V027), is the last part of the address
+respondents reach the survey at. Leave it off as well: Author makes one from the
+survey's name when it opens the draft, and the author can change it in the survey's
+details.
+
 ---
 
 ## 5. Rules you must follow

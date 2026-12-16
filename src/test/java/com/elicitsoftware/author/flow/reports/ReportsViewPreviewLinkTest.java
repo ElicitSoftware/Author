@@ -44,4 +44,15 @@ class ReportsViewPreviewLinkTest {
         assertNull(ReportsView.previewLink(Optional.of(""), Optional.of(" ")));
         assertNull(ReportsView.previewLink(null, null));
     }
+
+    /** A5: the preview Survey names no survey at its root, so the link ends in the survey's path. */
+    @Test
+    void given_aSurveyWithAnAddressPath_when_linked_then_theLinkEndsInIt() {
+        assertEquals("http://localhost:8085/my-survey",
+                ReportsView.previewLink(Optional.of("http://localhost:8085"), Optional.empty(), "my-survey"));
+        assertEquals("http://localhost:8085/my-survey",
+                ReportsView.previewLink(Optional.empty(), Optional.of("http://localhost:8085/"), "my-survey"));
+        assertEquals("http://localhost:8085", ReportsView.previewLink(Optional.of("http://localhost:8085"), Optional.empty(), null));
+        assertNull(ReportsView.previewLink(Optional.empty(), Optional.empty(), "my-survey"));
+    }
 }

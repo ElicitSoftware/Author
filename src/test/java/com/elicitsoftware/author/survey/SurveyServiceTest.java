@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -396,5 +397,64 @@ class SurveyServiceTest {
         assertNull(SurveyService.normalizeLanguages(null));
         assertEquals("en,fr", SurveyService.normalizeLanguages("en,fr"),
                 "it does not strip the base language, and its javadoc no longer claims to");
+    }
+
+    // UC-004 BR-006: a survey gets its address path from its name, and a number when it is taken.
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    void create_givesAnAddressPathFromTheNameAndAFreeOneWhenItIsTaken() {
+        Survey first = service.create(draft("UC004 Path: Survey"));
+        assertEquals("uc004-path-survey", first.urlPath);
+
+        Survey sameSlug = service.create(draft("UC004 path survey"));
+        assertEquals("uc004-path-survey-2", sameSlug.urlPath);
+    }
+
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    void create_keepsAnEnteredAddressPathAndRefusesABadOne() {
+        Survey draft = draft("UC004 entered path");
+        draft.urlPath = " my_path-1 ";
+        assertEquals("my_path-1", service.create(draft).urlPath);
+
+        for (String bad : new String[]{"Has Space", "UPPER", "-lead", "x".repeat(64)}) {
+            Survey d = draft("UC004 bad " + bad.hashCode());
+            d.urlPath = bad;
+            AuthoringException e = assertThrows(AuthoringException.class, () -> service.create(d), bad);
+            assertEquals("urlPath", e.field(), bad);
+        }
+        Survey reserved = draft("UC004 reserved");
+        reserved.urlPath = "report";
+        assertEquals("urlPath", assertThrows(AuthoringException.class, () -> service.create(reserved)).field());
+        Survey taken = draft("UC004 taken");
+        taken.urlPath = "my_path-1";
+        assertEquals("urlPath", assertThrows(AuthoringException.class, () -> service.create(taken)).field());
+    }
+
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    void updateMetadata_keepsThePathWhenNoneIsEnteredAndMovesItWhenOneIs() {
+        Survey created = service.create(draft("UC004 keep path"));
+        Survey edited = draft("UC004 renamed");
+        assertEquals("uc004-keep-path", service.updateMetadata(created.id, edited).urlPath,
+                "a rename does not move the survey: links to it have been sent");
+
+        edited.urlPath = "uc004-moved";
+        assertEquals("uc004-moved", service.updateMetadata(created.id, edited).urlPath);
+        assertEquals("uc004-moved", service.updateMetadata(created.id, edited).urlPath, "its own path is not taken");
+    }
+
+    @Test
+    void urlPaths_slugAndValidity() {
+        assertEquals("family-history-survey", UrlPaths.slug("Family History Survey"));
+        assertEquals("survey", UrlPaths.slug(" ?? "));
+        assertEquals("login-survey", UrlPaths.slug("Login"));
+        assertTrue(UrlPaths.slug("y".repeat(300)).length() <= UrlPaths.MAX_LENGTH);
+        assertTrue(UrlPaths.isValid("a_b-9"));
+        assertFalse(UrlPaths.isValid("_a"));
+        assertFalse(UrlPaths.isValid(""));
     }
 }

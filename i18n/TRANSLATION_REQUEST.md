@@ -222,6 +222,8 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `surveyMetadataDialog.description` | Description | Survey details dialog · field label | 20 |  |
 | `surveyMetadataDialog.initialDisplayKey` | Initial display key | Survey details dialog · field label | 30 |  |
 | `surveyMetadataDialog.postSurveyUrl` | Post-survey address | Survey details dialog · field label (URL shown after the survey) | 30 |  |
+| `surveyMetadataDialog.urlPath` | Address path | Survey details dialog · field label (the last part of the survey's web address) | 30 |  |
+| `surveyMetadataDialog.urlPath.helper` | Respondents reach the survey at /path. Lowercase letters, digits, - and _. | Survey details dialog · helper text under that field; keep /path as an example address | 100 |  |
 | `surveyMetadataDialog.surveyKey` | Survey key | Survey details dialog · read-only field label | 20 |  |
 | `surveyMetadataDialog.nameRequired` | Name is required | Survey details dialog · field error | 30 |  |
 | `surveyMetadataDialog.titleRequired` | Title is required | Survey details dialog · field error | 30 |  |
@@ -999,6 +1001,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.survey.descriptionTooLong` | Description must be 2000 characters or fewer | Error message · survey details dialog | 90 |  |
 | `error.survey.initialDisplayKeyTooLong` | Initial display key must be 255 characters or fewer | Error message · survey details dialog; same field name as surveyMetadataDialog.initialDisplayKey | 120 |  |
 | `error.survey.postSurveyUrlTooLong` | Post-survey address must be 255 characters or fewer | Error message · survey details dialog; same field name as surveyMetadataDialog.postSurveyUrl | 120 |  |
+| `error.survey.urlPathInvalid` | Address path may hold only lowercase letters, digits, - and _, must start with a letter or digit, and be 63 characters or fewer | Error message · survey details dialog; same field name as surveyMetadataDialog.urlPath | 160 |  |
+| `error.survey.urlPathReserved` | The address path "{0}" is used by the Survey application itself; choose another | Error message · survey details dialog; same field name as surveyMetadataDialog.urlPath | 120 | params: {0} = the path entered |
+| `error.survey.urlPathTaken` | Another survey already has the address path "{0}" | Error message · survey details dialog; same field name as surveyMetadataDialog.urlPath | 100 | params: {0} = the path entered |
 | `error.designer.sectionAlreadyInStep` | Step ''{0}'' already contains this section; a section can be mounted once per step | Error message · designer, dropping a section | 200 | params: {0} = step name |
 | `error.designer.questionAlreadyInSection` | Section ''{0}'' already contains this question | Error message · designer, dropping a question | 140 | params: {0} = section name |
 | `error.designer.sectionAssignmentGone` | Section assignment not found | Error message · designer, the section was taken out of the step meanwhile | 90 |  |
@@ -1481,6 +1486,8 @@ surveyMetadataDialog.title=Title
 surveyMetadataDialog.description=Description
 surveyMetadataDialog.initialDisplayKey=Initial display key
 surveyMetadataDialog.postSurveyUrl=Post-survey address
+surveyMetadataDialog.urlPath=Address path
+surveyMetadataDialog.urlPath.helper=Respondents reach the survey at /path. Lowercase letters, digits, - and _.
 surveyMetadataDialog.surveyKey=Survey key
 surveyMetadataDialog.nameRequired=Name is required
 surveyMetadataDialog.titleRequired=Title is required
@@ -2258,6 +2265,9 @@ error.survey.titleSingleLine=Title must be a single line of text
 error.survey.descriptionTooLong=Description must be 2000 characters or fewer
 error.survey.initialDisplayKeyTooLong=Initial display key must be 255 characters or fewer
 error.survey.postSurveyUrlTooLong=Post-survey address must be 255 characters or fewer
+error.survey.urlPathInvalid=Address path may hold only lowercase letters, digits, - and _, must start with a letter or digit, and be 63 characters or fewer
+error.survey.urlPathReserved=The address path "{0}" is used by the Survey application itself; choose another
+error.survey.urlPathTaken=Another survey already has the address path "{0}"
 error.designer.sectionAlreadyInStep=Step ''{0}'' already contains this section; a section can be mounted once per step
 error.designer.questionAlreadyInSection=Section ''{0}'' already contains this question
 error.designer.sectionAssignmentGone=Section assignment not found

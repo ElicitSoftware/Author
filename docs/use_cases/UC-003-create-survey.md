@@ -17,7 +17,7 @@
 ## Main Success Scenario
 
 1. The author chooses New survey.
-2. The system opens the survey details form with fields for name, title, description, initial display key and post-survey address. It asks nothing about languages (BR-006).
+2. The system opens the survey details form with fields for name, title, description, address path (made from the name when left empty, UC-004 BR-006), initial display key and post-survey address. It asks nothing about languages (BR-006).
 3. The author enters a name and a title, optionally the other fields, and chooses Save.
 4. The system validates the entries: name and title are present and within length limits; the name is not used by another survey in Author.
 5. The system assigns the survey a permanent survey key, places it last in the survey list order, records the author as the last editor, and stores the survey.
