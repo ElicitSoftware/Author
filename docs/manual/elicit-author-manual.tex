@@ -164,6 +164,11 @@ in later from \ui{Edit details}.}
   \item \ui{Name} — the machine name, for example \val{FamilyHistory}. No spaces.
   \item \ui{Title} — the respondent-facing title, for example “Family Health History”.
   \item \ui{Description} — a note for your colleagues; respondents never see it.
+  \item \ui{Address path} — the last part of the address respondents reach the survey at:
+        with \val{family-history} a site serves the survey at
+        \val{https://<survey host>/family-history}. Lowercase letters, digits, \val{-} and
+        \val{\_}. Leave it empty and it is made from the name. Changing it later breaks the
+        links a site has already sent.
   \item \ui{Initial display key} — where the respondent starts. Leave it empty unless you have a
         reason not to.
   \item \ui{Post-survey address} — where the respondent is sent when they finish.

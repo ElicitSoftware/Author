@@ -5,7 +5,7 @@
 **Use Case ID:** UC-004  
 **Use Case Name:** Edit Survey Metadata  
 **Primary Actor:** Survey Author  
-**Goal:** Change a survey's name, title, description, initial display key, post-survey address or base language in place so that its identification stays current without affecting its structure or identity.  
+**Goal:** Change a survey's name, title, description, address path, initial display key, post-survey address or base language in place so that its identification stays current without affecting its structure or identity.  
 **Status:** Draft  
 **Requirements:** [FR-002](../requirements.md)
 
@@ -90,3 +90,7 @@ As when the survey is created (UC-003 BR-005), the name and the title may hold n
 ### BR-005: The published set is not edited here
 
 The languages a survey is published in are added and withdrawn on the Translations page only (UC-044), where each language's outstanding strings are shown. Saving the details leaves the published set as it is stored.
+
+### BR-006: The address path
+
+A survey has an address path: the Survey application serves its login at `/<path>` and an invitation link at `/<path>/<access code>` (Survey UC-001 BR-022). It is lowercase letters, digits, `-` and `_`, starts with a letter or digit, and is at most 63 characters. A path that is malformed, that is a name the Survey application serves itself (`section`, `report`, `review`, `about`, `version`, `logout`, `login`, `api`, `brand`, `q`, `vaadin`, `icons`, `images`, `themes`, `connect`, `error`), or that another survey in Author holds is refused with the field marked. Left empty on a new survey, it is made from the name ("Family History Survey" becomes `family-history-survey`), with a number appended if that is taken; left empty on an existing survey, the survey keeps the path it has. Renaming a survey does not change its path, because links to it may have been sent; changing the path does break them at every site that applies the next export.

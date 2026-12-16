@@ -40,6 +40,7 @@ public class SurveyMetadataDialog extends Dialog {
     final TextArea description = new TextArea(getTranslation("surveyMetadataDialog.description"));
     final TextField initialDisplayKey = new TextField(getTranslation("surveyMetadataDialog.initialDisplayKey"));
     final TextField postSurveyUrl = new TextField(getTranslation("surveyMetadataDialog.postSurveyUrl"));
+    final TextField urlPath = new TextField(getTranslation("surveyMetadataDialog.urlPath"));
     final TextField surveyKey = new TextField(getTranslation("surveyMetadataDialog.surveyKey"));
     final TextField baseLanguage = new TextField(getTranslation("surveyMetadataDialog.baseLanguage"));
     final Button save = new Button(getTranslation("common.save"));
@@ -69,6 +70,10 @@ public class SurveyMetadataDialog extends Dialog {
         description.setMaxLength(2000);
         initialDisplayKey.setMaxLength(255);
         postSurveyUrl.setMaxLength(255);
+        // UC-004 BR-006: where respondents reach the survey. Left empty on a new survey, it is
+        // made from the name when the survey is saved.
+        urlPath.setMaxLength(com.elicitsoftware.author.survey.UrlPaths.MAX_LENGTH);
+        urlPath.setHelperText(getTranslation("surveyMetadataDialog.urlPath.helper"));
         surveyKey.setReadOnly(true);
         surveyKey.setVisible(!creating);
         // UC-044. The base language stays a plain field: it is what the questions are written in,
@@ -86,13 +91,14 @@ public class SurveyMetadataDialog extends Dialog {
         binder.forField(description).bind(s -> s.description, (s, v) -> s.description = v);
         binder.forField(initialDisplayKey).bind(s -> s.initialDisplayKey, (s, v) -> s.initialDisplayKey = v);
         binder.forField(postSurveyUrl).bind(s -> s.postSurveyUrl, (s, v) -> s.postSurveyUrl = v);
+        binder.forField(urlPath).bind(s -> s.urlPath, (s, v) -> s.urlPath = v);
         binder.forField(surveyKey).bind(s -> s.surveyKey == null ? "" : s.surveyKey.toString(), (s, v) -> { });
         if (!creating) {
             binder.forField(baseLanguage).bind(s -> s.baseLanguage, (s, v) -> s.baseLanguage = v);
         }
         fieldsByProperty = Map.of("name", name, "title", title, "description", description,
                 "initialDisplayKey", initialDisplayKey, "postSurveyUrl", postSurveyUrl,
-                "baseLanguage", baseLanguage);
+                "urlPath", urlPath, "baseLanguage", baseLanguage);
 
         Survey bean = new Survey();
         if (!creating) {
@@ -103,11 +109,12 @@ public class SurveyMetadataDialog extends Dialog {
             bean.description = existing.description;
             bean.initialDisplayKey = existing.initialDisplayKey;
             bean.postSurveyUrl = existing.postSurveyUrl;
+            bean.urlPath = existing.urlPath;
             bean.baseLanguage = existing.baseLanguage;
         }
         binder.readBean(bean);
 
-        FormLayout form = new FormLayout(name, title, description, initialDisplayKey, postSurveyUrl,
+        FormLayout form = new FormLayout(name, title, description, urlPath, initialDisplayKey, postSurveyUrl,
                 baseLanguage, surveyKey);
         form.setColspan(description, 2);
         add(form);

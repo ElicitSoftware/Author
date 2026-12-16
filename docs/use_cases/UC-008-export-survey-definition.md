@@ -97,3 +97,7 @@ Local numeric identifiers in the file are used only to link records within the f
 ### BR-006: Report services and report marks travel whole
 
 Every `reports` row of the survey is written, in display order, and every `report_items` row, ordered by report, then display order, then id, with their keys verbatim, so that a site's apply installs the author's list and deletes what the author removed (UC-048 BR-006, UC-049 BR-005). A mark on a removed element is still written, with an export warning naming it (UC-049 A3).
+
+### BR-007: The address path travels in the file
+
+The `surveys` record ends with the survey's address path, after `content_languages` (UC-004 BR-006). A site's apply installs the survey at that path and refuses a file whose path another survey there already holds (Admin UC-014 BR-202, BR-203).

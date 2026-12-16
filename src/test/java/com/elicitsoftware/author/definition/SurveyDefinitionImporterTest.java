@@ -208,4 +208,24 @@ public class SurveyDefinitionImporterTest {
                 () -> importer.importFile(of("# ELICIT_SURVEY_EXPORT_V1\n# survey_revision: yesterday\n")));
         assertTrue(ex.getMessage().contains("survey_revision"));
     }
+
+    // UC-005 BR-006: the file's address path is kept; a file without one, or with one that is
+    // unusable or taken here, still opens and gets a path from the name or a numbered one.
+    @Test
+    @TestTransaction
+    void theAddressPathIsKeptDerivedOrNumbered() {
+        String[][] cases = {
+                {"|en||kept_path", "PathKept", "kept_path"},
+                {"", "Path Derived", "path-derived"},
+                {"|en||report", "PathReserved", "pathreserved"},
+                {"|en||Not Valid", "PathInvalid", "pathinvalid"},
+                {"|en||kept_path", "PathTaken", "kept_path-2"}};
+        for (String[] c : cases) {
+            UUID key = UUID.randomUUID();
+            String file = "# ELICIT_SURVEY_EXPORT_V1\n# survey_key: " + key + "\n\n"
+                    + "surveys: 1|" + key + "|" + c[1] + "|1|Title|||||" + c[0] + "\n";
+            ImportResult r = importer.importFile(of(file));
+            assertEquals(c[2], ((Survey) Survey.findById(r.surveyId())).urlPath, c[1]);
+        }
+    }
 }

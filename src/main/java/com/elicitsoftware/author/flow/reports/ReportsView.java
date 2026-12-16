@@ -236,7 +236,7 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
         survey = surveyService.find(survey.id).orElseThrow();
         heading.setText(getTranslation("reportsView.heading", survey.title == null || survey.title.isBlank() ? survey.name : survey.title));
         // UC-048 A5: the preview Survey renders the built-in report for a preview respondent.
-        String previewUrl = previewLink(previewSurveyPublicUrl, previewSurveyUrl);
+        String previewUrl = previewLink(previewSurveyPublicUrl, previewSurveyUrl, survey.urlPath);
         preview.setVisible(previewUrl != null);
         previewHint.setVisible(previewUrl != null);
         if (previewUrl != null) {
@@ -258,6 +258,25 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
      * @return the address to link to, or {@code null} to show no link
      */
     static String previewLink(java.util.Optional<String> publicUrl, java.util.Optional<String> url) {
+        return previewLink(publicUrl, url, null);
+    }
+
+    /**
+     * The preview link for one survey: {@link #previewLink(java.util.Optional, java.util.Optional)}
+     * followed by the survey's address path. The preview Survey holds every survey open in
+     * Author and names none at its root (Survey UC-001 BR-024), so the link goes to this one.
+     *
+     * @param urlPath the survey's address path, or null for the preview's root
+     */
+    static String previewLink(java.util.Optional<String> publicUrl, java.util.Optional<String> url, String urlPath) {
+        String base = basePreviewLink(publicUrl, url);
+        if (base == null || urlPath == null || urlPath.isBlank()) {
+            return base;
+        }
+        return (base.endsWith("/") ? base : base + "/") + urlPath;
+    }
+
+    private static String basePreviewLink(java.util.Optional<String> publicUrl, java.util.Optional<String> url) {
         for (java.util.Optional<String> candidate : List.of(
                 publicUrl == null ? java.util.Optional.<String>empty() : publicUrl,
                 url == null ? java.util.Optional.<String>empty() : url)) {

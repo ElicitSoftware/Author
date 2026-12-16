@@ -111,6 +111,7 @@ public class SurveyService {
         Survey s = new Survey();
         s.surveyKey = draft.surveyKey != null ? draft.surveyKey : UUID.randomUUID();
         copyMetadata(draft, s);
+        s.urlPath = urlPathFor(draft, null, null);
         // UC-003 BR-006: the dialog sends none. A set handed in here is the tests' way of seeding
         // one, and goes through the same curated check as publishLanguage.
         s.contentLanguages = normalizeLanguages(draft.contentLanguages);
@@ -146,6 +147,7 @@ public class SurveyService {
             throw new AuthoringException(Translations.get("error.survey.gone", String.valueOf(id)));
         }
         copyMetadata(edited, s);
+        s.urlPath = urlPathFor(edited, s.id, s.urlPath);
         s.publishedBy = currentUser.name();
         try {
             em.flush();
@@ -380,6 +382,32 @@ public class SurveyService {
     int nextDisplayOrder() {
         Integer max = em.createQuery("select max(s.displayOrder) from Survey s", Integer.class).getSingleResult();
         return max == null ? 1 : max + 1;
+    }
+
+    /**
+     * UC-004 BR-006: the address path to store. One that was entered must be well formed, not
+     * reserved and held by no other survey in Author. Where none was entered the survey keeps
+     * the path it has, or gets one from its name, with a number appended if that is taken.
+     *
+     * @param edited  the details as entered
+     * @param ownId   the survey's id, or null on create
+     * @param current the path the survey has now, or null
+     */
+    private String urlPathFor(Survey edited, Integer ownId, String current) {
+        String entered = blankToNull(edited.urlPath);
+        if (entered == null) {
+            return current != null ? current : UrlPaths.free(em, UrlPaths.slug(edited.name), ownId);
+        }
+        if (!UrlPaths.isValid(entered)) {
+            throw new AuthoringException(Translations.get("error.survey.urlPathInvalid"), "urlPath");
+        }
+        if (UrlPaths.RESERVED.contains(entered)) {
+            throw new AuthoringException(Translations.get("error.survey.urlPathReserved", entered), "urlPath");
+        }
+        if (!entered.equals(current) && UrlPaths.isTaken(em, entered, ownId)) {
+            throw new AuthoringException(Translations.get("error.survey.urlPathTaken", entered), "urlPath");
+        }
+        return entered;
     }
 
     private static void copyMetadata(Survey from, Survey to) {

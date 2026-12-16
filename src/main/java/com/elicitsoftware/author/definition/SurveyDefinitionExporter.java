@@ -80,7 +80,7 @@ public class SurveyDefinitionExporter {
     private ExportResult write(Survey survey, String marker, String fileSuffix, List<ValidationIssue> warnings) {
         Integer surveyId = survey.id;
         Object[] s = rows("SELECT id, survey_key, name, display_order, title, description, initial_display_key, post_survey_url, "
-                + "published_by, published_comment, base_language, content_languages "
+                + "published_by, published_comment, base_language, content_languages, url_path "
                 + "FROM survey.surveys WHERE id = :sid", surveyId).get(0);
 
         Map<String, List<Object[]>> tables = new LinkedHashMap<>();

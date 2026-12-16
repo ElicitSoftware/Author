@@ -108,3 +108,7 @@ An import either completes for the whole file or leaves Author unchanged.
 ### BR-005: Format parity with Admin
 
 The reader accepts exactly what Admin's importer accepts; escaping, field layouts and header lines follow Admin's definition of the format. `report_items` records carry eight fields (`id`, `report_item_key`, `report_type`, `steps_sections_id`, `question_id`, `sections_question_id`, `label`, `display_order`) and sit after `metadata` and before `translations`, as Admin writes them.
+
+### BR-006: The address path is kept where it can be
+
+The `surveys` record's thirteenth field is the survey's address path (UC-004 BR-006). It is kept as written. A file without it, or with one that is malformed or reserved, gets a path made from the survey's name, and a path a survey already open in Author holds gets a number appended. Opening a file never fails over its path; the author changes it in the survey's details.

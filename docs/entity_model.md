@@ -81,6 +81,7 @@ A single survey definition; the container for a survey's structure. Type 1 — i
 | description           | Survey purpose/description                                                    | String    | 2000              | Optional               |
 | initial_display_key   | Display key of the first step/section/question shown to a respondent          | String    | 255               | Optional               |
 | post_survey_url       | URL to redirect to after survey completion                                    | String    | 255               | Optional               |
+| url_path              | Path the Survey application serves the survey's login at (Survey V027; UC-004 BR-006) | String | 63              | Optional, Unique where set |
 | published_by          | Identity of the author who last exported this survey (stamped at export; carried in the file) | String | Unlimited (text) | Optional        |
 | published_comment     | Release note supplied at the last export                                      | String    | Unlimited (text)  | Optional               |
 

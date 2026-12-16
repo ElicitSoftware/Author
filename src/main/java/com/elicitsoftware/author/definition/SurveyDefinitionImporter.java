@@ -11,6 +11,7 @@ package com.elicitsoftware.author.definition;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.survey.UrlPaths;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.survey.Tokens;
 import com.elicitsoftware.author.survey.TranslatableFields;
@@ -239,8 +240,8 @@ public class SurveyDefinitionImporter {
         Query q = em.createNativeQuery("""
                 INSERT INTO survey.surveys
                     (id, survey_key, name, display_order, title, description, initial_display_key, post_survey_url,
-                     published_by, published_comment, base_language, content_languages)
-                VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+                     published_by, published_comment, base_language, content_languages, url_path)
+                VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
                 """);
         q.setParameter(1, newId);
         q.setParameter(2, surveyKey);
@@ -257,6 +258,14 @@ public class SurveyDefinitionImporter {
         String baseLanguage = f.length > 10 ? nullIfEmpty(f[10]) : null;
         q.setParameter(11, baseLanguage != null ? baseLanguage : "en");
         q.setParameter(12, f.length > 11 ? nullIfEmpty(f[11]) : null);
+        // V027 (UC-005 BR-006). The file's address path when it is usable, else one from the
+        // name; either way a number is appended if a survey already open here holds it. Opening
+        // a file never fails over its path: the author can change it in the survey's details.
+        String urlPath = f.length > 12 && nullIfEmpty(f[12]) != null ? f[12].trim() : null;
+        if (urlPath == null || !UrlPaths.isValid(urlPath) || UrlPaths.RESERVED.contains(urlPath)) {
+            urlPath = UrlPaths.slug(nullIfEmpty(f[2]));
+        }
+        q.setParameter(13, UrlPaths.free(em, urlPath, null));
         q.executeUpdate();
         return newId;
     }

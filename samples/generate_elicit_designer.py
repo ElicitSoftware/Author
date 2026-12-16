@@ -22,7 +22,7 @@ def ek(name): return str(uuid.uuid5(NS, name))
 # Since Survey V015 the Type 2 records end with published_comment; the old trailing is_draft
 # field is gone (readers still accept it on files written before V015).
 COUNTS = {
-    "surveys": 12, "select_groups": 10, "select_items": 11, "steps": 11,
+    "surveys": 13, "select_groups": 10, "select_items": 11, "steps": 11,
     "sections": 11, "steps_sections": 12, "questions": 20,
     "sections_questions": 10, "relationships": 19, "translations": 13,
 }
@@ -58,7 +58,8 @@ add("surveys", 1, SURVEY_KEY, "ElicitDesigner", 1,
     "a .elicit definition file for import into any Elicit deployment.",
     f"{SURVEY_PREFIX}-0001-0000-0001-0000-0000-0000",
     "", "elicit-designer", "Initial publication",
-    "en", "es-419")
+    "en", "es-419",
+    "elicit-designer")  # url_path (Survey V027): the survey is reached at /elicit-designer
 
 # ----------------------------------------------------------------- select groups
 SG = {}

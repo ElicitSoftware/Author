@@ -61,6 +61,14 @@ public class Survey extends PanacheEntityBase {
     public String postSurveyUrl;
 
     /**
+     * The path the Survey application serves this survey's login at, {@code /<urlPath>} (Survey
+     * V027; UC-004 BR-006). Unique among the surveys in Author; see
+     * {@link com.elicitsoftware.author.survey.UrlPaths}.
+     */
+    @Column(name = "url_path", length = 63)
+    public String urlPath;
+
+    /**
      * The language this survey's content is written in (Survey V019; UC-044). Every string falls
      * back to it, and every translation is a translation <em>of</em> it.
      */
