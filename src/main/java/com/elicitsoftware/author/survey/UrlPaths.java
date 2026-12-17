@@ -35,11 +35,12 @@ public final class UrlPaths {
 
     /**
      * Paths the Survey application serves itself, so no survey may have them (Survey UC-001
-     * BR-023). The same list is in Admin's import and in Survey's V027.
+     * BR-023). The same list is in Admin's import and in Survey's V027 and V028.
      */
     public static final Set<String> RESERVED = Set.of(
             "section", "report", "review", "about", "version", "logout", "login",
-            "api", "brand", "q", "vaadin", "icons", "images", "themes", "connect", "error");
+            "api", "brand", "q", "vaadin", "icons", "images", "themes", "connect", "error",
+            "aura", "lumo", "assets");
 
     /**
      * @param path a path, not null
