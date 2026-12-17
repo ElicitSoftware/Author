@@ -425,9 +425,12 @@ class SurveyServiceTest {
             AuthoringException e = assertThrows(AuthoringException.class, () -> service.create(d), bad);
             assertEquals("urlPath", e.field(), bad);
         }
-        Survey reserved = draft("UC004 reserved");
-        reserved.urlPath = "report";
-        assertEquals("urlPath", assertThrows(AuthoringException.class, () -> service.create(reserved)).field());
+        // "aura", "lumo" and "assets" are where the framework serves its files (umbrella #263).
+        for (String word : new String[]{"report", "aura", "lumo", "assets"}) {
+            Survey reserved = draft("UC004 reserved " + word);
+            reserved.urlPath = word;
+            assertEquals("urlPath", assertThrows(AuthoringException.class, () -> service.create(reserved), word).field(), word);
+        }
         Survey taken = draft("UC004 taken");
         taken.urlPath = "my_path-1";
         assertEquals("urlPath", assertThrows(AuthoringException.class, () -> service.create(taken)).field());
@@ -452,6 +455,9 @@ class SurveyServiceTest {
         assertEquals("family-history-survey", UrlPaths.slug("Family History Survey"));
         assertEquals("survey", UrlPaths.slug(" ?? "));
         assertEquals("login-survey", UrlPaths.slug("Login"));
+        assertEquals("aura-survey", UrlPaths.slug("Aura"));
+        assertEquals("lumo-survey", UrlPaths.slug("Lumo"));
+        assertEquals("assets-survey", UrlPaths.slug("Assets"));
         assertTrue(UrlPaths.slug("y".repeat(300)).length() <= UrlPaths.MAX_LENGTH);
         assertTrue(UrlPaths.isValid("a_b-9"));
         assertFalse(UrlPaths.isValid("_a"));
