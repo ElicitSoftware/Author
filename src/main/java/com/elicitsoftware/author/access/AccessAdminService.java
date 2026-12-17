@@ -14,25 +14,35 @@ package com.elicitsoftware.author.access;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.access.model.AuthorUser;
 import com.elicitsoftware.author.access.model.AuthorUserRole;
+import com.elicitsoftware.author.access.model.UserSurveyGrant;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.security.AuthorRoles;
 import com.elicitsoftware.author.security.AuthorizationModeConfig;
+import com.elicitsoftware.author.security.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 
 /**
  * What an author administrator does with the users Author knows (UC-055) and the roles assigned
  * to them in Author (UC-056): list, add, deactivate, and choose roles. The counterpart of the
  * Admin console's user and role services over {@code author.users} and {@code author.user_roles}.
+ * It also keeps the survey grants an author administrator gives and removes (UC-054), reading
+ * {@code survey.surveys} itself: it never goes through the authoring services, so it shows every
+ * survey whoever is granted on it (UC-054 BR-006) and nothing of a survey's content (BR-005).
  */
 @ApplicationScoped
 public class AccessAdminService {
@@ -51,9 +61,10 @@ public class AccessAdminService {
      * @param active     whether the user receives locally assigned roles
      * @param lastSeenAt when the user last opened a session, or {@code null} before the first
      * @param roles      the roles assigned in Author, sorted
+     * @param surveys    how many surveys in the authoring database the user is granted on (UC-054)
      */
     public record UserRow(long id, String username, String firstName, String lastName, String email,
-                          boolean active, OffsetDateTime lastSeenAt, Set<String> roles) {
+                          boolean active, OffsetDateTime lastSeenAt, Set<String> roles, int surveys) {
 
         /**
          * The user's name as one string.
@@ -68,8 +79,22 @@ public class AccessAdminService {
     @Inject
     EntityManager entityManager;
 
+    /**
+     * A survey as the access screens show one (UC-054 BR-005): what names it, and who is granted.
+     *
+     * @param surveyKey the survey's key, which a grant names it by (UC-054 BR-001)
+     * @param name      the survey's name
+     * @param title     the survey's title, or {@code null}
+     * @param authors   the usernames of the users granted on it, sorted; empty when there are none
+     */
+    public record SurveyRow(UUID surveyKey, String name, String title, List<String> authors) {
+    }
+
     @Inject
     AuthorizationModeConfig authorizationMode;
+
+    @Inject
+    CurrentUser currentUser;
 
     /**
      * Every user Author knows, by username (UC-055 step 2).
@@ -79,7 +104,8 @@ public class AccessAdminService {
     @Transactional
     public List<UserRow> users() {
         List<AuthorUser> users = AuthorUser.list("order by lower(username), username");
-        return users.stream().map(this::row).toList();
+        Map<Long, Integer> surveys = surveyCounts();
+        return users.stream().map(u -> row(u, surveys.getOrDefault(u.id, 0))).toList();
     }
 
     /**
@@ -90,7 +116,7 @@ public class AccessAdminService {
      */
     @Transactional
     public Optional<UserRow> find(long id) {
-        return AuthorUser.<AuthorUser>findByIdOptional(id).map(this::row);
+        return AuthorUser.<AuthorUser>findByIdOptional(id).map(u -> row(u, surveysOf(id).size()));
     }
 
     /**
@@ -165,9 +191,155 @@ public class AccessAdminService {
         }
     }
 
-    private UserRow row(AuthorUser user) {
+    /**
+     * Every survey in the authoring database with its authors, in the order of the Surveys list
+     * (UC-054 step 2, BR-006).
+     *
+     * @return the surveys; a survey nobody is granted on has no authors
+     */
+    @Transactional
+    public List<SurveyRow> surveys() {
+        @SuppressWarnings("unchecked")
+        List<Object[]> rows = entityManager.createNativeQuery("""
+                        SELECT s.survey_key, s.name, s.title, u.username
+                        FROM survey.surveys s
+                        LEFT JOIN author.user_surveys g ON g.survey_key = s.survey_key
+                        LEFT JOIN author.users u ON u.id = g.user_id
+                        ORDER BY s.display_order, s.id, lower(u.username), u.username
+                        """).getResultList();
+        Map<UUID, SurveyRow> surveys = new LinkedHashMap<>();
+        for (Object[] row : rows) {
+            SurveyRow survey = surveys.computeIfAbsent((UUID) row[0],
+                    key -> new SurveyRow(key, (String) row[1], (String) row[2], new ArrayList<>()));
+            if (row[3] != null) {
+                survey.authors().add((String) row[3]);
+            }
+        }
+        return List.copyOf(surveys.values());
+    }
+
+    /**
+     * The users granted on a survey (UC-054 step 3).
+     *
+     * @param surveyKey the survey's key
+     * @return the ids of its authors
+     */
+    @Transactional
+    public Set<Long> authorsOf(UUID surveyKey) {
+        Set<Long> users = new HashSet<>();
+        UserSurveyGrant.<UserSurveyGrant>list("id.surveyKey", surveyKey).forEach(g -> users.add(g.id.userId));
+        return users;
+    }
+
+    /**
+     * The surveys a user is granted on (UC-054 A4). A grant on a survey that is no longer in the
+     * authoring database is not among them.
+     *
+     * @param userId the user's id
+     * @return the keys of the user's surveys
+     */
+    @Transactional
+    public Set<UUID> surveysOf(long userId) {
+        @SuppressWarnings("unchecked")
+        List<UUID> keys = entityManager.createNativeQuery("""
+                        SELECT g.survey_key FROM author.user_surveys g
+                        JOIN survey.surveys s ON s.survey_key = g.survey_key
+                        WHERE g.user_id = :id
+                        """)
+                .setParameter("id", userId)
+                .getResultList();
+        return new HashSet<>(keys);
+    }
+
+    /**
+     * Makes the given users the survey's authors (UC-054 step 4): a user without a grant gets one
+     * in the signed-in administrator's name, a user left out loses theirs, and a grant that stays
+     * keeps who gave it and when (BR-007).
+     *
+     * @param surveyKey the survey's key
+     * @param userIds   the users who are to be its authors
+     * @throws AuthoringException when the survey or one of the users is gone (UC-054 A5); nothing
+     *                            is stored then
+     */
+    @Transactional
+    public void setAuthors(UUID surveyKey, Set<Long> userIds) {
+        requireSurvey(surveyKey);
+        Set<Long> wanted = userIds == null ? Set.of() : userIds;
+        for (Long userId : wanted) {
+            if (AuthorUser.findById(userId) == null) {
+                throw new AuthoringException(Translations.get("error.access.userGone"));
+            }
+        }
+        Set<Long> current = authorsOf(surveyKey);
+        for (Long userId : current) {
+            if (!wanted.contains(userId)) {
+                UserSurveyGrant.deleteById(new UserSurveyGrant.Key(userId, surveyKey));
+            }
+        }
+        String by = currentUser.name();
+        for (Long userId : wanted) {
+            if (!current.contains(userId)) {
+                new UserSurveyGrant(userId, surveyKey, by).persist();
+            }
+        }
+    }
+
+    /**
+     * Makes the given surveys the ones a user is granted on (UC-054 A4), by the same rules as
+     * {@link #setAuthors}. Grants on surveys no longer in the authoring database are left alone.
+     *
+     * @param userId     the user's id
+     * @param surveyKeys the surveys the user is to be granted on
+     * @throws AuthoringException when the user or one of the surveys is gone (UC-054 A5); nothing
+     *                            is stored then
+     */
+    @Transactional
+    public void setSurveys(long userId, Set<UUID> surveyKeys) {
+        if (AuthorUser.findById(userId) == null) {
+            throw new AuthoringException(Translations.get("error.access.userGone"));
+        }
+        Set<UUID> wanted = surveyKeys == null ? Set.of() : surveyKeys;
+        wanted.forEach(this::requireSurvey);
+        Set<UUID> current = surveysOf(userId);
+        for (UUID surveyKey : current) {
+            if (!wanted.contains(surveyKey)) {
+                UserSurveyGrant.deleteById(new UserSurveyGrant.Key(userId, surveyKey));
+            }
+        }
+        String by = currentUser.name();
+        for (UUID surveyKey : wanted) {
+            if (!current.contains(surveyKey)) {
+                new UserSurveyGrant(userId, surveyKey, by).persist();
+            }
+        }
+    }
+
+    private void requireSurvey(UUID surveyKey) {
+        Number found = (Number) entityManager.createNativeQuery(
+                        "SELECT count(*) FROM survey.surveys WHERE survey_key = :key")
+                .setParameter("key", surveyKey)
+                .getSingleResult();
+        if (found.longValue() == 0) {
+            throw new AuthoringException(Translations.get("error.access.surveyGone"));
+        }
+    }
+
+    /** How many surveys in the authoring database each user is granted on, by user id. */
+    private Map<Long, Integer> surveyCounts() {
+        @SuppressWarnings("unchecked")
+        List<Object[]> rows = entityManager.createNativeQuery("""
+                        SELECT g.user_id, count(*) FROM author.user_surveys g
+                        JOIN survey.surveys s ON s.survey_key = g.survey_key
+                        GROUP BY g.user_id
+                        """).getResultList();
+        Map<Long, Integer> counts = new HashMap<>();
+        rows.forEach(r -> counts.put(((Number) r[0]).longValue(), ((Number) r[1]).intValue()));
+        return counts;
+    }
+
+    private UserRow row(AuthorUser user, int surveys) {
         return new UserRow(user.id, user.username, user.firstName, user.lastName, user.email,
-                user.active, user.lastSeenAt, rolesOf(user.id));
+                user.active, user.lastSeenAt, rolesOf(user.id), surveys);
     }
 
     private Set<String> rolesOf(long userId) {

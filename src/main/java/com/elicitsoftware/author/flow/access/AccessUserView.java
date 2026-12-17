@@ -13,6 +13,7 @@ package com.elicitsoftware.author.flow.access;
 
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.access.AccessAdminService;
+import com.elicitsoftware.author.access.AccessAdminService.SurveyRow;
 import com.elicitsoftware.author.access.AccessAdminService.UserRow;
 import com.elicitsoftware.author.flow.MainLayout;
 import com.elicitsoftware.author.security.AuthorRoles;
@@ -22,6 +23,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.checkbox.CheckboxGroupVariant;
+import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Paragraph;
@@ -39,12 +41,16 @@ import jakarta.inject.Inject;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * One user (UC-055, UC-056): add a user by username ahead of their first sign-in, or open one to
  * say whether the user is active and, in the {@code DATABASE} authorization mode, which of
  * Author's two roles the user holds. The counterpart of the Admin console's Edit User screen;
- * the roles are a multiple choice here because neither includes the other (UC-056 BR-005).
+ * the roles are a multiple choice here because neither includes the other (UC-056 BR-005). The
+ * surveys the user is granted on are chosen here too (UC-054 A4).
  */
 @Route(value = "access/user/:" + AccessUserView.USER_ID + "?", layout = MainLayout.class)
 @RolesAllowed(AuthorRoles.AUTHOR_ADMIN)
@@ -67,6 +73,7 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
     final CheckboxGroup<String> roles = new CheckboxGroup<>();
     final VerticalLayout roleSection = new VerticalLayout();
     final Paragraph rolesElsewhere = new Paragraph();
+    final MultiSelectComboBox<SurveyRow> surveys = new MultiSelectComboBox<>();
     final Button save = new Button();
     final Button cancel = new Button();
 
@@ -100,6 +107,13 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         roleSection.setPadding(false);
         rolesElsewhere.setText(getTranslation("accessUserView.roles.oidc"));
 
+        surveys.setLabel(getTranslation("accessUserView.surveys"));
+        surveys.setHelperText(getTranslation("accessUserView.surveys.helper"));
+        surveys.setItemLabelGenerator(SurveyRow::name);
+        surveys.setWidth("28em");
+        // The chosen surveys are shown by name, which is authored content.
+        surveys.getElement().setAttribute("data-i18n-content", "");
+
         save.setText(getTranslation("common.save"));
         save.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         save.addClickListener(e -> save());
@@ -107,7 +121,8 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         cancel.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         cancel.addClickListener(e -> backToList());
 
-        add(title, username, name, email, active, roleSection, rolesElsewhere, new HorizontalLayout(save, cancel));
+        add(title, username, name, email, active, roleSection, rolesElsewhere, surveys,
+                new HorizontalLayout(save, cancel));
     }
 
     @Override
@@ -115,6 +130,9 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         boolean databaseMode = authorizationMode.isDatabaseMode();
         roleSection.setVisible(databaseMode);
         rolesElsewhere.setVisible(!databaseMode);
+
+        List<SurveyRow> everySurvey = access.surveys();
+        surveys.setItems(everySurvey);
 
         Optional<String> id = event.getRouteParameters().get(USER_ID);
         if (id.isEmpty()) {
@@ -142,6 +160,8 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         email.setValue(user.email() == null ? "" : user.email());
         active.setValue(user.active());
         roles.setValue(user.roles());
+        Set<UUID> granted = access.surveysOf(user.id());
+        surveys.setValue(everySurvey.stream().filter(s -> granted.contains(s.surveyKey())).collect(Collectors.toSet()));
     }
 
     private static Optional<Long> parse(String id) {
@@ -158,6 +178,8 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
             long id = userId != null ? userId : access.add(username.getValue());
             userId = id;
             access.update(id, active.getValue(), roles.getValue());
+            // UC-054 A4: the surveys this user is granted on.
+            access.setSurveys(id, surveys.getValue().stream().map(SurveyRow::surveyKey).collect(Collectors.toSet()));
         } catch (AuthoringException e) {
             if ("username".equals(e.field())) {
                 username.setInvalid(true);

@@ -40,7 +40,8 @@ import java.time.format.FormatStyle;
 /**
  * The users Author knows (UC-055): everyone who signed in holding an Author role and everyone an
  * author administrator added. In the {@code DATABASE} authorization mode it also shows the roles
- * assigned in Author (UC-056). Opening a user leads to {@link AccessUserView}.
+ * assigned in Author (UC-056), and for each user how many surveys the user is granted on (UC-054).
+ * Opening a user leads to {@link AccessUserView}.
  */
 @Route(value = "access/users", layout = MainLayout.class)
 @RolesAllowed(AuthorRoles.AUTHOR_ADMIN)
@@ -85,6 +86,7 @@ public class AccessUsersView extends VerticalLayout implements HasDynamicTitle, 
                 .setHeader(getTranslation("accessUsersView.grid.active")).setAutoWidth(true);
         grid.addColumn(u -> u.lastSeenAt() == null ? getTranslation("accessUsersView.lastSeen.never") : seen.format(u.lastSeenAt()))
                 .setHeader(getTranslation("accessUsersView.grid.lastSeen")).setAutoWidth(true);
+        grid.addColumn(UserRow::surveys).setHeader(getTranslation("accessUsersView.grid.surveys")).setAutoWidth(true);
         if (databaseMode) {
             grid.addColumn(u -> String.join(", ", u.roles()))
                     .setHeader(getTranslation("accessUsersView.grid.roles")).setFlexGrow(1);

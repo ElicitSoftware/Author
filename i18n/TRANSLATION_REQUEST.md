@@ -1288,6 +1288,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `reportsView.preview.hint` | Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand. | Reports page · line under the preview link | 160 |  |
 | `mainLayout.nav.access` | Access | Navigation · section heading above the user management page | 20 |  |
 | `mainLayout.nav.accessUsers` | Users | Navigation · link to the list of users | 20 |  |
+| `mainLayout.nav.accessSurveys` | Survey access | Navigation · link, under Access, to the list of surveys and their authors; must differ from the Surveys link | 30 |  |
 | `accessUsersView.pageTitle` | Users | Users page · browser tab title | 30 |  |
 | `accessUsersView.title` | Users | Users page · heading | 30 |  |
 | `accessUsersView.intro.oidc` | Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Roles are assigned in the identity provider. | Users page · introduction when roles come only from the identity provider | 220 |  |
@@ -1299,6 +1300,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `accessUsersView.grid.active` | Active | Users page · grid header (whether the user is active) | 15 |  |
 | `accessUsersView.grid.lastSeen` | Last seen | Users page · grid header (when the user last signed in) | 20 |  |
 | `accessUsersView.grid.roles` | Roles assigned here | Users page · grid header (roles assigned in Author, not in the identity provider) | 30 |  |
+| `accessUsersView.grid.surveys` | Surveys | Users page · grid header above the number of surveys the user is an author of | 20 |  |
 | `accessUsersView.active.yes` | Yes | Users page · grid cell, the user is active | 10 |  |
 | `accessUsersView.active.no` | No | Users page · grid cell, the user is not active | 10 | identical |
 | `accessUsersView.lastSeen.never` | never | Users page · grid cell, the user has not signed in yet | 15 |  |
@@ -1317,10 +1319,27 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `accessUserView.roles` | Roles | User page · checkbox group label | 15 | identical |
 | `accessUserView.roles.oidc` | Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode. | User page · shown instead of the role checkboxes; DATABASE is a setting value and stays as it is | 180 |  |
 | `accessUserView.saved` | User saved | User page · notification after saving | 30 |  |
+| `accessUserView.surveys` | Surveys | User page · label of the field choosing the user's surveys | 20 |  |
+| `accessUserView.surveys.helper` | The surveys this person is one of the authors of. | User page · helper text under the Surveys field | 90 |  |
+| `accessSurveysView.pageTitle` | Survey Access | Survey access page · browser tab title | 30 |  |
+| `accessSurveysView.title` | Survey access | Survey access page · heading | 30 |  |
+| `accessSurveysView.intro` | Every survey in Author and its authors. Whoever creates or imports a survey becomes one of its authors. Open a survey to add or remove authors. | Survey access page · introduction | 240 |  |
+| `accessSurveysView.onlyUnassigned` | Only surveys with no authors | Survey access page · checkbox that filters the list | 50 |  |
+| `accessSurveysView.grid.name` | Survey | Survey access page · grid header above the survey's name | 20 |  |
+| `accessSurveysView.grid.title` | Title | Survey access page · grid header above the survey's title | 20 |  |
+| `accessSurveysView.grid.authors` | Authors | Survey access page · grid header above the usernames of the survey's authors | 20 |  |
+| `accessSurveysView.noAuthors` | No authors | Survey access page · grid cell, nobody is an author of the survey | 25 |  |
+| `accessSurveysView.dialog.title` | Authors of {0} | Survey access page · dialog heading | 60 | params: {0} = survey name |
+| `accessSurveysView.dialog.authors` | Authors | Survey access page · label of the field choosing the authors | 20 |  |
+| `accessSurveysView.dialog.helper` | Choose among the users Author knows. Add a person under Users first if they are not listed. | Survey access page · helper text under the Authors field; Users is the navigation link | 150 |  |
+| `accessSurveysView.user.named` | {0} ({1}) | Survey access page · a user offered as an author | 80 | params: {0} = username, {1} = the person's name; identical |
+| `accessSurveysView.user.inactive` | {0}, inactive | Survey access page · a user offered as an author who is not active | 80 | params: {0} = username, with the name when known |
+| `accessSurveysView.saved` | Authors saved | Survey access page · notification after saving | 30 |  |
 | `error.access.usernameRequired` | Enter a username. | User page · error | 40 |  |
 | `error.access.usernameTooLong` | A username has at most {0} characters. | User page · error | 60 | params: {0} = number |
 | `error.access.usernameTaken` | A user named {0} already exists. | User page · error | 60 | params: {0} = username |
 | `error.access.userGone` | That user no longer exists. | User page · error | 50 |  |
+| `error.access.surveyGone` | That survey no longer exists. | Survey access page and User page · error | 50 |  |
 | `error.access.unknownRole` | Only elicit_author and elicit_author_admin can be assigned. | User page · error; the two role names stay as they are | 80 |  |
 | `error.access.lastAdministrator` | This is the only active author administrator. Give another user elicit_author_admin first. | User page · error; elicit_author_admin is a role name and stays as it is | 130 |  |
 | `oidcDiagnosticsView.signIn` | Signed In Through: {0} | Authorization page · label in a monospace block | 40 | params: {0} = one of the two oidcDiagnosticsView.signIn.* values |
@@ -2552,6 +2571,7 @@ reportsView.preview=Preview in Survey…
 reportsView.preview.hint=Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand.
 mainLayout.nav.access=Access
 mainLayout.nav.accessUsers=Users
+mainLayout.nav.accessSurveys=Survey access
 accessUsersView.pageTitle=Users
 accessUsersView.title=Users
 accessUsersView.intro.oidc=Everyone who has signed in to Author holding one of its roles, and anyone added here ahead of their first sign-in. Roles are assigned in the identity provider.
@@ -2563,6 +2583,7 @@ accessUsersView.grid.email=Email
 accessUsersView.grid.active=Active
 accessUsersView.grid.lastSeen=Last seen
 accessUsersView.grid.roles=Roles assigned here
+accessUsersView.grid.surveys=Surveys
 accessUsersView.active.yes=Yes
 accessUsersView.active.no=No
 accessUsersView.lastSeen.never=never
@@ -2581,10 +2602,27 @@ accessUserView.roles.info=Used only when the identity provider sends this person
 accessUserView.roles=Roles
 accessUserView.roles.oidc=Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode.
 accessUserView.saved=User saved
+accessUserView.surveys=Surveys
+accessUserView.surveys.helper=The surveys this person is one of the authors of.
+accessSurveysView.pageTitle=Survey Access
+accessSurveysView.title=Survey access
+accessSurveysView.intro=Every survey in Author and its authors. Whoever creates or imports a survey becomes one of its authors. Open a survey to add or remove authors.
+accessSurveysView.onlyUnassigned=Only surveys with no authors
+accessSurveysView.grid.name=Survey
+accessSurveysView.grid.title=Title
+accessSurveysView.grid.authors=Authors
+accessSurveysView.noAuthors=No authors
+accessSurveysView.dialog.title=Authors of {0}
+accessSurveysView.dialog.authors=Authors
+accessSurveysView.dialog.helper=Choose among the users Author knows. Add a person under Users first if they are not listed.
+accessSurveysView.user.named={0} ({1})
+accessSurveysView.user.inactive={0}, inactive
+accessSurveysView.saved=Authors saved
 error.access.usernameRequired=Enter a username.
 error.access.usernameTooLong=A username has at most {0} characters.
 error.access.usernameTaken=A user named {0} already exists.
 error.access.userGone=That user no longer exists.
+error.access.surveyGone=That survey no longer exists.
 error.access.unknownRole=Only elicit_author and elicit_author_admin can be assigned.
 error.access.lastAdministrator=This is the only active author administrator. Give another user elicit_author_admin first.
 oidcDiagnosticsView.signIn=Signed In Through: {0}

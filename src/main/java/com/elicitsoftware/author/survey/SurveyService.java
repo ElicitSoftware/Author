@@ -44,6 +44,9 @@ public class SurveyService {
     CurrentUser currentUser;
 
     @Inject
+    com.elicitsoftware.author.access.SurveyGrants grants;
+
+    @Inject
     RenameLedger renames;
 
     @Inject
@@ -126,6 +129,8 @@ public class SurveyService {
         }
         // UC-048 BR-001: every new survey starts with the built-in respondent report.
         reports.seedBuiltIn(s.id);
+        // UC-003 BR-007: the creator is one of the survey's authors from the start.
+        grants.grantCreator(s.surveyKey);
         return s;
     }
 

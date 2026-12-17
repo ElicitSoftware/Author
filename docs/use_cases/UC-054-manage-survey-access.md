@@ -17,7 +17,7 @@
 
 ## Main Success Scenario
 
-1. The author administrator opens Surveys from the Access section of the navigation.
+1. The author administrator opens Survey access from the Access section of the navigation.
 2. The system displays every survey in the authoring database with its name, its title and the usernames of the authors granted on it; a survey nobody is granted on says so.
 3. The author administrator opens a survey and chooses, among the users Author knows (UC-055), the ones who are to be its authors.
 4. The system stores the choice: a chosen user who had no grant on the survey gets one, recorded with the author administrator's username and the time; a user no longer chosen loses theirs; a grant that stays is left as it was given.
@@ -51,7 +51,7 @@
 
 ### A4: The author administrator changes one user's surveys
 
-**Trigger:** The author administrator opens a user from Users in the Access section (UC-055) instead of Surveys (step 1)  
+**Trigger:** The author administrator opens a user from Users in the Access section (UC-055) instead of Survey access (step 1)  
 **Flow:**
 
 1. The system displays, with the user, the surveys the user is granted on, chosen among every survey in the authoring database.
@@ -106,7 +106,7 @@ A grant gives no role and needs none: it can be given to any user Author knows, 
 
 ### BR-005: The page leads into no survey
 
-Access > Surveys shows a survey's name, title and authors and nothing of its content, and offers no way to open, export or delete it. `elicit_author_admin` remains a role that manages and does not author (UC-002 BR-001).
+Access > Survey access shows a survey's name, title and authors and nothing of its content, and offers no way to open, export or delete it. `elicit_author_admin` remains a role that manages and does not author (UC-002 BR-001).
 
 ### BR-006: Every survey is listed
 

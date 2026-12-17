@@ -45,7 +45,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
         AccessUsersView view = navigate(AccessUsersView.class);
         var names = view.grid.getGenericDataView().getItems().map(UserRow::username).toList();
         assertTrue(names.contains("view.listed"), "listed: " + names);
-        assertEquals(5, view.grid.getColumns().size(), "username, name, email, active, last seen");
+        assertEquals(6, view.grid.getColumns().size(), "username, name, email, active, last seen, surveys");
     }
 
     /** UC-055 A1: the administrator who is looking at the list was recorded by signing in. */
