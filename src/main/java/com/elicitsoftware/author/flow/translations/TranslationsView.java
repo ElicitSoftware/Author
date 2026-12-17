@@ -12,6 +12,7 @@ package com.elicitsoftware.author.flow.translations;
  */
 
 import com.elicitsoftware.author.AuthoringException;
+import com.elicitsoftware.author.flow.PreviewInSurveyLink;
 import com.elicitsoftware.author.flow.MainLayout;
 import com.elicitsoftware.author.flow.SurveyEditorView;
 import com.elicitsoftware.author.security.AuthorRoles;
@@ -85,6 +86,8 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
 
     final H2 heading = new H2();
     final Button overview = new Button(VaadinIcon.ARROW_LEFT.create());
+    /** UC-028 BR-006: the preview, at the end of the toolbar as on every page of the survey. */
+    final PreviewInSurveyLink previewLink = new PreviewInSurveyLink();
     final ComboBox<String> language = new ComboBox<>();
     /** UC-044 A2: takes the selected language out of the published set. */
     final Button withdraw = new Button();
@@ -199,7 +202,11 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         Paragraph intro = new Paragraph(getTranslation("translationsView.intro"));
         counts.addClassName(LumoUtility.TextColor.SECONDARY);
 
-        add(new HorizontalLayout(overview, heading), intro, controls, counts, grid);
+        HorizontalLayout top = new HorizontalLayout(overview, heading, previewLink);
+        top.setWidthFull();
+        top.setDefaultVerticalComponentAlignment(Alignment.CENTER);
+        previewLink.show(survey.id, surveyService.previewAvailable()); // UC-028 BR-006, A2
+        add(top, intro, controls, counts, grid);
         load();
     }
 

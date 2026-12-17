@@ -11,6 +11,7 @@
 package com.elicitsoftware.author.flow.actions;
 
 import com.elicitsoftware.author.AuthoringException;
+import com.elicitsoftware.author.flow.PreviewInSurveyLink;
 import com.elicitsoftware.author.flow.MainLayout;
 import com.elicitsoftware.author.flow.SurveyEditorView;
 import com.elicitsoftware.author.security.AuthorRoles;
@@ -63,6 +64,8 @@ public class PostSurveyActionsView extends VerticalLayout implements BeforeEnter
     final Button addAction = new Button(VaadinIcon.PLUS.create());
     final Grid<PostSurveyAction> grid = new Grid<>(PostSurveyAction.class, false);
     final Paragraph empty = new Paragraph();
+    /** UC-028 BR-006: the preview, at the end of the toolbar as on every page of the survey. */
+    final PreviewInSurveyLink previewLink = new PreviewInSurveyLink();
 
     public Survey survey;
     private PostSurveyAction dragged;
@@ -111,7 +114,7 @@ public class PostSurveyActionsView extends VerticalLayout implements BeforeEnter
             }
         }));
 
-        add(heading, intro, notTranslated, dragHint, new HorizontalLayout(overview, addAction), grid, empty);
+        add(heading, intro, notTranslated, dragHint, toolbar(), grid, empty);
     }
 
     @Override
@@ -131,8 +134,16 @@ public class PostSurveyActionsView extends VerticalLayout implements BeforeEnter
         load();
     }
 
+    /** The back link and Add action, with the preview at the end (UC-028 BR-006). */
+    private HorizontalLayout toolbar() {
+        HorizontalLayout toolbar = new HorizontalLayout(overview, addAction, previewLink);
+        toolbar.setWidthFull();
+        return toolbar;
+    }
+
     void load() {
         survey = surveyService.find(survey.id).orElseThrow();
+        previewLink.show(survey.id, surveyService.previewAvailable()); // UC-028 BR-006, A2
         heading.setText(getTranslation("postSurveyActionsView.heading", survey.title == null || survey.title.isBlank() ? survey.name : survey.title));
         List<PostSurveyAction> rows = actions.actions(survey.id);
         grid.setItems(rows);

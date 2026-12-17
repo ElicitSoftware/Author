@@ -67,6 +67,8 @@ public class SurveyEditorView extends VerticalLayout implements BeforeEnterObser
     final Button postSurveyActions = new Button(getTranslation("surveyEditorView.postSurveyActions"), VaadinIcon.PAPERPLANE.create());
     final Button translations = new Button(getTranslation("surveyEditorView.translations"), VaadinIcon.GLOBE.create());
     final Div validationPanel = new Div();
+    /** UC-028 BR-006: the preview, at the end of the toolbar as on every page of the survey. */
+    final PreviewInSurveyLink previewLink = new PreviewInSurveyLink();
 
     Survey survey;
     List<ValidationIssue> issues = List.of();
@@ -74,7 +76,8 @@ public class SurveyEditorView extends VerticalLayout implements BeforeEnterObser
 
     /** Builds the heading, summary, toolbar and validation panel; the survey is loaded on navigation. */
     public SurveyEditorView() {
-        HorizontalLayout toolbar = new HorizontalLayout(design, reporting, reports, postSurveyActions, translations, editDetails, exportButton);
+        HorizontalLayout toolbar = new HorizontalLayout(design, reporting, reports, postSurveyActions, translations, editDetails, exportButton, previewLink);
+        toolbar.setWidthFull();
         reports.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate(com.elicitsoftware.author.flow.reports.ReportsView.class,
                 new com.vaadin.flow.router.RouteParameters(SURVEY_ID, String.valueOf(survey.id)))));
         postSurveyActions.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate(
@@ -112,6 +115,7 @@ public class SurveyEditorView extends VerticalLayout implements BeforeEnterObser
     void load(int id) {
         survey = surveyService.find(id).orElseThrow();
         heading.setText(survey.title);
+        previewLink.show(survey.id, surveyService.previewAvailable()); // UC-028 BR-006, A2
         summary.setText(getTranslation("surveyEditorView.summary", survey.name, String.valueOf(survey.surveyKey)));
         // published_by is the last editor until an export stamps it together with a release note.
         attribution.setText(survey.publishedComment == null

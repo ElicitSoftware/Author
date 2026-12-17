@@ -11,6 +11,7 @@
 package com.elicitsoftware.author.flow.reports;
 
 import com.elicitsoftware.author.AuthoringException;
+import com.elicitsoftware.author.flow.PreviewInSurveyLink;
 import com.elicitsoftware.author.flow.MainLayout;
 import com.elicitsoftware.author.flow.SurveyEditorView;
 import com.elicitsoftware.author.flow.designer.SurveyDesignerView;
@@ -29,7 +30,6 @@ import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.dnd.GridDropLocation;
 import com.vaadin.flow.component.grid.dnd.GridDropMode;
-import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
@@ -88,7 +88,8 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
     final Tab administratorTab = new Tab();
     final Grid<Mark> marksGrid = new Grid<>(Mark.class, false);
     final Paragraph marksEmpty = new Paragraph();
-    final Anchor preview = new Anchor();
+    /** UC-028 BR-006: the preview, at the end of the toolbar as on every page of the survey. */
+    final PreviewInSurveyLink previewLink = new PreviewInSurveyLink();
     final Paragraph previewHint = new Paragraph();
 
     public Survey survey;
@@ -106,11 +107,6 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
         administratorTab.setLabel(getTranslation("reportsView.tab.administrator"));
         servicesEmpty.setText(getTranslation("reportsView.services.empty"));
         marksEmpty.setText(getTranslation("reportsView.marks.empty"));
-        preview.setText(getTranslation("reportsView.preview"));
-        preview.setTarget("_blank");
-        preview.setRouterIgnore(true);
-        preview.getElement().setAttribute("rel", "noopener"); // i18n:ignore an attribute value
-        preview.addClassName(LumoUtility.FontWeight.SEMIBOLD);
         previewHint.setText(getTranslation("reportsView.preview.hint"));
         previewHint.addClassName(LumoUtility.TextColor.SECONDARY);
         heading.getElement().setAttribute("data-i18n-content", "");
@@ -200,10 +196,11 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
             }
         }));
 
-        HorizontalLayout toolbar = new HorizontalLayout(overview, openDesigner, addService, markElement);
+        HorizontalLayout toolbar = new HorizontalLayout(overview, openDesigner, addService, markElement, previewLink);
+        toolbar.setWidthFull();
         add(heading, intro, dragHint, toolbar,
                 new H3(getTranslation("reportsView.services")), services, servicesEmpty,
-                new H3(getTranslation("reportsView.marks")), tabs, marksGrid, marksEmpty, preview, previewHint);
+                new H3(getTranslation("reportsView.marks")), tabs, marksGrid, marksEmpty, previewHint);
     }
 
     @Override
@@ -226,13 +223,10 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
     void load() {
         survey = surveyService.find(survey.id).orElseThrow();
         heading.setText(getTranslation("reportsView.heading", survey.title == null || survey.title.isBlank() ? survey.name : survey.title));
-        // UC-048 A5, UC-028: the link leads to Author, which issues the preview when it is followed.
+        // UC-048 A5, UC-028 BR-006: the toolbar's link issues the preview; the hint says what it shows here.
         boolean previewable = surveyService.previewAvailable();
-        preview.setVisible(previewable);
+        previewLink.show(survey.id, previewable);
         previewHint.setVisible(previewable);
-        if (previewable) {
-            preview.setHref("api/preview/" + survey.id); // i18n:ignore an address
-        }
         List<Report> rows = reports.reports(survey.id);
         services.setItems(rows);
         services.setVisible(!rows.isEmpty());
