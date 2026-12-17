@@ -464,8 +464,8 @@ authorization mode, and only for an identity the provider gave no Author role.
 ### AUTHOR_USER_SURVEY
 
 A user's grant on one survey (`author.user_surveys`; UC-054): given to whoever creates or imports
-the survey, and given or removed by an author administrator. Grants are recorded and restrict
-nothing until their enforcement arrives (#96).
+the survey, and given or removed by an author administrator. An author reaches only the surveys
+they are granted on (UC-053); deleting a survey removes its grants (UC-047 BR-009).
 
 | Attribute  | Description                                                              | Data Type | Length/Precision | Validation Rules                                          |
 |------------|--------------------------------------------------------------------------|-----------|------------------|-----------------------------------------------------------|
@@ -476,7 +476,7 @@ nothing until their enforcement arrives (#96).
 
 **Constraints:** the grant names the survey by its element key and carries no foreign key into the
 `survey` schema, so Author's migrations never depend on the preview Survey having run its own; a
-grant on a survey that no longer exists is inert.
+grant on a survey that no longer exists is inert, and the survey's deletion removes its grants.
 
 ## Excluded from This Model
 

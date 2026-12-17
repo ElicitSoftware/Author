@@ -81,6 +81,67 @@ public final class AuthorUsers {
     }
 
     /**
+     * Gives a user a grant on a survey, when the user holds none (UC-054).
+     *
+     * @param username  the username
+     * @param surveyKey the survey's key
+     * @param grantedBy who is recorded as having given it
+     */
+    public static void grantTo(String username, java.util.UUID surveyKey, String grantedBy) {
+        QuarkusTransaction.requiringNew().run(() -> {
+            AuthorUser user = AuthorUser.findByUsername(username);
+            if (UserSurveyGrant.findById(new UserSurveyGrant.Key(user.id, surveyKey)) == null) {
+                new UserSurveyGrant(user.id, surveyKey, grantedBy).persist();
+            }
+        });
+    }
+
+    /**
+     * Takes a user's grant on a survey away, when the user holds one (UC-054).
+     *
+     * @param username  the username
+     * @param surveyKey the survey's key
+     */
+    public static void revoke(String username, java.util.UUID surveyKey) {
+        QuarkusTransaction.requiringNew().run(() -> {
+            AuthorUser user = AuthorUser.findByUsername(username);
+            if (user != null) {
+                UserSurveyGrant.deleteById(new UserSurveyGrant.Key(user.id, surveyKey));
+            }
+        });
+    }
+
+    /**
+     * Assigns a reporting tag in a survey, as an import that reuses another survey's tag leaves
+     * it (UC-005 A4): the row points at no real question.
+     *
+     * @param surveyId   the survey the assignment belongs to
+     * @param ontologyId the tag
+     */
+    public static void assignTagIn(int surveyId, int ontologyId) {
+        QuarkusTransaction.requiringNew().run(() -> {
+            com.elicitsoftware.model.Metadata m = new com.elicitsoftware.model.Metadata();
+            m.surveyId = surveyId;
+            m.metadataKey = java.util.UUID.randomUUID();
+            m.stepsSectionsId = 0;
+            m.questionId = 999999;
+            m.sectionsQuestionId = 0;
+            m.ontology = com.elicitsoftware.model.Ontology.findById(ontologyId);
+            m.persist();
+        });
+    }
+
+    /**
+     * Makes a user active or inactive (UC-055 A4).
+     *
+     * @param username the username
+     * @param active   the new state
+     */
+    public static void setActive(String username, boolean active) {
+        QuarkusTransaction.requiringNew().run(() -> AuthorUser.update("active = ?1 where username = ?2", active, username));
+    }
+
+    /**
      * Removes the user of that name with its role assignments and grants, when there is one.
      *
      * @param username the username

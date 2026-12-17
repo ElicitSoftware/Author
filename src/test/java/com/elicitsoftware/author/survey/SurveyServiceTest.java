@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-003 Create Survey, UC-004 Edit Survey Metadata, UC-008 step 4 (export attribution). */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
+@TestSecurity(user = "test.author", roles = {"elicit_author"})
 class SurveyServiceTest {
 
     @Inject

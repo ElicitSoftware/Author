@@ -84,3 +84,7 @@ Letters, digits and underscores only, at most 50 characters; the table is `dim_<
 ### BR-004: Namespace
 
 `ontology.name` is a namespace the ETL never reads; Author writes the survey's name at creation and never rewrites it. `(name, tag)` is unique across the database.
+
+### BR-005: A tag another author's survey uses is not redefined
+
+A tag can be assigned in more than one survey (UC-005 A4). Changing a tag's name or dimension is refused when the tag is assigned in a survey the author is not granted on (UC-053 A4); the message gives the number of such surveys and names none. Dimensions stay a vocabulary every author shares (BR-001).

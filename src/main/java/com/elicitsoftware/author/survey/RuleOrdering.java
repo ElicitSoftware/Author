@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.model.Question;
 import com.elicitsoftware.model.Relationship;
@@ -42,6 +45,7 @@ import java.util.Optional;
  * checks in {@code RuleService.validate} and {@code ExportValidation} report those.
  */
 @ApplicationScoped
+@SurveyGuarded
 public class RuleOrdering {
 
     private static final BigDecimal WHOLE = BigDecimal.ZERO;
@@ -281,7 +285,7 @@ public class RuleOrdering {
      * @param surveyId the survey's id
      * @return the survey's current steps, mounts, assignments and names
      */
-    public Board load(int surveyId) {
+    public Board load(@SurveyId int surveyId) {
         Map<Integer, String> sectionName = new HashMap<>();
         for (Section s : Section.<Section>list("surveyId = ?1 and effectiveTo = ?2", surveyId, StructuralElement.SENTINEL)) {
             sectionName.put(s.sectionId, s.name);

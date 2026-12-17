@@ -132,7 +132,4 @@ called from `SurveyService.create` and `SurveyDefinitionImporter.importFile`. Ve
 `AccessAdminServiceGrantsTest`, `SurveyGrantsTest`, `AccessSurveysViewTest` and
 `AccessUsersViewTest`.
 
-Grants are recorded and managed here and restrict nothing yet: every holder of `elicit_author`
-still sees and alters every survey until grants are enforced (#96, sub-issue 3), which is also
-when deleting a survey removes its grants. Until then a grant on a deleted survey stays behind
-and is not shown.
+What a grant opens is UC-053. Deleting a survey removes its grants (UC-047 BR-009).

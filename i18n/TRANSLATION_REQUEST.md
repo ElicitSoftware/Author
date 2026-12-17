@@ -1340,6 +1340,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.access.usernameTaken` | A user named {0} already exists. | User page · error | 60 | params: {0} = username |
 | `error.access.userGone` | That user no longer exists. | User page · error | 50 |  |
 | `error.access.surveyGone` | That survey no longer exists. | Survey access page and User page · error | 50 |  |
+| `error.access.notAuthor` | Authoring requires the elicit_author role. | Error message · an authoring action was tried without the authoring role; elicit_author is a role name and stays as it is | 80 |  |
+| `error.import.alreadyPresentHidden` | A survey with this survey key is already in Author, and you have no access to it. Ask an author administrator to give it to you. | Import page, why a definition file was refused · Author is the product name; the survey must not be named | 220 |  |
+| `error.tag.usedBeyondAccess` | This tag is also used by {0} survey(s) you have no access to, so it cannot be changed here. | Error message · Analysis tags page, a tag shared with surveys of other authors | 160 | params: {0} = number of surveys |
 | `error.access.unknownRole` | Only elicit_author and elicit_author_admin can be assigned. | User page · error; the two role names stay as they are | 80 |  |
 | `error.access.lastAdministrator` | This is the only active author administrator. Give another user elicit_author_admin first. | User page · error; elicit_author_admin is a role name and stays as it is | 130 |  |
 | `oidcDiagnosticsView.signIn` | Signed In Through: {0} | Authorization page · label in a monospace block | 40 | params: {0} = one of the two oidcDiagnosticsView.signIn.* values |
@@ -2623,6 +2626,9 @@ error.access.usernameTooLong=A username has at most {0} characters.
 error.access.usernameTaken=A user named {0} already exists.
 error.access.userGone=That user no longer exists.
 error.access.surveyGone=That survey no longer exists.
+error.access.notAuthor=Authoring requires the elicit_author role.
+error.import.alreadyPresentHidden=A survey with this survey key is already in Author, and you have no access to it. Ask an author administrator to give it to you.
+error.tag.usedBeyondAccess=This tag is also used by {0} survey(s) you have no access to, so it cannot be changed here.
 error.access.unknownRole=Only elicit_author and elicit_author_admin can be assigned.
 error.access.lastAdministrator=This is the only active author administrator. Give another user elicit_author_admin first.
 oidcDiagnosticsView.signIn=Signed In Through: {0}

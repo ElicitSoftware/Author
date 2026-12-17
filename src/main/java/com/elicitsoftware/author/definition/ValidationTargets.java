@@ -11,6 +11,9 @@ package com.elicitsoftware.author.definition;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.survey.DesignerAddress;
 import com.elicitsoftware.author.survey.ReportingService;
 import com.elicitsoftware.author.survey.RuleService;
@@ -40,6 +43,7 @@ import java.util.Set;
  * on, so a link to one would land nowhere (BR-009).</p>
  */
 @ApplicationScoped
+@SurveyGuarded
 public class ValidationTargets {
 
     /** The page a finding is corrected on. */
@@ -88,7 +92,7 @@ public class ValidationTargets {
      * @param surveyId the survey's id
      * @return a resolver holding the survey's current tree and its unplaced sections and questions
      */
-    public Resolver forSurvey(int surveyId) {
+    public Resolver forSurvey(@SurveyId int surveyId) {
         return new Resolver(surveyId, structure.tree(surveyId, false),
                 durableIds(structure.unplacedSections(surveyId)), durableIds(structure.unplacedQuestions(surveyId)));
     }
@@ -107,7 +111,7 @@ public class ValidationTargets {
         private final Set<Integer> unplacedSections;
         private final Set<Integer> unplacedQuestions;
 
-        Resolver(int surveyId, SurveyStructureQuery.Tree tree, Set<Integer> unplacedSections, Set<Integer> unplacedQuestions) {
+        Resolver(@SurveyId int surveyId, SurveyStructureQuery.Tree tree, Set<Integer> unplacedSections, Set<Integer> unplacedQuestions) {
             this.surveyId = surveyId;
             this.tree = tree;
             this.unplacedSections = unplacedSections;

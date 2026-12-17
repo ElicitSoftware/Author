@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-052 Manage Post-Survey Actions. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
+@TestSecurity(user = "test.author", roles = {"elicit_author"})
 class PostSurveyActionServiceTest {
 
     @Inject

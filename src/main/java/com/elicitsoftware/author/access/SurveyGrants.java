@@ -33,6 +33,9 @@ public class SurveyGrants {
     @Inject
     CurrentUser currentUser;
 
+    @Inject
+    SurveyAccess access;
+
     /**
      * Grants the signed-in author on a survey just created or imported, joining the caller's
      * transaction so the grant stands or falls with the survey (UC-054 BR-002). An author Author
@@ -62,5 +65,6 @@ public class SurveyGrants {
                 .setParameter("surveyKey", surveyKey)
                 .setParameter("username", username)
                 .executeUpdate();
+        access.forget();
     }
 }

@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
@@ -40,6 +43,7 @@ import java.util.stream.Collectors;
  * updates in place, retires or renumbers whatever changed (A1).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class ListService {
 
     /**
@@ -63,7 +67,7 @@ public class ListService {
      * @param surveyId the survey
      * @return the current select groups
      */
-    public List<SelectGroup> lists(int surveyId) {
+    public List<SelectGroup> lists(@SurveyId int surveyId) {
         return SelectGroup.list("surveyId = ?1 and effectiveTo = ?2 order by name", surveyId, StructuralElement.SENTINEL);
     }
 
@@ -75,7 +79,7 @@ public class ListService {
      * @return the select group
      * @throws AuthoringException when the list does not exist or has been removed
      */
-    public SelectGroup list(int surveyId, int selectGroupId) {
+    public SelectGroup list(@SurveyId int surveyId, int selectGroupId) {
         return elements.selectGroup(surveyId, selectGroupId).filter(StructuralElement::isCurrent)
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.list.gone")));
     }
@@ -87,7 +91,7 @@ public class ListService {
      * @param selectGroupId the list's durable id
      * @return the current select items, empty when there are none
      */
-    public List<SelectItem> options(int surveyId, int selectGroupId) {
+    public List<SelectItem> options(@SurveyId int surveyId, int selectGroupId) {
         return SelectItem.list("surveyId = ?1 and selectGroupId = ?2 and effectiveTo = ?3 order by displayOrder",
                 surveyId, selectGroupId, StructuralElement.SENTINEL);
     }
@@ -99,7 +103,7 @@ public class ListService {
      * @param selectGroupId the list's durable id
      * @return the number of current questions that use it
      */
-    public long usedBy(int surveyId, int selectGroupId) {
+    public long usedBy(@SurveyId int surveyId, int selectGroupId) {
         return Question.count("surveyId = ?1 and selectGroupId = ?2 and effectiveTo = ?3", surveyId, selectGroupId, StructuralElement.SENTINEL);
     }
 
@@ -110,7 +114,7 @@ public class ListService {
      * @return each list's current option texts in display order, keyed by its durable id; a null text
      *         is given as an empty string, and a list without options has no entry
      */
-    public Map<Integer, List<String>> optionTexts(int surveyId) {
+    public Map<Integer, List<String>> optionTexts(@SurveyId int surveyId) {
         return SelectItem.<SelectItem>list("surveyId = ?1 and effectiveTo = ?2 order by displayOrder", surveyId, StructuralElement.SENTINEL).stream()
                 .collect(Collectors.groupingBy(i -> i.selectGroupId, Collectors.mapping(i -> i.displayText == null ? "" : i.displayText, Collectors.toList())));
     }
@@ -122,7 +126,7 @@ public class ListService {
      * @return the number of current options of each list, keyed by its durable id; a list without
      *         options has no entry
      */
-    public Map<Integer, Long> optionCounts(int surveyId) {
+    public Map<Integer, Long> optionCounts(@SurveyId int surveyId) {
         return SelectItem.<SelectItem>list("surveyId = ?1 and effectiveTo = ?2", surveyId, StructuralElement.SENTINEL).stream()
                 .collect(Collectors.groupingBy(i -> i.selectGroupId, Collectors.counting()));
     }
@@ -138,7 +142,7 @@ public class ListService {
      *                            recognized constraint
      */
     @Transactional
-    public SelectGroup create(int surveyId, SelectGroup draft, List<OptionDraft> options) {
+    public SelectGroup create(@SurveyId int surveyId, SelectGroup draft, List<OptionDraft> options) {
         validate(draft);
         List<OptionDraft> clean = validateOptions(options);
         SelectGroup group = new SelectGroup();
@@ -163,7 +167,7 @@ public class ListService {
      *                            update breaks a recognized constraint
      */
     @Transactional
-    public SelectGroup update(int surveyId, SelectGroup edited, List<OptionDraft> options) {
+    public SelectGroup update(@SurveyId int surveyId, SelectGroup edited, List<OptionDraft> options) {
         validate(edited);
         List<OptionDraft> clean = validateOptions(options);
         SelectGroup group = list(surveyId, edited.selectGroupId);
@@ -206,7 +210,7 @@ public class ListService {
      * @throws AuthoringException when a current question uses the list
      */
     @Transactional
-    public void remove(int surveyId, int selectGroupId) {
+    public void remove(@SurveyId int surveyId, int selectGroupId) {
         elements.removeSelectGroup(surveyId, selectGroupId);
     }
 

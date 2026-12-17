@@ -96,6 +96,9 @@ public class AccessAdminService {
     @Inject
     CurrentUser currentUser;
 
+    @Inject
+    SurveyAccess surveyAccess;
+
     /**
      * Every user Author knows, by username (UC-055 step 2).
      *
@@ -179,6 +182,7 @@ public class AccessAdminService {
             }
         }
         user.active = active;
+        surveyAccess.forget();
         for (String role : current) {
             if (!wanted.contains(role)) {
                 AuthorUserRole.deleteById(new AuthorUserRole.Key(id, role));
@@ -282,6 +286,8 @@ public class AccessAdminService {
                 new UserSurveyGrant(userId, surveyKey, by).persist();
             }
         }
+        entityManager.flush();
+        surveyAccess.forget();
     }
 
     /**
@@ -312,6 +318,8 @@ public class AccessAdminService {
                 new UserSurveyGrant(userId, surveyKey, by).persist();
             }
         }
+        entityManager.flush();
+        surveyAccess.forget();
     }
 
     private void requireSurvey(UUID surveyKey) {

@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.model.Survey;
@@ -46,6 +49,7 @@ import java.util.UUID;
  * site only inside the definition file (UC-045 BR-001).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class TranslationHandoff {
 
     /** Marks a file this class wrote; refused if it says anything else. */

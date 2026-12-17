@@ -21,6 +21,7 @@ import com.elicitsoftware.model.Survey;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
@@ -44,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
+@TestSecurity(user = "test.author", roles = {"elicit_author"})
 class RepeatPerItemSampleTest {
 
     /** The umbrella's keyless census template; Author sits inside the umbrella checkout (see scripts/sync-survey-schema.sh). */
@@ -54,6 +56,9 @@ class RepeatPerItemSampleTest {
 
     @Inject
     ExportValidation validation;
+
+    @Inject
+    com.elicitsoftware.author.survey.RuleService rules;
 
     @Inject
     com.elicitsoftware.author.survey.ReportingService reporting;
@@ -88,7 +93,7 @@ class RepeatPerItemSampleTest {
         assertEquals("LANG", repeat.token);
 
         // UC-019 BR-008: the preview shows one instance, titled with the first language of the list.
-        TokenSamples.Values title = TokenSamples.load(survey.id).forMount(repeat.downstreamStepId, repeat.downstreamSsId, null);
+        TokenSamples.Values title = rules.tokenSamples(survey.id).forMount(repeat.downstreamStepId, repeat.downstreamSsId, null);
         assertEquals("English", title.values().get("LANG"));
 
         // UC-024 BR-003: the dimensional-impact preview lists the two fixed columns the site fills

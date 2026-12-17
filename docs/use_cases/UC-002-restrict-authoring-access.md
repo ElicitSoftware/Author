@@ -75,7 +75,7 @@
 
 ### BR-001: Single authoring role
 
-`elicit_author` is the only role that grants authoring access. It is granted explicitly per user, by the identity provider or by a local assignment (UC-056); neither `elicit_author_admin` nor `elicit_admin` on any client implies it.
+`elicit_author` is the only role that grants authoring access. It is granted explicitly per user, by the identity provider or by a local assignment (UC-056); neither `elicit_author_admin` nor `elicit_admin` on any client implies it. The role opens the authoring pages; which surveys a holder reaches there is decided by their grants (UC-053).
 
 ### BR-002: Deny by default
 

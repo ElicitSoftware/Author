@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
@@ -39,6 +42,7 @@ import java.util.Optional;
  * (UC-033 A1).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class RuleService {
 
     /** Which end of an arrow is being moved (UC-019 A5). */
@@ -54,13 +58,24 @@ public class RuleService {
     RuleOrdering ordering;
 
     /**
+     * The survey's token samples, for previewing what a placeholder would read (UC-019). The way
+     * in for pages: {@link TokenSamples#load} is static and so cannot be guarded (UC-053 BR-003).
+     *
+     * @param surveyId the survey's id
+     * @return the samples built from the survey's current rows
+     */
+    public TokenSamples tokenSamples(@SurveyId int surveyId) {
+        return TokenSamples.load(surveyId);
+    }
+
+    /**
      * The current version of a rule.
      *
      * @param surveyId       the survey
      * @param relationshipId the rule's durable key
      * @return the rule, or empty when it does not exist or is retired
      */
-    public Optional<Relationship> current(int surveyId, int relationshipId) {
+    public Optional<Relationship> current(@SurveyId int surveyId, int relationshipId) {
         return Relationship.find("surveyId = ?1 and relationshipId = ?2 and effectiveTo = ?3",
                 surveyId, relationshipId, StructuralElement.SENTINEL).firstResultOptional();
     }
@@ -72,7 +87,7 @@ public class RuleService {
      * @param relationshipId the rule's durable key
      * @return the first matching row, or empty when the survey has no rule with that key
      */
-    public Optional<Relationship> any(int surveyId, int relationshipId) {
+    public Optional<Relationship> any(@SurveyId int surveyId, int relationshipId) {
         return Relationship.find("surveyId = ?1 and relationshipId = ?2", surveyId, relationshipId).firstResultOptional();
     }
 
@@ -87,7 +102,7 @@ public class RuleService {
      * @throws AuthoringException when the rule breaks one of the constraints this service enforces
      */
     @Transactional
-    public Relationship create(int surveyId, Relationship draft) {
+    public Relationship create(@SurveyId int surveyId, Relationship draft) {
         Relationship r = new Relationship();
         r.surveyId = surveyId;
         copy(draft, r);
@@ -105,7 +120,7 @@ public class RuleService {
      * @throws AuthoringException when the rule is no longer current or the edit breaks a constraint
      */
     @Transactional
-    public Relationship update(int surveyId, Relationship edited) {
+    public Relationship update(@SurveyId int surveyId, Relationship edited) {
         Relationship r = current(surveyId, edited.relationshipId).orElseThrow(() -> new AuthoringException(Translations.get("error.rule.gone")));
         validate(surveyId, edited); // validate the draft first so a refused edit leaves the managed row untouched
         copy(edited, r);
@@ -124,7 +139,7 @@ public class RuleService {
      *                            rule breaks a constraint
      */
     @Transactional
-    public Relationship repoint(int surveyId, int relationshipId, End end, String anchor) {
+    public Relationship repoint(@SurveyId int surveyId, int relationshipId, End end, String anchor) {
         return repoint(surveyId, relationshipId, end, anchor, null);
     }
 
@@ -148,7 +163,7 @@ public class RuleService {
      *                            question for the source), or the moved rule breaks a constraint
      */
     @Transactional
-    public Relationship repoint(int surveyId, int relationshipId, End end, String anchor, String mountAnchor) {
+    public Relationship repoint(@SurveyId int surveyId, int relationshipId, End end, String anchor, String mountAnchor) {
         Relationship managed = current(surveyId, relationshipId).orElseThrow(() -> new AuthoringException(Translations.get("error.rule.gone")));
         Relationship r = new Relationship(); // work on a copy: a refused re-point must not dirty the managed row
         copy(managed, r);
@@ -204,7 +219,7 @@ public class RuleService {
      * @throws AuthoringException when the rule is not current
      */
     @Transactional
-    public void retire(int surveyId, int relationshipId) {
+    public void retire(@SurveyId int surveyId, int relationshipId) {
         Relationship r = current(surveyId, relationshipId).orElseThrow(() -> new AuthoringException(Translations.get("error.rule.gone")));
         r.effectiveTo = OffsetDateTime.now();
         em.flush();
@@ -220,7 +235,7 @@ public class RuleService {
      *                            together (UC-033 A2), in which case it stays retired
      */
     @Transactional
-    public void restore(int surveyId, int relationshipId) {
+    public void restore(@SurveyId int surveyId, int relationshipId) {
         Relationship r = any(surveyId, relationshipId).orElseThrow(() -> new AuthoringException(Translations.get("error.rule.gone")));
         if (r.isCurrent()) {
             return;
@@ -237,7 +252,7 @@ public class RuleService {
      * @param stepsSectionsId the mount's durable key
      * @return the step's durable key, or empty when the mount is not current
      */
-    public Optional<Integer> stepOfMount(int surveyId, int stepsSectionsId) {
+    public Optional<Integer> stepOfMount(@SurveyId int surveyId, int stepsSectionsId) {
         return StepsSections.<StepsSections>find("surveyId = ?1 and stepsSectionsId = ?2 and effectiveTo = ?3",
                 surveyId, stepsSectionsId, StructuralElement.SENTINEL).firstResultOptional().map(ss -> ss.stepId);
     }
@@ -250,7 +265,7 @@ public class RuleService {
      * @return the step's durable key, or empty when the assignment is not current or its section is
      *         not mounted
      */
-    public Optional<Integer> stepOfQuestionAssignment(int surveyId, int sectionsQuestionId) {
+    public Optional<Integer> stepOfQuestionAssignment(@SurveyId int surveyId, int sectionsQuestionId) {
         Optional<SectionsQuestion> sq = SectionsQuestion.<SectionsQuestion>find("surveyId = ?1 and sectionsQuestionId = ?2 and effectiveTo = ?3",
                 surveyId, sectionsQuestionId, StructuralElement.SENTINEL).firstResultOptional();
         if (sq.isEmpty()) {
@@ -268,7 +283,7 @@ public class RuleService {
         return Translations.get("validation.where.theRule");
     }
 
-    void validate(int surveyId, Relationship r) {
+    void validate(@SurveyId int surveyId, Relationship r) {
         if (r.upstreamSqId == null) {
             throw new AuthoringException(Translations.get("error.rule.upstreamRequired"), "upstreamSqId");
         }
@@ -355,7 +370,7 @@ public class RuleService {
      * @param upstreamSqId the question assignment the rule reads, may be null
      * @return false only when the question's type is known and display-only
      */
-    public boolean upstreamCollectsAnswer(int surveyId, Integer upstreamSqId) {
+    public boolean upstreamCollectsAnswer(@SurveyId int surveyId, Integer upstreamSqId) {
         QuestionType type = upstreamType(surveyId, upstreamSqId);
         return type == null || Tokens.collectsAnswer(type);
     }

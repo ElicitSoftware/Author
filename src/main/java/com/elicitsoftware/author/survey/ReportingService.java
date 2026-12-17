@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
 import com.elicitsoftware.author.definition.ValidationIssue;
@@ -47,6 +50,7 @@ import java.util.stream.Collectors;
  * retroactive edits, so it is recorded in the {@link ReportingChangeLedger} for the export warning.
  */
 @ApplicationScoped
+@SurveyGuarded
 public class ReportingService {
 
     /** Table names used in {@link ValidationIssue#kind()} and ledger entries. */
@@ -144,6 +148,9 @@ public class ReportingService {
     }
 
     @Inject
+    com.elicitsoftware.author.access.SurveyAccess access;
+
+    @Inject
     EntityManager em;
 
     @Inject
@@ -159,6 +166,7 @@ public class ReportingService {
      *
      * @return the dimensions ordered by name
      */
+    @NotSurveyBound("dimensions are a vocabulary every survey shares (UC-023 BR-001)") // i18n:ignore a reason for the reviewer
     public List<Dimension> dimensions() {
         return Dimension.listAll(Sort.by("name"));
     }
@@ -169,7 +177,7 @@ public class ReportingService {
      * @param surveyId the survey
      * @return the tags ordered by tag
      */
-    public List<Ontology> tags(int surveyId) {
+    public List<Ontology> tags(@SurveyId int surveyId) {
         return Ontology.list("surveyId", Sort.by("tag"), surveyId);
     }
 
@@ -180,7 +188,7 @@ public class ReportingService {
      * @param ontologyId the tag's id
      * @return the tag, or empty when it does not exist or belongs to another survey
      */
-    public Optional<Ontology> tag(int surveyId, int ontologyId) {
+    public Optional<Ontology> tag(@SurveyId int surveyId, int ontologyId) {
         Ontology o = Ontology.findById(ontologyId);
         return o != null && Objects.equals(o.surveyId, surveyId) ? Optional.of(o) : Optional.empty();
     }
@@ -191,6 +199,7 @@ public class ReportingService {
      * @param ontologyId the tag's id
      * @return the number of metadata rows that reference it
      */
+    @NotSurveyBound("a count across surveys of a shared tag; names no survey") // i18n:ignore a reason for the reviewer
     public long assignmentCount(int ontologyId) {
         return Metadata.count("ontology.id", ontologyId);
     }
@@ -207,7 +216,7 @@ public class ReportingService {
      *                            database constraint refuses the row
      */
     @Transactional
-    public Ontology createTag(int surveyId, String tag, String dimensionName) {
+    public Ontology createTag(@SurveyId int surveyId, String tag, String dimensionName) {
         Survey survey = survey(surveyId);
         String cleanTag = validateTag(tag, dimensionName);
         Ontology o = new Ontology();
@@ -237,13 +246,22 @@ public class ReportingService {
      *                            database constraint refuses the change
      */
     @Transactional
-    public Ontology updateTag(int surveyId, int ontologyId, String tag, String dimensionName) {
+    public Ontology updateTag(@SurveyId int surveyId, int ontologyId, String tag, String dimensionName) {
         Ontology o = tag(surveyId, ontologyId).orElseThrow(() -> new AuthoringException(Translations.get("error.tag.gone")));
         String cleanTag = validateTag(tag, dimensionName);
         Dimension dimension = ensureDimension(dimensionName);
         String before = describe(o);
         boolean changed = !Objects.equals(o.tag, cleanTag)
                 || !Objects.equals(o.dimension == null ? null : o.dimension.id, dimension == null ? null : dimension.id);
+        if (changed) {
+            // UC-023 BR-005: a tag assigned in a survey this author cannot open is not redefined.
+            long hidden = Metadata.<Metadata>list("ontology.id", ontologyId).stream()
+                    .map(m -> m.surveyId).filter(Objects::nonNull).distinct()
+                    .filter(id -> !access.canAlter(id)).count();
+            if (hidden > 0) {
+                throw new AuthoringException(Translations.get("error.tag.usedBeyondAccess", String.valueOf(hidden)));
+            }
+        }
         o.tag = cleanTag;
         o.dimension = dimension;
         try {
@@ -267,7 +285,7 @@ public class ReportingService {
      * @throws AuthoringException when the tag is gone or has assignments
      */
     @Transactional
-    public void removeTag(int surveyId, int ontologyId) {
+    public void removeTag(@SurveyId int surveyId, int ontologyId) {
         Ontology o = tag(surveyId, ontologyId).orElseThrow(() -> new AuthoringException(Translations.get("error.tag.gone")));
         long uses = assignmentCount(ontologyId);
         if (uses > 0) {
@@ -286,6 +304,7 @@ public class ReportingService {
      * @throws AuthoringException when the name is invalid or a database constraint refuses the row
      */
     @Transactional
+    @NotSurveyBound("dimensions are a vocabulary every survey shares (UC-023 BR-001)") // i18n:ignore a reason for the reviewer
     public Dimension ensureDimension(String name) {
         if (name == null || name.isBlank()) {
             return null;
@@ -315,7 +334,7 @@ public class ReportingService {
      * @param surveyId the survey
      * @return the assignments ordered by id
      */
-    public List<Assignment> assignments(int surveyId) {
+    public List<Assignment> assignments(@SurveyId int surveyId) {
         Locator labels = labels(surveyId);
         List<Assignment> out = new ArrayList<>();
         for (Metadata m : Metadata.<Metadata>list("surveyId", Sort.by("id"), surveyId)) {
@@ -331,7 +350,7 @@ public class ReportingService {
      * @param node     the board node, or {@code null}
      * @return the matching assignments; empty for a step or a {@code null} node
      */
-    public List<Assignment> assignmentsFor(int surveyId, StructureNode node) {
+    public List<Assignment> assignmentsFor(@SurveyId int surveyId, StructureNode node) {
         return assignments(surveyId).stream().filter(a -> concerns(a.metadata(), node)).toList();
     }
 
@@ -343,7 +362,7 @@ public class ReportingService {
      * @param durableId the durable id of the tagged element's node
      * @return the assignments whose resolved node has that kind and durable id
      */
-    public List<Assignment> assignmentsFor(int surveyId, StructureNode.Kind kind, int durableId) {
+    public List<Assignment> assignmentsFor(@SurveyId int surveyId, StructureNode.Kind kind, int durableId) {
         return assignments(surveyId).stream()
                 .filter(a -> a.node() != null && a.node().kind() == kind && Objects.equals(a.node().durableId(), durableId))
                 .toList();
@@ -363,7 +382,7 @@ public class ReportingService {
      *                            database constraint refuses the row
      */
     @Transactional
-    public Metadata assign(int surveyId, ElementRef ref, int durableId, int ontologyId, String value) {
+    public Metadata assign(@SurveyId int surveyId, ElementRef ref, int durableId, int ontologyId, String value) {
         if (ref == null) {
             throw new AuthoringException(Translations.get("error.tag.scopeRequired"), "scope");
         }
@@ -409,7 +428,7 @@ public class ReportingService {
      *                            database constraint refuses the change
      */
     @Transactional
-    public Metadata reassign(int surveyId, int metadataId, int ontologyId, String value) {
+    public Metadata reassign(@SurveyId int surveyId, int metadataId, int ontologyId, String value) {
         Metadata m = assignment(surveyId, metadataId);
         Ontology o = tag(surveyId, ontologyId).orElseThrow(() -> new AuthoringException(Translations.get("error.tag.required"), "tag"));
         String cleanValue = validateValue(value);
@@ -439,7 +458,7 @@ public class ReportingService {
      * @throws AuthoringException when the assignment is gone
      */
     @Transactional
-    public void unassign(int surveyId, int metadataId) {
+    public void unassign(@SurveyId int surveyId, int metadataId) {
         Metadata m = assignment(surveyId, metadataId);
         String element = labels(surveyId).resolve(m).elementLabel();
         String removed = describe(m);
@@ -457,7 +476,7 @@ public class ReportingService {
      * @param surveyId the survey
      * @return the impact of the survey's current tags and assignments
      */
-    public Impact impact(int surveyId) {
+    public Impact impact(@SurveyId int surveyId) {
         List<Ontology> tags = tags(surveyId);
         List<Assignment> assignments = assignments(surveyId);
         List<ValidationIssue> problems = new ArrayList<>();
@@ -541,7 +560,7 @@ public class ReportingService {
      * survey has a current Repeat rule reading a multi-select into a section; otherwise empty.
      * Every survey's fact table has them; they only carry values in that case.
      */
-    List<FactColumn> perItemColumns(int surveyId) {
+    List<FactColumn> perItemColumns(@SurveyId int surveyId) {
         for (Relationship r : Relationship.<Relationship>list("surveyId = ?1 and effectiveTo = ?2", surveyId, StructuralElement.SENTINEL)) {
             if (r.actionType == null || !"REPEAT".equals(r.actionType.name) || r.downstreamSsId == null || r.downstreamSqId != null
                     || r.upstreamSqId == null) {
@@ -607,7 +626,7 @@ public class ReportingService {
         final Map<Integer, StructureNode> questionsByAssignment = new HashMap<>();
         final Map<Integer, StructureNode> sectionsByAssignment = new HashMap<>();
 
-        Locator(int surveyId) {
+        Locator(@SurveyId int surveyId) {
             for (StructureNode n : structureQuery.tree(surveyId, true).all()) {
                 switch (n.kind()) {
                     case QUESTION -> {
@@ -676,7 +695,7 @@ public class ReportingService {
      * @param surveyId the survey
      * @return a new locator built from the survey's current structure tree
      */
-    public Locator locator(int surveyId) {
+    public Locator locator(@SurveyId int surveyId) {
         return new Locator(surveyId);
     }
 

@@ -886,7 +886,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         if (survey == null) {
             return out;
         }
-        for (Question q : Question.<Question>list("surveyId = ?1 and effectiveTo = ?2", survey.id, com.elicitsoftware.model.StructuralElement.SENTINEL)) { // i18n:ignore JPQL
+        for (Question q : designer.currentQuestions(survey.id)) {
             out.put(q.questionId, q);
         }
         return out;
@@ -906,7 +906,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
             }
         }
         java.util.Map<Integer, String> descriptions = new java.util.HashMap<>();
-        for (Section sec : Section.<Section>list("surveyId = ?1 and effectiveTo = ?2", survey.id, com.elicitsoftware.model.StructuralElement.SENTINEL)) { // i18n:ignore JPQL
+        for (Section sec : designer.currentSections(survey.id)) {
             descriptions.put(sec.sectionId, sec.description);
         }
         // UC-006 BR-008: a tool that could land nowhere on the board cannot be dragged, and says what
@@ -956,7 +956,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
             }
             previewData = new PreviewData(questions != null ? questions : currentQuestions(),
                     optionTexts != null ? optionTexts : listService.optionTexts(survey.id),
-                    TokenSamples.load(survey.id), ruleShown);
+                    rules.tokenSamples(survey.id), ruleShown);
         }
         preview.show(this, selected, previewData.questions(), previewData.optionTexts(), previewData.samples(),
                 previewData.ruleShown());

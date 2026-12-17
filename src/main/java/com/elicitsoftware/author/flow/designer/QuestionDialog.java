@@ -145,7 +145,8 @@ public class QuestionDialog extends Dialog {
 
         // What the rules that reach this question — on its step, its section or itself — write into
         // its text, so the preview substitutes {<TOKEN>} placeholders the way the runtime will (FR-013).
-        tokenValues = existing == null ? TokenSamples.Values.NONE : TokenSamples.load(surveyId).forQuestion(existing.questionId);
+        tokenValues = existing == null ? TokenSamples.Values.NONE : io.quarkus.arc.Arc.container().instance(com.elicitsoftware.author.survey.RuleService.class).get()
+                        .tokenSamples(surveyId).forQuestion(existing.questionId);
 
         List<QuestionType> types = QuestionType.listAll(Sort.by("name"));
         questionType.setItems(types);
@@ -180,7 +181,7 @@ public class QuestionDialog extends Dialog {
         FieldHelp.help(variant, getTranslation("questionDialog.help.variant"));
 
         List<SelectGroup> groups = new java.util.ArrayList<>(
-                SelectGroup.<SelectGroup>list("surveyId = ?1 and effectiveTo = ?2 order by name", surveyId, StructuralElement.SENTINEL)); // i18n:ignore
+                listService().lists(surveyId));
         selectGroup.setItems(groups);
         selectGroup.setItemLabelGenerator(g -> g.name);
         selectGroup.setClearButtonVisible(true);
@@ -308,14 +309,18 @@ public class QuestionDialog extends Dialog {
      * rather than the sample options (UC-011 BR-004). Empty until a list is chosen, and for a list
      * created here it is read once the creation has committed.
      */
+    /** The guarded way to a survey's lists (UC-053 BR-003); the dialog is not a bean, so it is looked up. */
+    private static com.elicitsoftware.author.survey.ListService listService() {
+        return io.quarkus.arc.Arc.container().instance(com.elicitsoftware.author.survey.ListService.class).get();
+    }
+
     private List<String> previewOptions() {
         SelectGroup group = selectGroup.getValue();
         if (group == null || group.selectGroupId == null) {
             return List.of();
         }
         return optionTexts.computeIfAbsent(group.selectGroupId, id ->
-                SelectItem.<SelectItem>list("surveyId = ?1 and selectGroupId = ?2 and effectiveTo = ?3 order by displayOrder", // i18n:ignore
-                                surveyId, id, StructuralElement.SENTINEL).stream()
+                listService().options(surveyId, id).stream()
                         .map(i -> i.displayText == null ? "" : i.displayText)
                         .toList());
     }

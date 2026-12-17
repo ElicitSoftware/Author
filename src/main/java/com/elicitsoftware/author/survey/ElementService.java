@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
@@ -42,6 +45,7 @@ import java.util.UUID;
  * exported (UC-009 A3 / BR-005).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class ElementService {
 
     /**
@@ -160,7 +164,7 @@ public class ElementService {
      * @param durableId the step's durable id
      * @return the step, or empty when the survey has none with that id
      */
-    public Optional<Step> step(int surveyId, int durableId) {
+    public Optional<Step> step(@SurveyId int surveyId, int durableId) {
         return Step.find("surveyId = ?1 and stepId = ?2", surveyId, durableId).firstResultOptional();
     }
 
@@ -171,7 +175,7 @@ public class ElementService {
      * @param durableId the section's durable id
      * @return the section, or empty when the survey has none with that id
      */
-    public Optional<Section> section(int surveyId, int durableId) {
+    public Optional<Section> section(@SurveyId int surveyId, int durableId) {
         return Section.find("surveyId = ?1 and sectionId = ?2", surveyId, durableId).firstResultOptional();
     }
 
@@ -182,7 +186,7 @@ public class ElementService {
      * @param durableId the question's durable id
      * @return the question, or empty when the survey has none with that id
      */
-    public Optional<Question> question(int surveyId, int durableId) {
+    public Optional<Question> question(@SurveyId int surveyId, int durableId) {
         return Question.find("surveyId = ?1 and questionId = ?2", surveyId, durableId).firstResultOptional();
     }
 
@@ -193,7 +197,7 @@ public class ElementService {
      * @param durableId the select group's durable id
      * @return the select group, or empty when the survey has none with that id
      */
-    public Optional<SelectGroup> selectGroup(int surveyId, int durableId) {
+    public Optional<SelectGroup> selectGroup(@SurveyId int surveyId, int durableId) {
         return SelectGroup.find("surveyId = ?1 and selectGroupId = ?2", surveyId, durableId).firstResultOptional();
     }
 
@@ -204,7 +208,7 @@ public class ElementService {
      * @param durableId the select item's durable id
      * @return the select item, or empty when the survey has none with that id
      */
-    public Optional<SelectItem> selectItem(int surveyId, int durableId) {
+    public Optional<SelectItem> selectItem(@SurveyId int surveyId, int durableId) {
         return SelectItem.find("surveyId = ?1 and selectItemId = ?2", surveyId, durableId).firstResultOptional();
     }
 
@@ -219,7 +223,7 @@ public class ElementService {
      * @return the plan; it currently never carries a blocker
      * @throws AuthoringException when the element does not exist or the kind is not supported
      */
-    public RemovalPlan planRemoval(int surveyId, StructureNode.Kind kind, int durableId) {
+    public RemovalPlan planRemoval(@SurveyId int surveyId, StructureNode.Kind kind, int durableId) {
         List<String> dependents = new ArrayList<>();
         List<String> blockers = new ArrayList<>();
         String label;
@@ -268,7 +272,7 @@ public class ElementService {
      *                            plan is blocked
      */
     @Transactional
-    public RemovalPlan remove(int surveyId, StructureNode.Kind kind, int durableId) {
+    public RemovalPlan remove(@SurveyId int surveyId, StructureNode.Kind kind, int durableId) {
         RemovalPlan plan = planRemoval(surveyId, kind, durableId);
         if (plan.blocked()) {
             throw new AuthoringException(Translations.get("error.element.cannotRemove", plan.label(), String.join("; ", plan.blockers())));
@@ -320,7 +324,7 @@ public class ElementService {
      * @throws AuthoringException when a current question uses the group
      */
     @Transactional
-    public void removeSelectGroup(int surveyId, int durableId) {
+    public void removeSelectGroup(@SurveyId int surveyId, int durableId) {
         long users = Question.count("surveyId = ?1 and selectGroupId = ?2 and effectiveTo = ?3", surveyId, durableId, StructuralElement.SENTINEL);
         if (users > 0) {
             throw new AuthoringException(Translations.get("error.list.inUse", String.valueOf(users)));
@@ -344,7 +348,7 @@ public class ElementService {
      * @throws AuthoringException when the survey has no item with that id
      */
     @Transactional
-    public void removeSelectItem(int surveyId, int durableId) {
+    public void removeSelectItem(@SurveyId int surveyId, int durableId) {
         OffsetDateTime now = OffsetDateTime.now();
         SelectItem item = selectItem(surveyId, durableId).orElseThrow(() -> new AuthoringException(Translations.get("error.option.notFound")));
         item.effectiveTo = now;
@@ -364,7 +368,7 @@ public class ElementService {
      * @return the plan
      * @throws AuthoringException when the element does not exist or the kind is not supported
      */
-    public RestorePlan planRestore(int surveyId, StructureNode.Kind kind, int durableId) {
+    public RestorePlan planRestore(@SurveyId int surveyId, StructureNode.Kind kind, int durableId) {
         StructuralElement element = find(surveyId, kind, durableId).orElseThrow(() -> new AuthoringException(Translations.get("error.element.notFound")));
         String label = labelOf(kind, element);
         List<String> dependents = new ArrayList<>();
@@ -426,7 +430,7 @@ public class ElementService {
      *                            plan is blocked
      */
     @Transactional
-    public RestorePlan restore(int surveyId, StructureNode.Kind kind, int durableId) {
+    public RestorePlan restore(@SurveyId int surveyId, StructureNode.Kind kind, int durableId) {
         RestorePlan plan = planRestore(surveyId, kind, durableId);
         if (plan.blocked()) {
             throw new AuthoringException(Translations.get("error.element.cannotRestore", plan.label(), String.join("; ", plan.blockers())));
@@ -489,7 +493,7 @@ public class ElementService {
      * @throws AuthoringException when the survey does not exist or has been exported
      */
     @Transactional
-    public int purgeRemoved(int surveyId) {
+    public int purgeRemoved(@SurveyId int surveyId) {
         Survey s = Survey.findById(surveyId);
         if (s == null) {
             throw new AuthoringException(Translations.get("error.survey.notFound"));
@@ -508,23 +512,23 @@ public class ElementService {
 
     // ---- helpers ---------------------------------------------------------------------------
 
-    List<SectionsQuestion> currentAssignmentsOfQuestion(int surveyId, int questionId) {
+    List<SectionsQuestion> currentAssignmentsOfQuestion(@SurveyId int surveyId, int questionId) {
         return SectionsQuestion.list("surveyId = ?1 and questionId = ?2 and effectiveTo = ?3", surveyId, questionId, StructuralElement.SENTINEL);
     }
 
-    List<SectionsQuestion> currentQuestionAssignmentsOfSection(int surveyId, int sectionId) {
+    List<SectionsQuestion> currentQuestionAssignmentsOfSection(@SurveyId int surveyId, int sectionId) {
         return SectionsQuestion.list("surveyId = ?1 and sectionId = ?2 and effectiveTo = ?3", surveyId, sectionId, StructuralElement.SENTINEL);
     }
 
-    List<StepsSections> currentStepAssignmentsOfSection(int surveyId, int sectionId) {
+    List<StepsSections> currentStepAssignmentsOfSection(@SurveyId int surveyId, int sectionId) {
         return StepsSections.list("surveyId = ?1 and sectionId = ?2 and effectiveTo = ?3", surveyId, sectionId, StructuralElement.SENTINEL);
     }
 
-    List<StepsSections> currentSectionAssignmentsOfStep(int surveyId, int stepId) {
+    List<StepsSections> currentSectionAssignmentsOfStep(@SurveyId int surveyId, int stepId) {
         return StepsSections.list("surveyId = ?1 and stepId = ?2 and effectiveTo = ?3", surveyId, stepId, StructuralElement.SENTINEL);
     }
 
-    List<Relationship> relationshipsTouching(int surveyId, List<Integer> sqIds, List<Integer> ssIds, Integer stepId) {
+    List<Relationship> relationshipsTouching(@SurveyId int surveyId, List<Integer> sqIds, List<Integer> ssIds, Integer stepId) {
         List<Relationship> out = new ArrayList<>();
         for (Relationship r : Relationship.<Relationship>list("surveyId = ?1 and effectiveTo = ?2", surveyId, StructuralElement.SENTINEL)) {
             boolean hit = has(sqIds, r.upstreamSqId) || has(sqIds, r.downstreamSqId)

@@ -10,6 +10,9 @@
  */
 package com.elicitsoftware.author.survey;
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
 import com.elicitsoftware.author.definition.ValidationIssue;
@@ -36,6 +39,7 @@ import java.util.Set;
  * durable id the way an analysis-tag assignment does, so the same locator resolves both.
  */
 @ApplicationScoped
+@SurveyGuarded
 public class ReportMarkService {
 
     /** Table name used in {@link ValidationIssue#kind()}. */
@@ -88,7 +92,7 @@ public class ReportMarkService {
      * @param surveyId the survey's id
      * @return the survey's marks; empty when it has none
      */
-    public List<Mark> marks(int surveyId) {
+    public List<Mark> marks(@SurveyId int surveyId) {
         Locator locator = reporting.locator(surveyId);
         List<Mark> out = new ArrayList<>();
         for (ReportItem i : ReportItem.<ReportItem>list("surveyId", Sort.by("reportType").and("displayOrder").and("id"), surveyId)) {
@@ -104,7 +108,7 @@ public class ReportMarkService {
      * @param type     the report
      * @return the marks on that report; empty when it has none
      */
-    public List<Mark> marks(int surveyId, ReportType type) {
+    public List<Mark> marks(@SurveyId int surveyId, ReportType type) {
         return marks(surveyId).stream().filter(m -> m.item().reportType == type).toList();
     }
 
@@ -115,7 +119,7 @@ public class ReportMarkService {
      * @param node     the board node; {@code null} matches no mark
      * @return the matching marks; empty when there are none
      */
-    public List<Mark> marksFor(int surveyId, StructureNode node) {
+    public List<Mark> marksFor(@SurveyId int surveyId, StructureNode node) {
         return marks(surveyId).stream().filter(m -> concerns(m.item(), node)).toList();
     }
 
@@ -127,7 +131,7 @@ public class ReportMarkService {
      * @param durableId the element's durable id
      * @return the marks whose resolved node has that kind and durable id; empty when there are none
      */
-    public List<Mark> marksFor(int surveyId, StructureNode.Kind kind, int durableId) {
+    public List<Mark> marksFor(@SurveyId int surveyId, StructureNode.Kind kind, int durableId) {
         return marks(surveyId).stream()
                 .filter(m -> m.node() != null && m.node().kind() == kind && Objects.equals(m.node().durableId(), durableId))
                 .toList();
@@ -160,7 +164,7 @@ public class ReportMarkService {
      *                            too long, or the database refuses the row
      */
     @Transactional
-    public ReportItem mark(int surveyId, ElementRef ref, int durableId, ReportType type, String label) {
+    public ReportItem mark(@SurveyId int surveyId, ElementRef ref, int durableId, ReportType type, String label) {
         if (ref == null) {
             throw new AuthoringException(Translations.get("error.mark.scopeRequired"), "scope");
         }
@@ -208,7 +212,7 @@ public class ReportMarkService {
      * @throws AuthoringException when the mark is gone or the label is too long
      */
     @Transactional
-    public ReportItem relabel(int surveyId, int itemId, String label) {
+    public ReportItem relabel(@SurveyId int surveyId, int itemId, String label) {
         ReportItem i = item(surveyId, itemId);
         i.label = validLabel(label);
         em.flush();
@@ -223,7 +227,7 @@ public class ReportMarkService {
      * @throws AuthoringException when the mark is gone
      */
     @Transactional
-    public void unmark(int surveyId, int itemId) {
+    public void unmark(@SurveyId int surveyId, int itemId) {
         ReportItem i = item(surveyId, itemId);
         ReportType type = i.reportType;
         i.delete();
@@ -239,7 +243,7 @@ public class ReportMarkService {
      * @param idsInOrder the mark ids in their new order; ids not on that report are ignored
      */
     @Transactional
-    public void reorder(int surveyId, ReportType type, List<Integer> idsInOrder) {
+    public void reorder(@SurveyId int surveyId, ReportType type, List<Integer> idsInOrder) {
         List<ReportItem> all = ReportItem.list("surveyId = ?1 and reportType = ?2", Sort.by("displayOrder").and("id"), surveyId, type);
         int next = 1;
         for (Integer id : idsInOrder) {
@@ -263,7 +267,7 @@ public class ReportMarkService {
      * @param surveyId the survey's id
      * @return one warning per dangling mark; empty when there are none
      */
-    public List<ValidationIssue> problems(int surveyId) {
+    public List<ValidationIssue> problems(@SurveyId int surveyId) {
         List<ValidationIssue> out = new ArrayList<>();
         for (Mark m : marks(surveyId)) {
             if (m.dangling()) {

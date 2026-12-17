@@ -11,6 +11,9 @@ package com.elicitsoftware.author.definition;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.model.Survey;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -36,6 +39,7 @@ import static com.elicitsoftware.author.definition.ElicitFormat.joinFields;
  * (Survey V015), and validation runs first — errors abort the export.
  */
 @ApplicationScoped
+@SurveyGuarded
 public class SurveyDefinitionExporter {
 
     private static final String T2_TAIL = "version, effective_from, effective_to, published_by, published_comment";

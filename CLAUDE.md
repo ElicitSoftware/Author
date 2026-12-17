@@ -159,6 +159,14 @@ relevant only once implementation code exists.
   names or comments.
 - The `docs/` folder is institutional memory. Commit it to version control.
 - Do not mix in jOOQ-specific patterns; data access is Hibernate/Panache.
+- **Survey data is reached through guarded services** (UC-053, NFR-027). A bean in
+  `author/survey` or `author/definition` carries `@SurveyGuarded`; each of its non-private
+  methods names its survey (`@SurveyId int surveyId`, or a `Survey` or element parameter) or
+  says it concerns none (`@NotSurveyBound("reason")`), and a method that does neither is
+  refused at run time. Views never read survey entities themselves. `SurveyGuardCoverageTest`
+  and `ViewsUseServicesTest` fail the build otherwise. A test that calls these services signs
+  in (`@TestSecurity` with `elicit_author`); `FixtureGrantCallback` grants it the surveys
+  already in the test database.
 - Do not regenerate code that bypasses Vaadin component APIs (accessibility).
 - **Every copyright header names Elicit Software LLC** (CONTRIBUTING.md, License). A new file gets
   the header the build generates; never copy a neighbor's.
