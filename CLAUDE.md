@@ -25,8 +25,8 @@ and expresses removals as retirements (`effective_to` closed). See
 
 ## Stack
 
-- Java 25, Quarkus 3.40.1.2 LTS, Maven build
-- Vaadin 25.3.7 (Flow, server-side UI)
+- Java 25, Quarkus 3.40.2.1 LTS, Maven build
+- Vaadin 25.4.0 (Flow, server-side UI)
 - Hibernate ORM with Panache (JPA) — **not jOOQ**. Author owns **no
   Flyway migrations of the `survey` schema**; it maps entities onto the schema that
   Survey's `db/migration` creates. Its own migrations (`src/main/resources/db/migration`,
