@@ -95,6 +95,6 @@ class AccessUserViewDatabaseModeTest extends QuarkusBrowserlessTest {
     @Test
     @TestSecurity(user = "dbview.admin", roles = {"elicit_author_admin"})
     void theListShowsTheRolesColumn() {
-        assertEquals(6, navigate(AccessUsersView.class).grid.getColumns().size());
+        assertEquals(7, navigate(AccessUsersView.class).grid.getColumns().size());
     }
 }

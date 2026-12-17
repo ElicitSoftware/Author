@@ -69,6 +69,8 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
         // UC-055 / UC-056: and the Access section with its user list.
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.access")), "elicit_author_admin should see the Access section");
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.accessUsers")));
+        // UC-054: and the authors of every survey.
+        assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.accessSurveys")));
         for (String entry : List.of("systemOverview", "systemDatabase", "systemBranding", "systemConnections", "systemOidc")) {
             assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav." + entry)), "elicit_author_admin should see System > " + entry);
         }

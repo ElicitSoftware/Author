@@ -25,8 +25,9 @@ import java.util.UUID;
 
 /**
  * A user's grant on one survey ({@code author.user_surveys}), named by the survey's element key
- * and carrying no foreign key into the {@code survey} schema. Mapped so the table is checked at
- * every boot; nothing reads or writes it until the access screens arrive (#96).
+ * and carrying no foreign key into the {@code survey} schema (UC-054 BR-001). Given to whoever
+ * creates or imports the survey and by an author administrator; it restricts nothing until grants
+ * are enforced (#96).
  */
 @Entity
 @Table(name = "user_surveys", schema = "author")
@@ -40,6 +41,22 @@ public class UserSurveyGrant extends PanacheEntityBase {
 
     @Column(name = "granted_at", nullable = false, insertable = false, updatable = false)
     public OffsetDateTime grantedAt;
+
+    /** For JPA. */
+    public UserSurveyGrant() {
+    }
+
+    /**
+     * A grant about to be stored.
+     *
+     * @param userId    the user's id
+     * @param surveyKey the survey's element key
+     * @param grantedBy the username of whoever gives it (UC-054 BR-007)
+     */
+    public UserSurveyGrant(long userId, UUID surveyKey, String grantedBy) {
+        this.id = new Key(userId, surveyKey);
+        this.grantedBy = grantedBy;
+    }
 
     /** The (user, survey) pair. */
     @Embeddable

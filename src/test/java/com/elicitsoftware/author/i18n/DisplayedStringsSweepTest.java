@@ -21,6 +21,7 @@ import com.elicitsoftware.author.flow.SystemConnectionsView;
 import com.elicitsoftware.author.flow.SystemDatabaseView;
 import com.elicitsoftware.author.flow.SystemOverviewView;
 import com.elicitsoftware.author.flow.access.AccessUserView;
+import com.elicitsoftware.author.flow.access.AccessSurveysView;
 import com.elicitsoftware.author.flow.access.AccessUsersView;
 import com.elicitsoftware.author.flow.designer.SurveyDesignerView;
 import com.elicitsoftware.author.flow.reporting.ReportingView;
@@ -117,6 +118,9 @@ class DisplayedStringsSweepTest extends QuarkusBrowserlessTest {
         sweep("access/users", problems);
         navigate(AccessUserView.class);
         sweep("access/user", problems);
+        // UC-054: the surveys and their authors.
+        navigate(AccessSurveysView.class);
+        sweep("access/surveys", problems);
         assertTrue(problems.isEmpty(), report(problems));
     }
 

@@ -63,6 +63,9 @@ public class SurveyDefinitionImporter {
     @Inject
     com.elicitsoftware.author.survey.ReportService reports;
 
+    @Inject
+    com.elicitsoftware.author.access.SurveyGrants grants;
+
     /**
      * Reads a definition ({@code ELICIT_SURVEY_EXPORT_V1}, or an {@code ELICIT_SURVEY_DRAFT_V1}
      * draft) and stores it as a new survey in one transaction. A draft with no reports gets the
@@ -205,6 +208,8 @@ public class SurveyDefinitionImporter {
             reports.seedBuiltIn(surveyId.intValue());
             counts.put("reports", 1);
         }
+        // UC-005 BR-007: the importer is one of the survey's authors, in this transaction.
+        grants.grantCreator(surveyKey);
         return new ImportResult(surveyId.intValue(), surveyKey, surveyName, fileRevision, counts, skipped, draftFormat);
     }
 

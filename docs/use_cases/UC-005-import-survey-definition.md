@@ -19,7 +19,7 @@
 1. The author opens Import definition and selects a `.elicit` file of at most 5 MB.
 2. The system reads the file header and confirms the format marker, the survey key and the record counts.
 3. The system checks that no survey with the same survey key exists in Author.
-4. The system creates the survey and every structural element from the file in dependency order, allocating fresh local identifiers, keeping every survey key and element key exactly as in the file, and rewriting the leading survey component of every display key to the new local survey. Report services (UC-048) and report marks (UC-049) are created from the file's `reports` and `report_items` records, the marks' element references remapped like analysis-tag assignments; a file without `report_items` records imports with no marks, and a definition import never seeds the built-in report (UC-048 BR-001).
+4. The system creates the survey and every structural element from the file in dependency order, allocating fresh local identifiers, keeping every survey key and element key exactly as in the file, and rewriting the leading survey component of every display key to the new local survey. Report services (UC-048) and report marks (UC-049) are created from the file's `reports` and `report_items` records, the marks' element references remapped like analysis-tag assignments; a file without `report_items` records imports with no marks, and a definition import never seeds the built-in report (UC-048 BR-001). The importing author is granted on the new survey (BR-007).
 5. The system skips records marked as retired in the file and reports how many were skipped.
 6. The system stores the file's revision and record counts with the result and shows a summary per table.
 7. The author chooses Open to continue in the editor (UC-006), with the goal achieved: the survey is now a working copy in Author.
@@ -82,10 +82,11 @@
 - A new survey exists in Author whose survey key and element keys equal those in the file.
 - Every current structural element from the file exists exactly once as a working copy; retired records were not created.
 - Display keys refer to the new local survey.
+- The author who imported the survey is granted on it (UC-054).
 
 ### Failure Postconditions
 
-- No survey or element from the file exists in Author; a partial import is never left behind.
+- No survey or element from the file exists in Author, and no grant on it; a partial import is never left behind.
 
 ## Business Rules
 
@@ -112,3 +113,7 @@ The reader accepts exactly what Admin's importer accepts; escaping, field layout
 ### BR-006: The address path is kept where it can be
 
 The `surveys` record's thirteenth field is the survey's address path (UC-004 BR-006). It is kept as written. A file without it, or with one that is malformed or reserved, gets a path made from the survey's name, and a path a survey already open in Author holds gets a number appended. Opening a file never fails over its path; the author changes it in the survey's details.
+
+### BR-007: The importer is granted
+
+The author who imports a survey is recorded as one of its authors in the same transaction that creates it (UC-054 BR-002), whatever the file is: a definition, a draft (UC-042) or a backup (UC-047). The file itself names no author and carries no grant (C-029), so a survey imported into another Author starts with its importer and nobody else. An import that fails leaves no grant (BR-004).
