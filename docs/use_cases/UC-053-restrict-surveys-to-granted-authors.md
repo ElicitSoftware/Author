@@ -104,7 +104,7 @@ A grant given or removed applies to the author's next action; no sign-out is nee
 
 ### BR-007: What stays shared
 
-Survey names are unique in Author, so creating or renaming a survey to a hidden survey's name reports that the name is in use. Reporting tags and dimensions are one vocabulary across surveys. The preview Survey renders any survey in the authoring database to whoever reaches it. These are the limits of this control (C-030).
+Survey names are unique in Author, so creating or renaming a survey to a hidden survey's name reports that the name is in use. Reporting tags and dimensions are one vocabulary across surveys. These are the limits of this control (C-030). The preview Survey is inside it: it opens only for an access code Author issued for a granted survey (UC-028).
 
 ---
 

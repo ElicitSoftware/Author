@@ -58,8 +58,8 @@
 **Trigger:** The author wants to see what the respondent report shows (step 2)  
 **Flow:**
 
-1. The page shows Preview in Survey…, a link to the preview Survey Author runs beside it (BR-007), and says that finishing the survey there as a preview respondent shows the respondent report with the marks as they stand (Survey UC-014).
-2. The author opens the link in a new tab and finishes the survey there.
+1. The page shows Preview in Survey… (BR-007) and says that finishing the survey there as a preview respondent shows the respondent report with the marks as they stand (Survey UC-014).
+2. The author chooses it; the system issues a preview of this survey and opens it in a new tab (UC-028), and the author finishes the survey there.
 3. Use case continues at step 3.
 
 ### A4: Author cancels
@@ -108,7 +108,7 @@ Reports render on the respondent's report page in display order (Survey UC-005 B
 
 ### BR-007: The preview link is the browser's address
 
-The link opens in the author's browser, so it uses the preview Survey's browser-facing address, `author.preview.survey.public-url`, not the address Author itself calls the preview at (`author.preview.survey.url`, UC-047 BR-008). The two differ wherever the preview has an internal name, as in the platform's compose file (`http://author-survey:8080` for the call, `http://localhost:8085` for the browser). An unset or blank `author.preview.survey.public-url` falls back to `author.preview.survey.url`, which is right when one address serves both, and with neither set the page shows no link. The service token is never sent to the browser-facing address (NFR-025).
+The link on the page leads to Author itself, which issues the preview and redirects to it (UC-028 BR-004). The redirect opens in the author's browser, so it uses the preview Survey's browser-facing address, `author.preview.survey.public-url`, not the address Author itself calls the preview at (`author.preview.survey.url`, UC-047 BR-008). The two differ wherever the preview has an internal name, as in the platform's compose file (`http://author-survey:8080` for the call, `http://localhost:8085` for the browser). An unset or blank `author.preview.survey.public-url` falls back to `author.preview.survey.url`, which is right when one address serves both, and with neither set the page shows no link. The service token is never sent to the browser-facing address (NFR-025).
 
 ## Notes / Known Gaps
 

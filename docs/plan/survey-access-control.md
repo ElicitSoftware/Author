@@ -189,9 +189,11 @@ the preview only opens for an access code Author handed out.
 - **Every click issues a new respondent**, so each preview starts from a blank survey. The
   respondents accumulate in the authoring database, are counted in the delete confirmation and
   go with the survey (UC-047 A4, BR-004), as preview answers do today.
-- **The link is built when it is clicked**, not when the page is drawn: the control is a button
-  whose click calls `preview` and opens the address in a new tab. The Reports page's
-  "Preview in Survey…" (UC-048 A5) becomes that button. #134 asks for the same control on every
+- **The link is built when it is clicked**, not when the page is drawn: the Reports page's
+  "Preview in Survey…" (UC-048 A5) leads to a role-gated address of Author's own,
+  `/api/preview/<survey id>`, which calls `preview` and answers with an uncached redirect. A
+  plain link with `target="_blank"` opens a new tab where a pop-up blocker would stop a tab
+  opened from a server-side click. #134 asks for the same control on every
   page that works on one survey; it builds on this method, and its hint ("any access code
   works") is no longer true and is reworded there.
 - **The addresses are unchanged.** The browser-facing part is `author.preview.survey.public-url`,
@@ -212,8 +214,9 @@ the preview only opens for an access code Author handed out.
   `DELETE` on the survey's preview respondents or by deleting the survey, and the manual says
   so.
 
-Artifacts: FR-030 moves from Open to the design above and gains the issued-code rule; a new
-UC-057 "Preview a Survey as a Respondent" (actor: survey author; preconditions: granted, preview
+Artifacts: FR-030 moves from Open to the design above and gains the issued-code rule; UC-028
+"Preview Survey as Respondent", on the diagram as planned scope since before this plan, gets its
+specification (UC-057, the number first reserved for it here, stays unused) (actor: survey author; preconditions: granted, preview
 address configured; business rules: the code is issued by Author, one respondent per preview,
 auto-registration off, the link is never stored); UC-048 A5 and BR-007 point at the issued link;
 UC-047 A4 says where the counted respondents come from; C-030 drops the preview from its list
@@ -357,8 +360,8 @@ accumulate before they are enforced, so `main` stays usable.
    branch for the new messages.
 4. **Manual and end-to-end:** the manual chapter and screenshots; confirm
    `AuthorToRespondentE2ETest` still passes as `author`.
-5. **Issued preview** (FR-030, UC-057, C-030): `SurveyService.preview`, the Reports page's
-   button, auto-registration off in the three compose files, the e2e journeys through the
+5. **Issued preview** (FR-030, UC-028, C-030): `SurveyService.preview`, the Reports page's
+   link, auto-registration off in the three compose files, the e2e journeys through the
    issued link. Needs nothing from Survey. A same-named umbrella branch carries the compose
    files, the suites and the button strings.
 

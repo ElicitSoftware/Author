@@ -165,6 +165,8 @@ author --> UC027
 
 ' Preview
 author --> UC028
+UC028 ..> UC053 : <<include>> only for a granted survey
+UC048 ..> UC028 : <<extend>> the respondent report is read in the preview
 
 ' Guidance
 author --> UC029
@@ -237,11 +239,11 @@ UC052 ..> UC008 : <<extend>> post-survey actions travel in the definition file
 UC049 ..> UC008 : <<extend>> report marks travel in the definition file
 UC049 ..> UC043 : <<extend>> a mark's label is translatable
 
-' Not yet specified: UC-017 (FR-017), UC-025 (FR-027), UC-026 (FR-028), UC-027 (FR-029) and
-' UC-028 (FR-030) are declared here as planned scope. Their requirements are Open and they have no
+' Not yet specified: UC-017 (FR-017), UC-025 (FR-027), UC-026 (FR-028) and UC-027 (FR-029)
+' are declared here as planned scope. Their requirements are Open and they have no
 ' file under docs/use_cases/ yet; every other use case on this diagram has one.
 note as N_planned
-  UC-017, UC-025, UC-026, UC-027 and UC-028
+  UC-017, UC-025, UC-026 and UC-027
   are planned scope: requirements Open, no
   use case specification written yet.
 end note
