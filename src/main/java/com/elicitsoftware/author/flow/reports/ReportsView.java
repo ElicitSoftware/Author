@@ -50,7 +50,6 @@ import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,16 +75,6 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
 
     @Inject
     SurveyStructureQuery structureQuery;
-
-    /** UC-048 A5: where the respondent report can be seen for a preview respondent. */
-    @Inject
-    @ConfigProperty(name = "author.preview.survey.url")
-    java.util.Optional<String> previewSurveyUrl;
-
-    /** UC-048 BR-007: the preview's address as a browser opens it, when it differs from the one above. */
-    @Inject
-    @ConfigProperty(name = "author.preview.survey.public-url")
-    java.util.Optional<String> previewSurveyPublicUrl;
 
     final H2 heading = new H2();
     final Button overview = new Button(VaadinIcon.ARROW_LEFT.create());
@@ -119,6 +108,8 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
         marksEmpty.setText(getTranslation("reportsView.marks.empty"));
         preview.setText(getTranslation("reportsView.preview"));
         preview.setTarget("_blank");
+        preview.setRouterIgnore(true);
+        preview.getElement().setAttribute("rel", "noopener"); // i18n:ignore an attribute value
         preview.addClassName(LumoUtility.FontWeight.SEMIBOLD);
         previewHint.setText(getTranslation("reportsView.preview.hint"));
         previewHint.addClassName(LumoUtility.TextColor.SECONDARY);
@@ -235,57 +226,18 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
     void load() {
         survey = surveyService.find(survey.id).orElseThrow();
         heading.setText(getTranslation("reportsView.heading", survey.title == null || survey.title.isBlank() ? survey.name : survey.title));
-        // UC-048 A5: the preview Survey renders the built-in report for a preview respondent.
-        String previewUrl = previewLink(previewSurveyPublicUrl, previewSurveyUrl, survey.urlPath);
-        preview.setVisible(previewUrl != null);
-        previewHint.setVisible(previewUrl != null);
-        if (previewUrl != null) {
-            preview.setHref(previewUrl);
+        // UC-048 A5, UC-028: the link leads to Author, which issues the preview when it is followed.
+        boolean previewable = surveyService.previewAvailable();
+        preview.setVisible(previewable);
+        previewHint.setVisible(previewable);
+        if (previewable) {
+            preview.setHref("api/preview/" + survey.id); // i18n:ignore an address
         }
         List<Report> rows = reports.reports(survey.id);
         services.setItems(rows);
         services.setVisible(!rows.isEmpty());
         servicesEmpty.setVisible(rows.isEmpty());
         refreshMarks();
-    }
-
-    /**
-     * The preview link's address (UC-048 BR-007): the browser-facing address when one is set,
-     * else the address Author calls the preview at, else none.
-     *
-     * @param publicUrl {@code author.preview.survey.public-url}
-     * @param url       {@code author.preview.survey.url}
-     * @return the address to link to, or {@code null} to show no link
-     */
-    static String previewLink(java.util.Optional<String> publicUrl, java.util.Optional<String> url) {
-        return previewLink(publicUrl, url, null);
-    }
-
-    /**
-     * The preview link for one survey: {@link #previewLink(java.util.Optional, java.util.Optional)}
-     * followed by the survey's address path. The preview Survey holds every survey open in
-     * Author and names none at its root (Survey UC-001 BR-024), so the link goes to this one.
-     *
-     * @param urlPath the survey's address path, or null for the preview's root
-     */
-    static String previewLink(java.util.Optional<String> publicUrl, java.util.Optional<String> url, String urlPath) {
-        String base = basePreviewLink(publicUrl, url);
-        if (base == null || urlPath == null || urlPath.isBlank()) {
-            return base;
-        }
-        return (base.endsWith("/") ? base : base + "/") + urlPath;
-    }
-
-    private static String basePreviewLink(java.util.Optional<String> publicUrl, java.util.Optional<String> url) {
-        for (java.util.Optional<String> candidate : List.of(
-                publicUrl == null ? java.util.Optional.<String>empty() : publicUrl,
-                url == null ? java.util.Optional.<String>empty() : url)) {
-            String address = candidate.map(String::strip).filter(u -> !u.isEmpty()).orElse(null);
-            if (address != null) {
-                return address;
-            }
-        }
-        return null;
     }
 
     private void refreshMarks() {

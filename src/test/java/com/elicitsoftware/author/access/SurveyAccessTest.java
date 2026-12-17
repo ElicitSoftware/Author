@@ -147,6 +147,7 @@ class SurveyAccessTest {
         calls.put("lists", () -> lists.lists(id));
         calls.put("rules", () -> rules.tokenSamples(id));
         calls.put("reports", () -> reports.reports(id));
+        calls.put("preview", () -> surveys.preview(id)); // UC-028 A1
         calls.put("report marks", () -> marks.marks(id));
         calls.put("reporting", () -> reporting.tags(id));
         calls.put("translations", () -> translations.rows(id, "es-419"));

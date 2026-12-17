@@ -125,7 +125,7 @@ Sites install a survey by applying an exported file, and match later updates by 
 
 ### BR-004: Preview answers go with the survey
 
-Author's database holds survey definitions. The only respondents in it are the ones the preview records when an author walks through a survey as a respondent (FR-030): test data that means nothing without the survey. Deleting the survey deletes them too — the respondents, their answers, the dependencies between those answers and any post-survey action records — and the confirmation says how many respondents go (A4). No site's answers are involved, because the delete never reaches a site (BR-003).
+Author's database holds survey definitions. The only respondents in it are the ones Author registers when an author previews a survey as a respondent (UC-028), and any a preview Survey registered itself while it ran with auto-registration on: test data that means nothing without the survey. Deleting the survey deletes them too — the respondents, their answers, the dependencies between those answers and any post-survey action records — and the confirmation says how many respondents go (A4). No site's answers are involved, because the delete never reaches a site (BR-003).
 
 ### BR-005: Shared reporting tags survive
 

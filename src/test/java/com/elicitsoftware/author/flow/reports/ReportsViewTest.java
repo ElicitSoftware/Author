@@ -63,7 +63,8 @@ class ReportsViewTest extends QuarkusBrowserlessTest {
         assertFalse(view.servicesEmpty.isVisible());
 
         assertTrue(view.preview.isVisible(), "UC-048 A5: the test profile sets author.preview.survey.url");
-        assertTrue(view.preview.getHref().startsWith("http"), view.preview.getHref());
+        // UC-028 BR-004: the link leads to Author, which issues the preview; no preview address is on the page.
+        assertEquals("api/preview/" + view.survey.id, view.preview.getHref());
         assertEquals("_blank", view.preview.getTarget().orElse(""));
         assertEquals(ReportType.RESPONDENT, view.shownReport, "the Respondent tab opens first");
         List<Mark> respondent = marks(view);

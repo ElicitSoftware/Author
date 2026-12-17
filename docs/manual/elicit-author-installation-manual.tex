@@ -364,8 +364,11 @@ these differences:
 \optlit{quarkus.datasource.owner.jdbc.url} & The same: the migrating connection must build
 the schema in \val{author}. \\
 \addlinespace
-\optlit{accessCode.autoRegister} & \val{true}: an author types any access code to walk
-through a draft. Never set this on a site's Survey. \\
+\optlit{accessCode.autoRegister} & Left at \val{false}, Survey's default. Author issues
+each preview itself: it registers a preview respondent for a survey the author may open and
+sends the browser to that survey with the respondent's access code. Set to \val{true}, the
+preview opens every survey in the \val{author} database to anyone who reaches it and types
+a code, whatever access Author gives them. \\
 \addlinespace
 \optlit{elicit.etl.enabled} & \val{false}: nothing reports on preview answers, so no
 reporting schema is built for them. \\
