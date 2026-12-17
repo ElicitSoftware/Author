@@ -24,6 +24,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,12 +68,12 @@ public class SurveyService {
 
     /** UC-047 BR-008: the address Author calls the preview Survey at. */
     @Inject
-    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "author.preview.survey.url")
+    @ConfigProperty(name = "author.preview.survey.url")
     Optional<String> previewSurveyUrl;
 
     /** UC-048 BR-007: the preview's address as a browser opens it, when it differs from the one above. */
     @Inject
-    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "author.preview.survey.public-url")
+    @ConfigProperty(name = "author.preview.survey.public-url")
     Optional<String> previewSurveyPublicUrl;
 
     /** UC-028 BR-001: how often a code the survey already has is drawn again before giving up. */

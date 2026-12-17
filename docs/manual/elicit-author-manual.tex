@@ -150,7 +150,8 @@ After signing in you land on the \ui{Surveys} list, the application's front door
 The list holds the surveys you are one of the authors of: the ones you created or imported, and
 the ones an author administrator gave you. Another author's survey is not there, and its address
 answers as a survey that does not exist. If a survey you expect is missing, ask an author
-administrator to add you to it under \ui{Access}, \ui{Survey access}.
+administrator to add you to it under \ui{Access}, \ui{Survey access}
+(Chapter~\ref{sec:access}).
 
 \screenshot{02-surveys-list}{The Surveys list. Every survey you can edit, with who last edited
 it and the note from its last export.}
@@ -742,6 +743,99 @@ preview respondents the survey has, and they and their answers are deleted with 
 collected at a site are never affected.
 
 %% ------------------------------------------------------------------
+\section{Managing access}
+\label{sec:access}
+
+This chapter is for an \term{author administrator}: someone who holds
+\val{elicit_author_admin}. That role opens the \ui{Access} section of the navigation, with two
+pages, \ui{Users} and \ui{Survey access}, and the \ui{System} section. It does not open a
+survey. An author administrator who also writes surveys needs \val{elicit_author} as well, and
+access to each survey, which they may give themselves.
+
+Two things decide what someone can do in Author:
+
+\begin{itemize}
+  \item Their \term{role}. \val{elicit_author} opens the authoring pages;
+        \val{elicit_author_admin} opens \ui{Access} and \ui{System}. Neither includes the other.
+        Roles normally come from the identity provider. A site that keeps them in Author instead
+        assigns them on the \ui{Users} page.
+  \item Which surveys they are an \term{author} of. An author sees and changes only those. Whoever
+        creates or imports a survey becomes one of its authors at that moment, so a new survey is
+        never without one. An author administrator adds and removes the others.
+\end{itemize}
+
+Neither of these travels with a survey. An exported \file{.elicit} file carries no users, roles or
+authors, so a site that applies it learns nothing about who wrote it.
+
+\subsection{Users}
+
+\ui{Access}, \ui{Users} lists everyone Author knows: their username, name and email address,
+whether they are active, when they were last seen, and how many surveys they are an author of.
+Where the site keeps roles in Author, a column shows the roles assigned to each user here.
+
+\screenshot{26-access-users}{The Users page. Everyone who has signed in with an Author role, and
+everyone an author administrator added.}
+
+Nobody has to be added by hand. A person who signs in holding an Author role is added the first
+time they do, with the name and email address the identity provider sends. A person who signs in
+with neither role is not added. Add someone yourself with \ui{Add user} when you want to make
+them an author before they have ever signed in.
+
+Choose a user to open their page.
+
+\screenshot{27-access-user}{A user's page: whether they are active, the roles assigned here where
+the site keeps roles in Author, and the surveys they are an author of.}
+
+\begin{itemize}
+  \item \ui{Username} is the name the identity provider signs the person in with, exactly, capitals
+        included. You set it when you add the user and it never changes afterwards, because roles
+        and survey access hang on it. \ui{System}, \ui{Authorization} shows the name a signed-in
+        person has, as \ui{User}.
+  \item \ui{Name} and \ui{Email} come from the identity provider at each sign-in and cannot be
+        edited here.
+  \item \ui{Active}: an inactive user keeps everything recorded about them but receives no role
+        assigned here. Signing in never makes a user active again.
+  \item \ui{Roles}: shown only where the site keeps roles in Author. Tick \val{elicit_author},
+        \val{elicit_author_admin}, both or neither. The roles apply from the user's next sign-in.
+        Where the identity provider assigns roles, the page says so and offers none to choose.
+  \item \ui{Surveys}: the surveys this user is an author of. This is the same choice as on the
+        \ui{Survey access} page, made from the person's side.
+\end{itemize}
+
+\begin{elicitcaution}[One author administrator always remains]
+Where the site keeps roles in Author, the last active user holding \val{elicit_author_admin}
+can neither lose that role nor be made inactive. Make someone else an author administrator first.
+\end{elicitcaution}
+
+\subsection{Survey access}
+
+\ui{Access}, \ui{Survey access} lists every survey in Author, whoever its authors are, with its
+name, its title and its authors. Tick \ui{Only surveys with no authors} to find the surveys
+nobody can open, for example one whose only author has left.
+
+\screenshot{28-survey-access}{Survey access. Every survey and its authors, including surveys
+nobody can open.}
+
+Choose a survey to change its authors. Pick among the users Author knows; a person who is not in
+the list has to be added under \ui{Users} first. Save, and each person you added can open the
+survey on their next page; each person you removed can no longer find it.
+
+\screenshot{29-survey-authors}{Choosing a survey's authors. Inactive users are marked as such and
+can still be chosen.}
+
+\begin{elicitnote}[What this page does not do]
+\ui{Survey access} shows a survey's name, title and authors and nothing of its content. It has no
+way to open, export or delete a survey. Being an author of a survey gives no role: someone you add
+still needs \val{elicit_author} to open it. An author cannot pass a survey on; only an author
+administrator can.
+\end{elicitnote}
+
+To someone who is not one of its authors, a survey does not exist: it is not in their list, its
+address answers as a survey that does not exist, and importing a file with the same survey key
+says only that a survey with that key is already in Author and that they have no access to it. Deleting a survey removes its
+authors with it.
+
+%% ------------------------------------------------------------------
 \section{Where to look next}
 \label{sec:next}
 
@@ -754,7 +848,7 @@ collected at a site are never affected.
   \item \ui{Access} (with \val{elicit_author_admin}) — the people who use Author, the roles
         each of them holds where the site keeps roles in Author itself, and under \ui{Survey access}
         the authors of every survey: whoever creates or imports a survey is recorded as its
-        author, and an author administrator adds or removes others.
+        author, and an author administrator adds or removes others (Chapter~\ref{sec:access}).
   \item \ui{System} (with \val{elicit_author_admin}) — version, database, branding, connections
         and the authorization diagnostics for a deployment.
 \end{itemize}

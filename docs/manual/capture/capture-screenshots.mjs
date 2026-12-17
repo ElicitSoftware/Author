@@ -13,6 +13,9 @@ const BASE = process.env.AUTHOR_URL || 'http://localhost:8084';
 const PREVIEW = process.env.PREVIEW_URL || 'http://localhost:8085';
 const USER = process.env.AUTHOR_USER || 'author';
 const PASS = process.env.AUTHOR_PASSWORD || 'author';
+/** An author administrator, for the Access figures (UC-054, UC-055); the realm's admin holds both roles. */
+const ADMIN_USER = process.env.AUTHOR_ADMIN_USER || 'admin';
+const ADMIN_PASS = process.env.AUTHOR_ADMIN_PASSWORD || 'admin';
 const OUT = process.env.MANUAL_IMAGES || path.resolve(import.meta.dirname, '../images');
 
 /**
@@ -43,6 +46,7 @@ const FIGURES = [
   '11-choice-question', '12-section-opened', '13-question-menu', '14-new-rule', '15-question-bank',
   '16-reporting', '17-assign-tag', '18-export', '19-guide', '20-ai-draft', '21-reports',
   '22-post-survey-actions', '23-delete-survey', '24-translations', '25-preview',
+  '26-access-users', '27-access-user', '28-survey-access', '29-survey-authors',
 ];
 
 const captured = new Set();
@@ -290,6 +294,60 @@ async function ensureSurvey() {
   console.log(`  · imported ${SURVEY}`);
 }
 
+/** Signs the current page in at the identity provider, if it was sent there. */
+async function signIn(user, password) {
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  if (page.url().includes('/protocol/openid-connect/auth')) {
+    await page.fill('#username', user);
+    await page.fill('#password', password);
+    await page.click('#kc-login');
+    await page.waitForLoadState('networkidle');
+  }
+  await pause(2500);
+}
+
+/**
+ * 26-29 — the Access section (UC-054, UC-055), seen by an author administrator. A context of its
+ * own, so the author's session is left alone and the administrator signs in fresh.
+ */
+async function captureAccess(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.25 });
+  page = await context.newPage();
+  await signIn(ADMIN_USER, ADMIN_PASS);
+
+  await attempt('26-access-users', async () => {
+    await goto(`${BASE}/access/users`);
+    await page.locator('vaadin-grid').first().waitFor({ state: 'visible' });
+    await shot('26-access-users');
+  });
+
+  // The author who imported the walked survey is one of its authors (UC-054 A3); open that user.
+  await attempt('27-access-user', async () => {
+    await goto(`${BASE}/access/users`);
+    await page.getByRole('gridcell', { name: USER, exact: true }).first().click();
+    await page.waitForURL(/\/access\/user\/\d+/);
+    await pause(1500);
+    await shot('27-access-user');
+  });
+
+  await attempt('28-survey-access', async () => {
+    await goto(`${BASE}/access/surveys`);
+    await page.locator('vaadin-grid').first().waitFor({ state: 'visible' });
+    await shot('28-survey-access');
+  });
+
+  await attempt('29-survey-authors', async () => {
+    await goto(`${BASE}/access/surveys`);
+    await page.getByRole('gridcell', { name: SURVEY, exact: true }).first().click();
+    await page.locator('vaadin-dialog-overlay').first().waitFor({ state: 'visible' });
+    await pause(1000);
+    await shot('29-survey-authors');
+    await dismiss(); // cancelled: nothing is changed (UC-054 A6)
+  });
+
+  await context.close();
+}
+
 async function main() {
   await mkdir(OUT, { recursive: true });
   const browser = await chromium.launch();
@@ -518,6 +576,8 @@ async function main() {
     await goto(PREVIEW);
     await shot('25-preview');
   });
+
+  await captureAccess(browser);
 
   await browser.close();
 

@@ -234,7 +234,9 @@ client, and a role on Admin's client grants nothing in Author.
 The client needs a secret, which reaches Author as \opt{OIDC_CLIENT_SECRET}. Author accepts
 browser sign-ins and bearer tokens on the same client. It signs in through
 \val{/callback} and signs out through \val{/logout}, both under its own address, which the
-redirect pattern above covers.
+redirect pattern above covers. A pattern with a wildcard is a Keycloak convenience: a provider
+that accepts none registers the exact sign-in redirect \val{https://<author host>/callback} and
+the post-logout redirect \val{https://<author host>/} (Section~\ref{sec:anyoidc}).
 
 \subsection{The roles}
 
@@ -338,6 +340,69 @@ The bundled client's secret is the literal string \val{secret} and the accounts'
 are their names. Create the client and accounts in your own provider, with a generated
 secret, before Author reaches anyone.
 \end{elicitsecurity}
+
+\subsection{Any OIDC provider}
+\label{sec:anyoidc}
+
+Keycloak is the bundled example, not a requirement: Author works with any OIDC provider that
+issues a confidential client. What differs from one provider to the next is configuration, and
+it is the same handful of settings everywhere. Microsoft Entra ID is the worked example here,
+because it differs from Keycloak in every one of them.
+
+\paragraph{Roles: keep them in Author first.} A provider that does not put Author's roles in
+its tokens the way Keycloak does sends every person in with none. The expected route is then
+Author's own roles (Section~\ref{sec:localroles}): set \opt{ELICIT_AUTHORIZATION} to
+\val{DATABASE}, name the first author administrator in \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}, and
+assign everyone else under \ui{Access} > \ui{Users}. Nothing more is needed at the provider.
+
+\paragraph{Roles: or keep them at the provider.} A site that would rather manage
+\val{elicit_author} and \val{elicit_author_admin} at its provider defines them there and tells
+Author which claim carries them in \opt{quarkus.oidc.roles.role-claim-path}. Left unset, Author
+reads Keycloak's role claims and the generic \val{groups} claim. On Entra, define the two as app
+roles of Author's app registration and set the claim path to \val{roles}; Entra's \val{groups}
+claim carries object IDs, not names, and is left out of the token above 200 groups, so it is no
+place for roles. Set the same claim path on the Admin console if its roles live there too. A
+role from the provider always takes precedence over one assigned in Author.
+
+\paragraph{One username for Admin and Author.} Author records each person under the name the
+provider signs them in with, and that name is what \ui{Access} > \ui{Users}, local roles and
+survey access hang on. Quarkus takes it from the \val{upn} claim, then \val{preferred_username},
+then \val{sub}. Name the claim explicitly in \opt{quarkus.oidc.token.principal-claim}, and set
+the same value on the Admin console, so a person has one username in both. On Entra use
+\val{preferred_username}: its \val{sub} is different in each app registration, so it would give
+the same person a different name in Admin and in Author. The name is compared exactly, capitals
+included. Add a user before their first sign-in with the casing the provider sends, which
+\ui{System} > \ui{Authorization} shows as \ui{User} once they have signed in.
+
+\paragraph{Staying signed in.} Author renews an expired session in the background with a
+refresh token, so a long edit is not cut off. Keycloak issues one by itself. Entra issues one
+only when the \val{offline_access} scope is asked for: set
+\opt{quarkus.oidc.authentication.scopes} to \val{offline_access}, or an author is signed out
+when the first token expires.
+
+\paragraph{Redirects.} Register the exact sign-in redirect \val{https://<author host>/callback}
+and the post-logout redirect \val{https://<author host>/}. Entra accepts no wildcard and has no
+setting for web origins.
+
+\paragraph{Names and email.} The name and email address shown under \ui{Access} > \ui{Users}
+come from the \val{given_name}, \val{family_name} and \val{email} claims. On Entra, add them to
+the token as optional claims; without them the users are listed by username alone, and nothing
+else changes.
+
+\begin{elicitcmd}
+# Entra ID, roles kept in Author
+QUARKUS_OIDC_AUTH_SERVER_URL=https://login.microsoftonline.com/<tenant id>/v2.0
+QUARKUS_OIDC_CLIENT_ID=<application (client) id>
+OIDC_CLIENT_SECRET=<client secret>
+QUARKUS_OIDC_TOKEN_PRINCIPAL_CLAIM=preferred_username
+QUARKUS_OIDC_AUTHENTICATION_SCOPES=offline_access
+ELICIT_AUTHORIZATION=DATABASE
+ELICIT_AUTHOR_BOOTSTRAP_ADMIN=<the first administrator's username>
+\end{elicitcmd}
+
+To keep the roles in Entra instead, define the two app roles, add
+\val{QUARKUS_OIDC_ROLES_ROLE_CLAIM_PATH=roles}, and leave \opt{ELICIT_AUTHORIZATION} at
+\val{OIDC}.
 
 %% ================================================================== 5
 \section{The preview Survey}
@@ -551,6 +616,15 @@ browser, because the browser is redirected to it. \\
 \opt{quarkus.oidc.client-id} & \val{elicit-author} & \chgmay & Author's client. \\
 \opt{quarkus.oidc.credentials.secret} & --- & \chgset & The client's secret. Environment
 variable \opt{OIDC_CLIENT_SECRET}. A secret. \\
+\opt{quarkus.oidc.roles.role-claim-path} & --- & \chgmay & The claim that carries Author's roles,
+for a provider that keeps them somewhere Keycloak does not, such as \val{roles} on Entra ID
+(Section~\ref{sec:anyoidc}). Unset, Keycloak's role claims and \val{groups} are read. \\
+\opt{quarkus.oidc.token.principal-claim} & --- & \chgmay & The claim a person's username is taken
+from; set the same value on the Admin console. Unset, \val{upn}, then \val{preferred_username},
+then \val{sub}. \\
+\opt{quarkus.oidc.authentication.scopes} & --- & \chgmay & Extra scopes asked for at sign-in;
+\val{offline_access} on a provider, such as Entra ID, that issues a refresh token only when asked
+(Section~\ref{sec:anyoidc}). \\
 \opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & Where Author's roles may come from:
 \val{OIDC}, the provider only, or \val{DATABASE}, Author's own table for a person the provider
 gave no Author role (Section~\ref{sec:localroles}). Environment variable
