@@ -4,8 +4,9 @@ Tracking issue: [#96](https://github.com/ElicitSoftware/Author/issues/96). Writt
 before any of the AIUP artifacts or code it names existed; the artifacts under `docs/` take
 precedence over this document once they are written.
 
-Status (2026-12-17): PRs 1 to 3 have landed (#185, #196, #198); PR 4 (the manual chapter and
-end-to-end) and PR 5 (the issued preview) have not. Section 5 was rewritten on that date for a path per survey. Earlier status
+Status (2026-12-17): PRs 1 to 3 and 5 have landed (#185, #196, #198, #200); PR 4, the manual
+chapter and end-to-end, is #201. Section 5 was rewritten on that date for a path per survey,
+before #200 implemented it. Earlier status
 (2026-11-16): only the rename of `elicit_admin` to `elicit_author_admin` has landed (#99).
 The new requirement and use-case IDs were renumbered on that date, because the installation
 manual (#101) took the ones first chosen here: the new IDs start at FR-080, NFR-027, C-029 and

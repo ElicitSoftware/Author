@@ -106,8 +106,14 @@ A figure whose screen cannot be found costs that figure and not the run: the
 script reports what it missed at the end and exits non-zero, so a changed
 selector is visible in CI rather than only in the PDF.
 
+The Access figures (26 to 29) are taken in a second session, signed in as an
+author administrator: the realm's `admin` holds `elicit_author_admin`. They show
+the walked survey with the author who imported it as its author, and open its
+authors dialog without saving.
+
 Env: `AUTHOR_URL` (default `http://localhost:8084`), `AUTHOR_USER`,
-`AUTHOR_PASSWORD`, `MANUAL_IMAGES`, `MANUAL_SURVEY`,
+`AUTHOR_PASSWORD`, `AUTHOR_ADMIN_USER` and `AUTHOR_ADMIN_PASSWORD` (default
+`admin` / `admin`), `MANUAL_IMAGES`, `MANUAL_SURVEY`,
 `MANUAL_SURVEY_DEFINITION`.
 
 After regenerating, check that every `\screenshot{…}` in the `.tex` still
