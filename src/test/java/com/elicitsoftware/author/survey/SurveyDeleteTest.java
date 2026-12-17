@@ -39,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-047 Delete Survey. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
+@TestSecurity(user = "test.author", roles = {"elicit_author"})
 class SurveyDeleteTest {
 
     private static final List<String> OWNED = List.of(
@@ -185,7 +186,8 @@ class SurveyDeleteTest {
         for (String table : PREVIEW) {
             assertEquals(0, rowsOf(table, previewed), "UC-047 BR-004: nothing left in " + table);
         }
-        assertEquals(0, service.previewRespondents(id));
+        assertThrows(com.elicitsoftware.author.AuthoringException.class, () -> service.previewRespondents(id),
+                "UC-053 BR-002: a survey that is gone answers nothing");
         assertTrue(service.find(id).isEmpty());
         assertEquals(2, rowsOf("answers", elsewhere), "another survey's preview answers are not touched");
     }

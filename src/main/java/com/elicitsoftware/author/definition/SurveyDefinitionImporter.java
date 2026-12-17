@@ -11,6 +11,9 @@ package com.elicitsoftware.author.definition;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.survey.UrlPaths;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.survey.Tokens;
@@ -55,6 +58,7 @@ import static com.elicitsoftware.author.definition.ElicitFormat.resolveRequired;
  * <p>All-or-nothing: any record error rolls the whole import back (UC-005 BR-004).</p>
  */
 @ApplicationScoped
+@SurveyGuarded
 public class SurveyDefinitionImporter {
 
     @Inject
@@ -65,6 +69,9 @@ public class SurveyDefinitionImporter {
 
     @Inject
     com.elicitsoftware.author.access.SurveyGrants grants;
+
+    @Inject
+    com.elicitsoftware.author.access.SurveyAccess access;
 
     /**
      * Reads a definition ({@code ELICIT_SURVEY_EXPORT_V1}, or an {@code ELICIT_SURVEY_DRAFT_V1}
@@ -78,6 +85,7 @@ public class SurveyDefinitionImporter {
      *         message names the line, and the whole import is rolled back
      */
     @Transactional
+    @NotSurveyBound("makes the survey; its importer is granted on it here") // i18n:ignore a reason for the reviewer
     public ImportResult importFile(InputStream inputStream) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         Map<String, Integer> skipped = new LinkedHashMap<>();
@@ -162,6 +170,9 @@ public class SurveyDefinitionImporter {
                             surveyKey = parseKeyOrMint(fields[1], "survey_key");
                             rejectIfPresent(surveyKey);
                             surveyId = insertSurvey(fields, surveyKey);
+                            // UC-005 BR-007: the importer is one of the survey's authors, in this
+                            // transaction and before anything else is done to the survey.
+                            grants.grantCreator(surveyKey);
                             surveyName = nullIfEmpty(fields[2]);
                         }
                         case "select_groups" -> selectGroupIdMap.put(parseLongOrNull(fields[0]), insertSelectGroup(fields, surveyId));
@@ -208,8 +219,6 @@ public class SurveyDefinitionImporter {
             reports.seedBuiltIn(surveyId.intValue());
             counts.put("reports", 1);
         }
-        // UC-005 BR-007: the importer is one of the survey's authors, in this transaction.
-        grants.grantCreator(surveyKey);
         return new ImportResult(surveyId.intValue(), surveyKey, surveyName, fileRevision, counts, skipped, draftFormat);
     }
 
@@ -225,6 +234,10 @@ public class SurveyDefinitionImporter {
         Object existing = em.createNativeQuery("SELECT id, name FROM survey.surveys WHERE survey_key = ?1")
                 .setParameter(1, surveyKey).getResultStream().findFirst().orElse(null);
         if (existing instanceof Object[] row) {
+            if (!access.canAlter(((Number) row[0]).intValue())) {
+                // UC-005 A2, UC-053 A3: it exists, and that is all this author is told.
+                throw new DefinitionException(Translations.get("error.import.alreadyPresentHidden"));
+            }
             throw new DefinitionException(Translations.get("error.import.alreadyOpen", String.valueOf(row[1]), String.valueOf(row[0])));
         }
     }

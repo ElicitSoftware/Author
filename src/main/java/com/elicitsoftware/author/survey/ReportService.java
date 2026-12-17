@@ -10,6 +10,9 @@
  */
 package com.elicitsoftware.author.survey;
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
 import com.elicitsoftware.author.i18n.Translations;
@@ -31,6 +34,7 @@ import java.util.regex.Pattern;
  * with the built-in respondent report when a survey is created (BR-001).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class ReportService {
 
     /** Table name used in {@code ValidationIssue.kind()}. */
@@ -56,7 +60,7 @@ public class ReportService {
      * @param surveyId the survey
      * @return the reports; empty when the survey has none
      */
-    public List<Report> reports(int surveyId) {
+    public List<Report> reports(@SurveyId int surveyId) {
         return Report.list("surveyId", Sort.by("displayOrder").and("id"), surveyId);
     }
 
@@ -67,7 +71,7 @@ public class ReportService {
      * @param reportId the report's id
      * @return the report, or empty when the survey has no report with that id
      */
-    public Optional<Report> find(int surveyId, int reportId) {
+    public Optional<Report> find(@SurveyId int surveyId, int reportId) {
         return Report.<Report>find("surveyId = ?1 and id = ?2", surveyId, reportId).firstResultOptional();
     }
 
@@ -88,7 +92,7 @@ public class ReportService {
      * @return the survey's existing built-in report, or the one just added
      */
     @Transactional
-    public Report seedBuiltIn(int surveyId) {
+    public Report seedBuiltIn(@SurveyId int surveyId) {
         for (Report r : reports(surveyId)) {
             if (isBuiltIn(r)) {
                 return r;
@@ -110,7 +114,7 @@ public class ReportService {
      *                            address (BR-003, BR-004)
      */
     @Transactional
-    public Report add(int surveyId, String name, String description, String url) {
+    public Report add(@SurveyId int surveyId, String name, String description, String url) {
         Report r = new Report();
         r.surveyId = surveyId;
         r.name = validName(surveyId, name, null);
@@ -138,7 +142,7 @@ public class ReportService {
      * @throws AuthoringException when the report is gone or a field fails validation (BR-003, BR-004)
      */
     @Transactional
-    public Report update(int surveyId, int reportId, String name, String description, String url) {
+    public Report update(@SurveyId int surveyId, int reportId, String name, String description, String url) {
         Report r = report(surveyId, reportId);
         r.name = validName(surveyId, name, reportId);
         r.description = validDescription(description);
@@ -159,7 +163,7 @@ public class ReportService {
      * @throws AuthoringException when the report is gone
      */
     @Transactional
-    public void remove(int surveyId, int reportId) {
+    public void remove(@SurveyId int surveyId, int reportId) {
         Report r = report(surveyId, reportId);
         r.delete();
         em.flush();
@@ -173,7 +177,7 @@ public class ReportService {
      * @param idsInOrder report ids in their new order; an id the survey does not have is skipped
      */
     @Transactional
-    public void reorder(int surveyId, List<Integer> idsInOrder) {
+    public void reorder(@SurveyId int surveyId, List<Integer> idsInOrder) {
         List<Report> all = reports(surveyId);
         int next = 1;
         for (Integer id : idsInOrder) {

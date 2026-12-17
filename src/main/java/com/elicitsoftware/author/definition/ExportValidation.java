@@ -11,6 +11,9 @@ package com.elicitsoftware.author.definition;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.model.Question;
 import com.elicitsoftware.model.Relationship;
 import com.elicitsoftware.model.Section;
@@ -59,6 +62,7 @@ import java.util.function.Function;
  * placeholder, a token — is passed into it.</p>
  */
 @ApplicationScoped
+@SurveyGuarded
 public class ExportValidation {
 
     @Inject

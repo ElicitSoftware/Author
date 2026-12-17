@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.model.Question;
 import com.elicitsoftware.model.Relationship;
 import com.elicitsoftware.model.Section;
@@ -39,6 +42,7 @@ import java.util.stream.Collectors;
  * so a durable id maps to exactly one row; retired rows are included only on request.
  */
 @ApplicationScoped
+@SurveyGuarded
 public class SurveyStructureQuery {
 
     /**
@@ -158,7 +162,7 @@ public class SurveyStructureQuery {
      * @param includeRetired whether retired rows are included, marked retired on their nodes
      * @return the tree; with no roots when the survey has no steps
      */
-    public Tree tree(int surveyId, boolean includeRetired) {
+    public Tree tree(@SurveyId int surveyId, boolean includeRetired) {
         Map<Integer, Step> steps = byDurable(Step.list("surveyId", surveyId), s -> s.stepId, includeRetired);
         Map<Integer, Section> sections = byDurable(Section.list("surveyId", surveyId), s -> s.sectionId, includeRetired);
         Map<Integer, Question> questions = byDurable(Question.list("surveyId", surveyId), q -> q.questionId, includeRetired);
@@ -218,7 +222,7 @@ public class SurveyStructureQuery {
      * @param surveyId the survey's id
      * @return the unmounted sections in display order; empty when every section is mounted
      */
-    public List<StructureNode> unplacedSections(int surveyId) {
+    public List<StructureNode> unplacedSections(@SurveyId int surveyId) {
         Set<Integer> mounted = StepsSections.<StepsSections>list("surveyId", surveyId).stream()
                 .filter(StructuralElement::isCurrent).map(ss -> ss.sectionId).collect(Collectors.toSet());
         return Section.<Section>list("surveyId", surveyId).stream()
@@ -236,7 +240,7 @@ public class SurveyStructureQuery {
      * @param surveyId the survey's id
      * @return the unassigned questions as nodes with no parent, assignment or order; empty when there are none
      */
-    public List<StructureNode> unplacedQuestions(int surveyId) {
+    public List<StructureNode> unplacedQuestions(@SurveyId int surveyId) {
         Set<Integer> assigned = SectionsQuestion.<SectionsQuestion>list("surveyId", surveyId).stream()
                 .filter(StructuralElement::isCurrent).map(sq -> sq.questionId).collect(Collectors.toSet());
         return Question.<Question>list("surveyId", surveyId).stream()

@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
@@ -41,6 +44,7 @@ import java.util.Objects;
  * derived display keys ({@link DisplayOrdering}).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class DesignerService {
 
     @Inject
@@ -73,7 +77,7 @@ public class DesignerService {
      * @throws AuthoringException when the draft's name is blank or longer than 255 characters
      */
     @Transactional
-    public Step createStep(int surveyId, Step draft, int position) {
+    public Step createStep(@SurveyId int surveyId, Step draft, int position) {
         validate(draft);
         List<Step> steps = ordering.currentSteps(surveyId);
         Step step = new Step();
@@ -97,7 +101,7 @@ public class DesignerService {
      * @throws AuthoringException when the draft's name is invalid or the step is gone or retired
      */
     @Transactional
-    public Section createSectionIn(int surveyId, int stepId, Section draft, int position) {
+    public Section createSectionIn(@SurveyId int surveyId, int stepId, Section draft, int position) {
         validate(draft);
         Step step = currentStep(surveyId, stepId);
         Section section = new Section();
@@ -121,7 +125,7 @@ public class DesignerService {
      *                            without a list, minimum over maximum) or the section is gone or retired
      */
     @Transactional
-    public Question createQuestionIn(int surveyId, int sectionId, Question draft, int position) {
+    public Question createQuestionIn(@SurveyId int surveyId, int sectionId, Question draft, int position) {
         validate(draft);
         currentSection(surveyId, sectionId);
         Question question = new Question();
@@ -146,7 +150,7 @@ public class DesignerService {
      * @throws AuthoringException when the source section or the target step is gone or retired
      */
     @Transactional
-    public Section duplicateSectionInto(int surveyId, int sourceSectionId, int targetStepId, int position) {
+    public Section duplicateSectionInto(@SurveyId int surveyId, int sourceSectionId, int targetStepId, int position) {
         Section source = currentSection(surveyId, sourceSectionId);
         Section copy = new Section();
         copy.name = source.name;
@@ -177,7 +181,7 @@ public class DesignerService {
      *                            already mounted in that step
      */
     @Transactional
-    public StepsSections mountSection(int surveyId, int sectionId, int targetStepId, int position) {
+    public StepsSections mountSection(@SurveyId int surveyId, int sectionId, int targetStepId, int position) {
         currentSection(surveyId, sectionId);
         Step step = currentStep(surveyId, targetStepId);
         if (ordering.currentLane(surveyId, targetStepId).stream().anyMatch(ss -> ss.sectionId == sectionId)) {
@@ -198,7 +202,7 @@ public class DesignerService {
      *                            is already in that section
      */
     @Transactional
-    public SectionsQuestion assignQuestionInto(int surveyId, int questionId, int targetSectionId, int position) {
+    public SectionsQuestion assignQuestionInto(@SurveyId int surveyId, int questionId, int targetSectionId, int position) {
         currentQuestion(surveyId, questionId);
         Section section = currentSection(surveyId, targetSectionId);
         if (ordering.currentQuestions(surveyId, targetSectionId).stream().anyMatch(sq -> sq.questionId == questionId)) {
@@ -217,7 +221,7 @@ public class DesignerService {
      *                            the section's removal is blocked
      */
     @Transactional
-    public void retireSectionAssignment(int surveyId, int stepsSectionsId) {
+    public void retireSectionAssignment(@SurveyId int surveyId, int stepsSectionsId) {
         StepsSections ss = StepsSections.<StepsSections>find("surveyId = ?1 and stepsSectionsId = ?2 and effectiveTo = ?3",
                 surveyId, stepsSectionsId, StructuralElement.SENTINEL).firstResultOptional()
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.designer.sectionAssignmentGone")));
@@ -245,7 +249,7 @@ public class DesignerService {
      *                            assignment) the question's removal is blocked
      */
     @Transactional
-    public void retireQuestionAssignment(int surveyId, int sectionsQuestionId) {
+    public void retireQuestionAssignment(@SurveyId int surveyId, int sectionsQuestionId) {
         SectionsQuestion sq = SectionsQuestion.<SectionsQuestion>find("surveyId = ?1 and sectionsQuestionId = ?2 and effectiveTo = ?3",
                 surveyId, sectionsQuestionId, StructuralElement.SENTINEL).firstResultOptional()
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.designer.questionAssignmentGone")));
@@ -271,7 +275,7 @@ public class DesignerService {
      * @throws AuthoringException when the step is not found or its removal is blocked
      */
     @Transactional
-    public ElementService.RemovalPlan removeStep(int surveyId, int stepId) {
+    public ElementService.RemovalPlan removeStep(@SurveyId int surveyId, int stepId) {
         ElementService.RemovalPlan plan = elements.remove(surveyId, StructureNode.Kind.STEP, stepId);
         ordering.renumberSurvey(surveyId);
         return plan;
@@ -286,7 +290,7 @@ public class DesignerService {
      * @throws AuthoringException when the section is not found or its removal is blocked
      */
     @Transactional
-    public ElementService.RemovalPlan removeSection(int surveyId, int sectionId) {
+    public ElementService.RemovalPlan removeSection(@SurveyId int surveyId, int sectionId) {
         ElementService.RemovalPlan plan = elements.remove(surveyId, StructureNode.Kind.SECTION, sectionId);
         ordering.renumberSurvey(surveyId);
         return plan;
@@ -304,7 +308,7 @@ public class DesignerService {
      * @throws AuthoringException when the step is not among the current steps
      */
     @Transactional
-    public void moveStep(int surveyId, int stepId, int newIndex) {
+    public void moveStep(@SurveyId int surveyId, int stepId, int newIndex) {
         List<Step> steps = ordering.currentSteps(surveyId);
         Step step = steps.stream().filter(s -> s.stepId == stepId).findFirst()
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.step.notFound")));
@@ -324,7 +328,7 @@ public class DesignerService {
      * @throws AuthoringException when the assignment is no longer current or its step is gone or retired
      */
     @Transactional
-    public void moveSectionWithinStep(int surveyId, int stepsSectionsId, int newIndex) {
+    public void moveSectionWithinStep(@SurveyId int surveyId, int stepsSectionsId, int newIndex) {
         StepsSections ss = StepsSections.<StepsSections>find("surveyId = ?1 and stepsSectionsId = ?2 and effectiveTo = ?3",
                 surveyId, stepsSectionsId, StructuralElement.SENTINEL).firstResultOptional()
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.designer.sectionAssignmentGone")));
@@ -347,7 +351,7 @@ public class DesignerService {
      * @throws AuthoringException when the assignment is no longer current
      */
     @Transactional
-    public void moveQuestionWithinSection(int surveyId, int sectionsQuestionId, int newIndex) {
+    public void moveQuestionWithinSection(@SurveyId int surveyId, int sectionsQuestionId, int newIndex) {
         SectionsQuestion sq = SectionsQuestion.<SectionsQuestion>find("surveyId = ?1 and sectionsQuestionId = ?2 and effectiveTo = ?3",
                 surveyId, sectionsQuestionId, StructuralElement.SENTINEL).firstResultOptional()
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.designer.questionAssignmentGone")));
@@ -371,7 +375,7 @@ public class DesignerService {
      *                            flush violates a recognized constraint
      */
     @Transactional
-    public Step rename(int surveyId, Step edited) {
+    public Step rename(@SurveyId int surveyId, Step edited) {
         validate(edited);
         Step step = currentStep(surveyId, edited.stepId);
         if (!Objects.equals(step.name, edited.name)) {
@@ -393,7 +397,7 @@ public class DesignerService {
      *                            flush violates a recognized constraint
      */
     @Transactional
-    public Section rename(int surveyId, Section edited) {
+    public Section rename(@SurveyId int surveyId, Section edited) {
         validate(edited);
         Section section = currentSection(surveyId, edited.sectionId);
         if (!Objects.equals(section.name, edited.name)) {
@@ -442,7 +446,7 @@ public class DesignerService {
      *                            the list is gone or retired
      */
     @Transactional
-    public Question assignList(int surveyId, int questionId, int selectGroupId) {
+    public Question assignList(@SurveyId int surveyId, int questionId, int selectGroupId) {
         Question question = currentQuestion(surveyId, questionId);
         String type = question.questionType == null ? "" : question.questionType.name;
         if (!com.elicitsoftware.author.definition.ExportValidation.CHOICE_TYPES.contains(type)) {
@@ -465,7 +469,7 @@ public class DesignerService {
      *                            or the flush violates a recognized constraint
      */
     @Transactional
-    public Question update(int surveyId, Question edited) {
+    public Question update(@SurveyId int surveyId, Question edited) {
         validate(edited);
         Question question = currentQuestion(surveyId, edited.questionId);
         // FR-060: compared before the copy, while the stored wording is still the one the existing
@@ -485,7 +489,7 @@ public class DesignerService {
      * @return the step
      * @throws AuthoringException when the step does not exist or is retired
      */
-    public Step currentStep(int surveyId, int stepId) {
+    public Step currentStep(@SurveyId int surveyId, int stepId) {
         return elements.step(surveyId, stepId).filter(StructuralElement::isCurrent)
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.step.goneOrRemoved")));
     }
@@ -498,7 +502,7 @@ public class DesignerService {
      * @return the section
      * @throws AuthoringException when the section does not exist or is retired
      */
-    public Section currentSection(int surveyId, int sectionId) {
+    public Section currentSection(@SurveyId int surveyId, int sectionId) {
         return elements.section(surveyId, sectionId).filter(StructuralElement::isCurrent)
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.section.goneOrRemoved")));
     }
@@ -511,7 +515,7 @@ public class DesignerService {
      * @return the question
      * @throws AuthoringException when the question does not exist or is retired
      */
-    public Question currentQuestion(int surveyId, int questionId) {
+    public Question currentQuestion(@SurveyId int surveyId, int questionId) {
         return elements.question(surveyId, questionId).filter(StructuralElement::isCurrent)
                 .orElseThrow(() -> new AuthoringException(Translations.get("error.question.goneOrRemoved")));
     }
@@ -525,7 +529,7 @@ public class DesignerService {
      * @param stepId   a step's durable id matched as a rule's upstream or downstream; may be null
      * @return the matching current rules, empty when none
      */
-    public List<Relationship> rulesTouching(int surveyId, List<Integer> sqIds, List<Integer> ssIds, Integer stepId) {
+    public List<Relationship> rulesTouching(@SurveyId int surveyId, List<Integer> sqIds, List<Integer> ssIds, Integer stepId) {
         return elements.relationshipsTouching(surveyId, sqIds, ssIds, stepId);
     }
 
@@ -649,6 +653,27 @@ public class DesignerService {
     }
 
     /** Rules touching a section's assignments, used by the board for badges; package-visible for tests. */
+    /**
+     * Every current question of the survey, placed or not, for the designer's panels.
+     *
+     * @param surveyId the survey
+     * @return the current questions
+     */
+    public List<Question> currentQuestions(@SurveyId int surveyId) {
+        return Question.list("surveyId = ?1 and effectiveTo = ?2", surveyId, StructuralElement.SENTINEL);
+    }
+
+    /**
+     * Every current section of the survey, placed or not, for the designer's panels.
+     *
+     * @param surveyId the survey
+     * @return the current sections
+     */
+    public List<Section> currentSections(@SurveyId int surveyId) {
+        return Section.list("surveyId = ?1 and effectiveTo = ?2", surveyId, StructuralElement.SENTINEL);
+    }
+
+    @NotSurveyBound("maps rows a guarded method already loaded to their ids") // i18n:ignore a reason for the reviewer
     List<Integer> assignmentIdsOf(List<SectionsQuestion> rows) {
         List<Integer> ids = new ArrayList<>();
         rows.forEach(sq -> ids.add(sq.sectionsQuestionId));

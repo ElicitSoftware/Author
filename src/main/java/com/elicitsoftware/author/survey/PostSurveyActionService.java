@@ -10,6 +10,9 @@
  */
 package com.elicitsoftware.author.survey;
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
 import com.elicitsoftware.author.i18n.Translations;
@@ -30,6 +33,7 @@ import java.util.regex.Pattern;
  * them. A new survey starts with none (BR-008).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class PostSurveyActionService {
 
     private static final Pattern ABSOLUTE_URL = Pattern.compile("^https?://\\S+$");
@@ -52,7 +56,7 @@ public class PostSurveyActionService {
      * @param surveyId the survey
      * @return the actions by execution order, then id; empty when the survey has none
      */
-    public List<PostSurveyAction> actions(int surveyId) {
+    public List<PostSurveyAction> actions(@SurveyId int surveyId) {
         return PostSurveyAction.list("surveyId", Sort.by("executionOrder").and("id"), surveyId);
     }
 
@@ -63,7 +67,7 @@ public class PostSurveyActionService {
      * @param actionId the action's id
      * @return the action, or empty when the survey has no action with that id
      */
-    public Optional<PostSurveyAction> find(int surveyId, int actionId) {
+    public Optional<PostSurveyAction> find(@SurveyId int surveyId, int actionId) {
         return PostSurveyAction.<PostSurveyAction>find("surveyId = ?1 and id = ?2", surveyId, actionId).firstResultOptional();
     }
 
@@ -81,7 +85,7 @@ public class PostSurveyActionService {
      * @throws AuthoringException when a value is invalid or the save violates a recognized constraint
      */
     @Transactional
-    public PostSurveyAction add(int surveyId, String name, String description, String method, String url, boolean sendsExternalId) {
+    public PostSurveyAction add(@SurveyId int surveyId, String name, String description, String method, String url, boolean sendsExternalId) {
         PostSurveyAction a = new PostSurveyAction();
         a.surveyId = surveyId;
         a.name = validName(surveyId, name, null);
@@ -115,7 +119,7 @@ public class PostSurveyActionService {
      *                            a recognized constraint
      */
     @Transactional
-    public PostSurveyAction update(int surveyId, int actionId, String name, String description, String method, String url,
+    public PostSurveyAction update(@SurveyId int surveyId, int actionId, String name, String description, String method, String url,
                                    boolean sendsExternalId) {
         PostSurveyAction a = action(surveyId, actionId);
         a.name = validName(surveyId, name, actionId);
@@ -140,7 +144,7 @@ public class PostSurveyActionService {
      * @throws AuthoringException when the survey has no action with that id
      */
     @Transactional
-    public void remove(int surveyId, int actionId) {
+    public void remove(@SurveyId int surveyId, int actionId) {
         PostSurveyAction a = action(surveyId, actionId);
         em.createNativeQuery("DELETE FROM survey.respondent_psa WHERE post_survey_action_id = ?1")
                 .setParameter(1, a.id).executeUpdate();
@@ -156,7 +160,7 @@ public class PostSurveyActionService {
      * @param idsInOrder action ids in their new order; an id the survey does not have is ignored
      */
     @Transactional
-    public void reorder(int surveyId, List<Integer> idsInOrder) {
+    public void reorder(@SurveyId int surveyId, List<Integer> idsInOrder) {
         List<PostSurveyAction> all = actions(surveyId);
         int next = 1;
         for (Integer id : idsInOrder) {

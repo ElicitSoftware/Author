@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.model.Question;
@@ -49,6 +52,7 @@ import java.util.UUID;
  * a particular wording, and that is what makes it verifiable later.
  */
 @ApplicationScoped
+@SurveyGuarded
 public class TranslationService {
 
     @Inject
@@ -126,7 +130,7 @@ public class TranslationService {
      * @param language the BCP-47 tag being worked on
      * @return one row per (element, field), ordered as the survey reads
      */
-    public List<Row> rows(int surveyId, String language) {
+    public List<Row> rows(@SurveyId int surveyId, String language) {
         Map<String, Translation> current = new LinkedHashMap<>();
         for (Translation t : Translation.<Translation>list(
                 "surveyId = ?1 and language = ?2 and effectiveTo = ?3",
@@ -185,7 +189,7 @@ public class TranslationService {
      * @param language the BCP-47 tag
      * @return the translated, missing and stale counts
      */
-    public Counts counts(int surveyId, String language) {
+    public Counts counts(@SurveyId int surveyId, String language) {
         int translated = 0;
         int missing = 0;
         int stale = 0;
@@ -215,7 +219,7 @@ public class TranslationService {
      * @return the stored translation, or {@code null} when a blank value removed it
      */
     @Transactional
-    public Translation upsert(int surveyId, String elementType, UUID targetKey, String field,
+    public Translation upsert(@SurveyId int surveyId, String elementType, UUID targetKey, String field,
                               String language, String value) {
         if (!TranslatableFields.isTranslatable(elementType, field)) {
             throw new AuthoringException(Translations.get("error.translation.notTranslatable", elementType + "." + field));
@@ -262,7 +266,7 @@ public class TranslationService {
      * @param language  the BCP-47 tag
      */
     @Transactional
-    public void remove(int surveyId, UUID targetKey, String field, String language) {
+    public void remove(@SurveyId int surveyId, UUID targetKey, String field, String language) {
         Translation existing = current(surveyId, targetKey, field, language);
         if (existing != null) {
             remove(existing);
@@ -285,7 +289,7 @@ public class TranslationService {
      * @return how many translations were closed
      */
     @Transactional
-    public int retireTranslationsOf(int surveyId, UUID key, OffsetDateTime at) {
+    public int retireTranslationsOf(@SurveyId int surveyId, UUID key, OffsetDateTime at) {
         List<Translation> live = Translation.list("surveyId = ?1 and targetKey = ?2 and effectiveTo = ?3",
                 surveyId, key, StructuralElement.SENTINEL);
         live.forEach(t -> t.effectiveTo = at);
@@ -302,7 +306,7 @@ public class TranslationService {
      * @return how many translations were reopened
      */
     @Transactional
-    public int restoreTranslationsOf(int surveyId, UUID key, OffsetDateTime at) {
+    public int restoreTranslationsOf(@SurveyId int surveyId, UUID key, OffsetDateTime at) {
         List<Translation> closed = Translation.list("surveyId = ?1 and targetKey = ?2 and effectiveTo = ?3",
                 surveyId, key, at);
         closed.forEach(t -> t.effectiveTo = StructuralElement.SENTINEL);
@@ -319,7 +323,7 @@ public class TranslationService {
      * @param field     the base column about to change
      * @return the tags whose translations become stale, in order
      */
-    public List<String> languagesAboutToGoStale(int surveyId, UUID targetKey, String field) {
+    public List<String> languagesAboutToGoStale(@SurveyId int surveyId, UUID targetKey, String field) {
         return Translation.<Translation>list("surveyId = ?1 and targetKey = ?2 and field = ?3 and effectiveTo = ?4",
                         surveyId, targetKey, field, StructuralElement.SENTINEL)
                 .stream().map(t -> t.language).sorted().toList();
@@ -332,6 +336,7 @@ public class TranslationService {
      * @return the trimmed tags in natural order; empty when the survey is {@code null} or publishes
      *         none
      */
+    @NotSurveyBound("reads only the survey it is handed, which may be none") // i18n:ignore a reason for the reviewer
     public List<String> contentLanguages(Survey survey) {
         if (survey == null || survey.contentLanguages == null || survey.contentLanguages.isBlank()) {
             return List.of();
@@ -352,6 +357,7 @@ public class TranslationService {
      * @param survey the survey
      * @return canonical tags in offer order
      */
+    @NotSurveyBound("reads only the survey it is handed, which may be none") // i18n:ignore a reason for the reviewer
     public List<String> offerableLanguages(Survey survey) {
         return survey == null
                 ? List.of()
@@ -366,6 +372,7 @@ public class TranslationService {
      * @param tag a tag in any form
      * @return true when the applications carry it
      */
+    @NotSurveyBound("asks the configured language list; no survey data") // i18n:ignore a reason for the reviewer
     public boolean isSupportedLanguage(String tag) {
         return languages.supports(tag);
     }
@@ -396,7 +403,7 @@ public class TranslationService {
     }
 
     /** The element's base text as it stands now, or {@code null} when it has none. */
-    String baseText(int surveyId, String elementType, UUID key, String field) {
+    String baseText(@SurveyId int surveyId, String elementType, UUID key, String field) {
         return switch (elementType) {
             case "surveys" -> {
                 Survey s = Survey.findById(surveyId);

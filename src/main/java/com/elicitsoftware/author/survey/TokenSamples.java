@@ -126,11 +126,13 @@ public final class TokenSamples {
 
     /**
      * The survey's current rules, mounts and assignments, with each question's sample answer.
+     * Package-private: pages come in through {@link RuleService#tokenSamples}, which is guarded
+     * (UC-053 BR-003).
      *
      * @param surveyId the survey's id
      * @return the token samples built from the survey's current rows
      */
-    public static TokenSamples load(int surveyId) {
+    static TokenSamples load(int surveyId) {
         Map<Integer, String> firstItems = new HashMap<>();
         SelectItem.<SelectItem>list("surveyId = ?1 and effectiveTo = ?2 order by displayOrder", surveyId, StructuralElement.SENTINEL)
                 .forEach(i -> firstItems.putIfAbsent(i.selectGroupId, i.displayText));

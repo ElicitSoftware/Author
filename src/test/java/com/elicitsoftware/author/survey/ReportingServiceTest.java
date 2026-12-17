@@ -42,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-021 Assign, UC-022 Reassign, UC-023 Manage Entries, UC-024 Preview Impact. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
+@TestSecurity(user = "test.author", roles = {"elicit_author"})
 class ReportingServiceTest {
 
     @Inject

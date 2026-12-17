@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.ConstraintViolationTranslator;
@@ -32,6 +35,7 @@ import java.util.UUID;
  * is Type 1: edits are in place; the survey key is minted once and never changes.
  */
 @ApplicationScoped
+@SurveyGuarded
 public class SurveyService {
 
     @Inject
@@ -45,6 +49,9 @@ public class SurveyService {
 
     @Inject
     com.elicitsoftware.author.access.SurveyGrants grants;
+
+    @Inject
+    com.elicitsoftware.author.access.SurveyAccess access;
 
     @Inject
     RenameLedger renames;
@@ -65,6 +72,7 @@ public class SurveyService {
      *
      * @return the curated tags, never empty
      */
+    @NotSurveyBound("the configured language list; no survey data") // i18n:ignore a reason for the reviewer
     public List<String> supportedContentLanguages() {
         return contentLanguages.tags();
     }
@@ -74,8 +82,14 @@ public class SurveyService {
      *
      * @return the surveys by display order; empty when there are none
      */
+    @NotSurveyBound("lists the caller's own surveys; filters to the granted ones itself") // i18n:ignore a reason for the reviewer
     public List<Survey> list() {
-        return Survey.listAll(Sort.by("displayOrder"));
+        // UC-053 step 2, BR-002: the surveys the author is granted on, and no others.
+        java.util.Set<Integer> open = access.surveyIds();
+        if (open.isEmpty()) {
+            return List.of();
+        }
+        return Survey.list("id in ?1", Sort.by("displayOrder"), open);
     }
 
     /**
@@ -84,8 +98,10 @@ public class SurveyService {
      * @param id the survey's id
      * @return the survey, or empty when there is none with that id
      */
+    @NotSurveyBound("answers empty for a survey that is not granted, as for one that does not exist") // i18n:ignore a reason for the reviewer
     public Optional<Survey> find(int id) {
-        return Optional.ofNullable(Survey.findById(id));
+        // UC-053 A1, BR-002: hidden, not refused, so the pages reroute to not-found.
+        return access.canAlter(id) ? Optional.ofNullable(Survey.findById(id)) : Optional.empty();
     }
 
     /**
@@ -94,8 +110,10 @@ public class SurveyService {
      * @param surveyKey the survey key
      * @return the survey, or empty when no survey carries that key
      */
+    @NotSurveyBound("answers empty for a survey that is not granted, as for one that does not exist") // i18n:ignore a reason for the reviewer
     public Optional<Survey> findByKey(UUID surveyKey) {
-        return Survey.find("surveyKey", surveyKey).firstResultOptional();
+        Optional<Survey> found = Survey.find("surveyKey", surveyKey).firstResultOptional();
+        return found.filter(s -> access.canAlter(s.id));
     }
 
     /**
@@ -108,6 +126,7 @@ public class SurveyService {
      *                            carries, or the save violates a recognized constraint
      */
     @Transactional
+    @NotSurveyBound("makes the survey; its creator is granted on it here") // i18n:ignore a reason for the reviewer
     public Survey create(Survey draft) {
         validate(draft);
         validateContentLanguages(draft);
@@ -127,10 +146,11 @@ public class SurveyService {
         } catch (RuntimeException e) {
             throw ConstraintViolationTranslator.translate(e);
         }
+        // UC-003 BR-007: the creator is one of the survey's authors from the start, and has to
+        // be before anything else is done to the survey (UC-053 BR-003).
+        grants.grantCreator(s.surveyKey);
         // UC-048 BR-001: every new survey starts with the built-in respondent report.
         reports.seedBuiltIn(s.id);
-        // UC-003 BR-007: the creator is one of the survey's authors from the start.
-        grants.grantCreator(s.surveyKey);
         return s;
     }
 
@@ -145,7 +165,7 @@ public class SurveyService {
      *                            violates a recognized constraint
      */
     @Transactional
-    public Survey updateMetadata(int id, Survey edited) {
+    public Survey updateMetadata(@SurveyId int id, Survey edited) {
         validate(edited);
         Survey s = Survey.findById(id);
         if (s == null) {
@@ -178,7 +198,7 @@ public class SurveyService {
      *                            published
      */
     @Transactional
-    public Survey publishLanguage(int surveyId, String tag) {
+    public Survey publishLanguage(@SurveyId int surveyId, String tag) {
         Survey s = Survey.findById(surveyId);
         if (s == null) {
             throw new AuthoringException(Translations.get("error.survey.gone", String.valueOf(surveyId)));
@@ -233,7 +253,7 @@ public class SurveyService {
      * @throws AuthoringException if the survey is gone or does not publish the language
      */
     @Transactional
-    public Survey withdrawLanguage(int surveyId, String tag) {
+    public Survey withdrawLanguage(@SurveyId int surveyId, String tag) {
         Survey s = Survey.findById(surveyId);
         if (s == null) {
             throw new AuthoringException(Translations.get("error.survey.gone", String.valueOf(surveyId)));
@@ -273,7 +293,7 @@ public class SurveyService {
      * @throws AuthoringException when the survey is gone or the current user has no name
      */
     @Transactional
-    public Survey stampExport(int id, String releaseNote) {
+    public Survey stampExport(@SurveyId int id, String releaseNote) {
         Survey s = Survey.findById(id);
         if (s == null) {
             throw new AuthoringException(Translations.get("error.survey.gone", String.valueOf(id)));
@@ -327,7 +347,7 @@ public class SurveyService {
      * @param id the survey's id
      * @return the number of respondents recorded for the survey, 0 when none
      */
-    public long previewRespondents(int id) {
+    public long previewRespondents(@SurveyId int id) {
         return ((Number) em.createNativeQuery("SELECT count(*) FROM survey.respondents WHERE survey_id = ?1")
                 .setParameter(1, id).getSingleResult()).longValue();
     }
@@ -346,7 +366,7 @@ public class SurveyService {
      * @throws AuthoringException when the survey is gone
      */
     @Transactional
-    public void delete(int id) {
+    public void delete(@SurveyId int id) {
         Survey s = Survey.findById(id);
         if (s == null) {
             throw new AuthoringException(Translations.get("error.survey.gone", String.valueOf(id)));
@@ -378,12 +398,17 @@ public class SurveyService {
         for (String table : SURVEY_CHILD_TABLES) {
             em.createNativeQuery("DELETE FROM survey." + table + " WHERE survey_id = ?1").setParameter(1, id).executeUpdate();
         }
+        // BR-009: nobody keeps a grant on a survey that is gone.
+        em.createNativeQuery("DELETE FROM author.user_surveys WHERE survey_key = ?1")
+                .setParameter(1, s.surveyKey).executeUpdate();
+        access.forget();
         s.delete();
         renames.clear(id);
         reportingChanges.clear(id);
         em.flush();
     }
 
+    @NotSurveyBound("the next free position in the list; reads no survey's data") // i18n:ignore a reason for the reviewer
     int nextDisplayOrder() {
         Integer max = em.createQuery("select max(s.displayOrder) from Survey s", Integer.class).getSingleResult();
         return max == null ? 1 : max + 1;

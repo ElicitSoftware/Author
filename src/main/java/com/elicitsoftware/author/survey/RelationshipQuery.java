@@ -11,6 +11,9 @@ package com.elicitsoftware.author.survey;
  * ***LICENSE_END***
  */
 
+import com.elicitsoftware.author.access.NotSurveyBound;
+import com.elicitsoftware.author.access.SurveyGuarded;
+import com.elicitsoftware.author.access.SurveyId;
 import com.elicitsoftware.author.i18n.Translations;
 import com.elicitsoftware.model.Question;
 import com.elicitsoftware.model.Relationship;
@@ -39,6 +42,7 @@ import java.util.UUID;
  * is the {@code invalid} mark of a rule whose target is not after its origin (UC-033 BR-003).
  */
 @ApplicationScoped
+@SurveyGuarded
 public class RelationshipQuery {
 
     /**
@@ -72,7 +76,7 @@ public class RelationshipQuery {
      * @param includeRetired whether retired rules are included
      * @return the edges
      */
-    public List<RuleEdge> edges(int surveyId, boolean includeRetired) {
+    public List<RuleEdge> edges(@SurveyId int surveyId, boolean includeRetired) {
         // Names, so the arrow can read "Show <section>", "Repeat <question>", "Replace <TOKEN>".
         Map<Integer, String> stepName = new HashMap<>();
         List<Step> steps = Step.list("surveyId = ?1 and effectiveTo = ?2", surveyId, StructuralElement.SENTINEL);
