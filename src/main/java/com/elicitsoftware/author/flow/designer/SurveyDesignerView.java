@@ -213,6 +213,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
             toolbar.addClassName("designer-toolbar");
             toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
             toolbar.setWidthFull();
+            toolbar.setWrap(true);
             add(breadcrumb, toolbar, split);
         }
         List<String> select = event.getLocation().getQueryParameters().getParameters().getOrDefault(SELECT, List.of());

@@ -13,6 +13,7 @@ package com.elicitsoftware.author.flow;
 
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.theme.lumo.LumoUtility;
@@ -31,7 +32,9 @@ public class PreviewInSurveyLink extends Anchor {
 
     /** Builds the link, hidden; {@link #show} points it at a survey. */
     public PreviewInSurveyLink() {
-        add(VaadinIcon.EXTERNAL_LINK.create(), new Span(getTranslation("previewInSurveyLink.label")));
+        Icon icon = VaadinIcon.EXTERNAL_LINK.create();
+        icon.setSize("var(--lumo-icon-size-s)"); // i18n:ignore CSS; the size of a button's icon
+        add(icon, new Span(getTranslation("previewInSurveyLink.label")));
         setTarget("_blank");
         setRouterIgnore(true);
         getElement().setAttribute("rel", "noopener"); // i18n:ignore an attribute value

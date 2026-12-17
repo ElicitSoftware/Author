@@ -198,6 +198,8 @@ public class ReportsView extends VerticalLayout implements BeforeEnterObserver, 
 
         HorizontalLayout toolbar = new HorizontalLayout(overview, openDesigner, addService, markElement, previewLink);
         toolbar.setWidthFull();
+        toolbar.setWrap(true); // UC-028 BR-006: the preview wraps rather than falling off the page
+        toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
         add(heading, intro, dragHint, toolbar,
                 new H3(getTranslation("reportsView.services")), services, servicesEmpty,
                 new H3(getTranslation("reportsView.marks")), tabs, marksGrid, marksEmpty, previewHint);

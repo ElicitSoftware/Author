@@ -160,6 +160,8 @@ public class ReportingView extends VerticalLayout implements BeforeEnterObserver
 
         HorizontalLayout toolbar = new HorizontalLayout(overview, openDesigner, newTag, assign, previewLink);
         toolbar.setWidthFull();
+        toolbar.setWrap(true); // UC-028 BR-006: the preview wraps rather than falling off the page
+        toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
         add(heading, intro, retro, toolbar, new H3(getTranslation("reportingView.tags")), tags,
                 new H3(getTranslation("reportingView.assignments")), assignments, impactPanel);
     }

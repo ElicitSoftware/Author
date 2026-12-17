@@ -204,6 +204,7 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
 
         HorizontalLayout top = new HorizontalLayout(overview, heading, previewLink);
         top.setWidthFull();
+        top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(Alignment.CENTER);
         previewLink.show(survey.id, surveyService.previewAvailable()); // UC-028 BR-006, A2
         add(top, intro, controls, counts, grid);

@@ -138,6 +138,8 @@ public class PostSurveyActionsView extends VerticalLayout implements BeforeEnter
     private HorizontalLayout toolbar() {
         HorizontalLayout toolbar = new HorizontalLayout(overview, addAction, previewLink);
         toolbar.setWidthFull();
+        toolbar.setWrap(true); // UC-028 BR-006: the preview wraps rather than falling off the page
+        toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
         return toolbar;
     }
 

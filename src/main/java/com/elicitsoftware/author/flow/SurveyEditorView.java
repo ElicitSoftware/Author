@@ -78,6 +78,8 @@ public class SurveyEditorView extends VerticalLayout implements BeforeEnterObser
     public SurveyEditorView() {
         HorizontalLayout toolbar = new HorizontalLayout(design, reporting, reports, postSurveyActions, translations, editDetails, exportButton, previewLink);
         toolbar.setWidthFull();
+        toolbar.setWrap(true); // UC-028 BR-006: the preview wraps rather than falling off the page
+        toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
         reports.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate(com.elicitsoftware.author.flow.reports.ReportsView.class,
                 new com.vaadin.flow.router.RouteParameters(SURVEY_ID, String.valueOf(survey.id)))));
         postSurveyActions.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate(
