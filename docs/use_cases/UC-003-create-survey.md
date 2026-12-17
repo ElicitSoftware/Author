@@ -20,7 +20,7 @@
 2. The system opens the survey details form with fields for name, title, description, address path (made from the name when left empty, UC-004 BR-006), initial display key and post-survey address. It asks nothing about languages (BR-006).
 3. The author enters a name and a title, optionally the other fields, and chooses Save.
 4. The system validates the entries: name and title are present and within length limits; the name is not used by another survey in Author.
-5. The system assigns the survey a permanent survey key, places it last in the survey list order, records the author as the last editor, and stores the survey.
+5. The system assigns the survey a permanent survey key, places it last in the survey list order, records the author as the last editor, stores the survey, and grants the author on it (BR-007).
 6. The system closes the form, shows the new survey in the list, and offers to open it in the editor (UC-006).
 
 ## Alternative Flows
@@ -57,6 +57,7 @@
 
 - A survey exists with a permanent survey key, the entered metadata, base language `en`, no published content languages, a list position after all existing surveys, and no structural elements.
 - The survey appears in the Surveys list and can be opened in the editor.
+- The author who created the survey is granted on it (UC-054).
 
 ### Failure Postconditions
 
@@ -87,3 +88,7 @@ A survey's name and title are one line of text each. A value holding a control c
 ### BR-006: No language is chosen at creation
 
 A new survey is written in `en` and published in no other language. Neither is asked for on the form: a new survey has no translations, so a language published from here would only fall back to the base language, and the base language reads as if it were the language respondents see, which it is not. An author writing in another language changes the base language in the survey details right afterwards (UC-004, UC-044 A3); the published set is managed on the Translations page (UC-044).
+
+### BR-007: The creator is granted
+
+The author who creates a survey is recorded as one of its authors in the same step that stores it (UC-054 BR-002), so a survey never starts with nobody granted on it. An author Author does not know yet as a user is added first (UC-055).

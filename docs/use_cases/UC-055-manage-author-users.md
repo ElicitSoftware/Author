@@ -18,7 +18,7 @@
 ## Main Success Scenario
 
 1. The author administrator opens Users from the Access section of the navigation.
-2. The system displays every user Author knows: username, name, email address, whether the user is active, when the user was last seen and, in the `DATABASE` authorization mode, the roles assigned to the user in Author (UC-056).
+2. The system displays every user Author knows: username, name, email address, whether the user is active, when the user was last seen, how many surveys the user is granted on (UC-054) and, in the `DATABASE` authorization mode, the roles assigned to the user in Author (UC-056).
 3. The author administrator adds a user by the username the identity provider will sign that person in with.
 4. The system stores the user as active, with no name, no email address and no last-seen time yet.
 5. The person signs in for the first time (UC-001).
@@ -142,4 +142,4 @@ Traces to FR-082. Recording at sign-in (steps 5 and 6, A1, A2, A5) is implemente
 `UserRegistrarTest`. The list and the add and deactivate actions (steps 1 to 4, A3, A4, A6, A7)
 are implemented by `AccessUsersView`, `AccessUserView` and `AccessAdminService`, and verified by
 `AccessAdminServiceTest`, `AccessAdminServiceDatabaseModeTest` and `AccessUsersViewTest`. A
-user's survey grants are not part of this use case; they come with #96.
+user's survey grants are shown and changed on the same page and belong to UC-054 (A4).

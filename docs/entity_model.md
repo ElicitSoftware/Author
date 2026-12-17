@@ -463,8 +463,9 @@ authorization mode, and only for an identity the provider gave no Author role.
 
 ### AUTHOR_USER_SURVEY
 
-A user's grant on one survey (`author.user_surveys`). Created now so that grants can accumulate;
-nothing reads or writes it until the access screens and their enforcement arrive (#96).
+A user's grant on one survey (`author.user_surveys`; UC-054): given to whoever creates or imports
+the survey, and given or removed by an author administrator. Grants are recorded and restrict
+nothing until their enforcement arrives (#96).
 
 | Attribute  | Description                                                              | Data Type | Length/Precision | Validation Rules                                          |
 |------------|--------------------------------------------------------------------------|-----------|------------------|-----------------------------------------------------------|
