@@ -16,7 +16,8 @@ rectangle "Elicit Author" {
     usecase "UC-001\nAuthenticate via OIDC" as UC001
     usecase "UC-002\nRestrict Authoring Access" as UC002
 
-    ' Access management (FR-081, FR-082, FR-083, FR-084)
+    ' Access management (FR-080, FR-081, FR-082, FR-083, FR-084)
+    usecase "UC-053\nRestrict Surveys to Granted Authors" as UC053
     usecase "UC-054\nManage Survey Access" as UC054
     usecase "UC-055\nManage Author Users" as UC055
     usecase "UC-056\nAssign Roles from the Local Database" as UC056
@@ -107,6 +108,9 @@ idp --> UC001
 admin --> UC002
 
 ' Access management
+author --> UC053
+UC053 ..> UC054 : <<include>> the grants an author administrator keeps
+UC053 ..> UC002 : <<extend>> the role, then the grant
 authoradmin --> UC054
 UC054 ..> UC003 : <<extend>> the creator is granted
 UC054 ..> UC005 : <<extend>> the importer is granted

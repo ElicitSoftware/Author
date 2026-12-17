@@ -144,3 +144,7 @@ The backup is urged and is one click away, but it is not required: the author ma
 Each survey the preview Survey has built has a reporting schema of its own in Author's database, named on the survey's `report_schema` (Survey UC-008 BR-006). Author connects as `survey_user`, which cannot drop a schema, so it asks the preview Survey to (`DELETE /api/etl/schema/<survey_key>`, Survey UC-011) before its own delete: the delete removes the row that holds the schema's only name, and dropping first means neither failure leaves a schema nothing names. A survey whose `report_schema` is null has nothing to drop and makes no call, which is every survey while the preview's reporting ETL is off. If the call fails the delete is refused (A7); if the delete fails after the drop, the survey remains, without a schema, and the preview Survey's next build creates it again. The preview Survey's address is the setting `author.preview.survey.url`.
 
 The request carries the deployment's service token (`elicit.service.token`, environment `ELICIT_SERVICE_TOKEN`) as `Authorization: Bearer`; the preview Survey refuses the drop without it (NFR-025). The token goes to this address and nowhere else, a redirect is never followed, and neither the token nor the header is written to a log line or a message. Without a token Author does not make the call (A8).
+
+### BR-009: The survey's grants go with it
+
+Deleting a survey removes every author's grant on it (UC-054) in the same transaction, so restoring the survey from its backup starts it with the importing author alone (UC-005 BR-007).

@@ -39,7 +39,7 @@
 **Trigger:** A survey with the file's survey key already exists (step 3)  
 **Flow:**
 
-1. The system rejects the import, names the existing survey, and offers to open it instead.
+1. The system rejects the import, names the existing survey, and offers to open it instead. When the author is not granted on that survey (UC-053 A3), the system says only that a survey with that key is already in Author and to ask an author administrator for access, and names nothing about it.
 2. Use case ends.
 
 ### A3: File without a survey key
