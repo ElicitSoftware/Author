@@ -4,7 +4,9 @@ Tracking issue: [#96](https://github.com/ElicitSoftware/Author/issues/96). Writt
 before any of the AIUP artifacts or code it names existed; the artifacts under `docs/` take
 precedence over this document once they are written.
 
-Status (2026-11-16): only the rename of `elicit_admin` to `elicit_author_admin` has landed (#99).
+Status (2026-12-17): PRs 1 to 3 have landed (#185, #196, #198); PR 4 (the manual chapter and
+end-to-end) and PR 5 (the issued preview) have not. Section 5 was rewritten on that date for a path per survey. Earlier status
+(2026-11-16): only the rename of `elicit_admin` to `elicit_author_admin` has landed (#99).
 The new requirement and use-case IDs were renumbered on that date, because the installation
 manual (#101) took the ones first chosen here: the new IDs start at FR-080, NFR-027, C-029 and
 UC-053.
@@ -158,54 +160,69 @@ Author's System views.
 
 ### 5. The preview Survey
 
+Rewritten 2026-12-17. The first design gave every survey a preview host and rested on Survey#189
+(one survey per host name). That issue was closed as not planned: Survey serves each survey at a
+path instead, `/<path>` and `/<path>/<access code>` (Survey V027, UC-001 BR-022; umbrella #246),
+and Author already authors the path (#187). The design below uses the path and needs no change
+to Survey.
+
 The preview (`author-survey`, port 8085) is a Survey instance over the authoring database with
-`accessCode.autoRegister=true`: its login page lists every survey in a picker and any typed code
-enters any of them. Hiding a survey in Author while the preview shows it is not the separation
-asked for. Survey has no sign-in and cannot know who an author is, so the preview is made an
-**issued** thing: Author decides who may preview what, and the preview only renders what Author
-hands it. It rests on Survey's survey-per-host change
-(Survey#189, planned in `docs/plans/survey-per-host.md` on Survey's `feature/189-survey-per-host`
-branch; the FR-036 and UC-015 it names are taken in Survey since): a host offers one survey, a
-code for another survey is refused on it, and once any survey is mapped a host with no mapping
-offers none.
+`accessCode.autoRegister=true`: any typed code enters any survey whose path is known or guessed,
+and the path defaults to the slug of the survey's name. Hiding a survey in Author while the
+preview opens it is not the separation asked for. Survey has no sign-in and cannot know who an
+author is, so the preview is made an **issued** thing: Author decides who may preview what, and
+the preview only opens for an access code Author handed out.
 
-- **Every survey gets a preview host.** `SurveyService.create`, `SurveyDefinitionImporter` and
-  `SurveyService.delete` call Survey's `POST`/`DELETE /api/surveys/{key}/host` through
-  `PreviewSurveyClient`, at `author.preview.survey.url`, in the same place they grant the creator
-  or remove grants. The host is `<slug>.<author.preview.host-suffix>`; a new property
-  `author.preview.host-suffix` (e.g. `preview.survey.app.med.umich.edu`) names the suffix, and
-  the bare preview host then shows "no surveys". A failed call is reported like the schema drop
-  in UC-047 BR-008: the survey operation succeeds, the preview is noted as not configured.
-- **Author mints the preview respondent.** A new guarded method, `SurveyService.preview(survey)`
-  (FR-030, until now Open), inserts a `survey.respondents` row for that survey with a random
-  access code, as Admin's own `AccessCodeService` does, and returns
-  `https://<host>/#/login/<code>`. The designer's "Preview as respondent" button and the Reports
-  page link (UC-048 A5, today a link to the preview root) open it in a new tab. Being guarded, it
-  is only reachable for a survey the author is granted, so a minted code is the only door and an
-  author holds codes only for their own surveys.
 - **The preview runs with `accessCode.autoRegister=false`** in the umbrella's
-  `docker-compose.yml` and the two e2e compose files; `author.preview.survey.url` keeps the
-  internal address for the three calls (host set, host clear, schema drop), and the browser-facing
-  link is built from the host suffix, so the property no longer has to be browser-reachable.
-  Until then the link's browser address is #122's separate setting, which this replaces.
-- **What still shows**: a visitor who guesses another survey's preview host sees its login page
-  and title, and nothing more. That is the same class of leak as the name-collision item below;
-  deriving the slug from the survey key rather than the name closes it, at the cost of
-  unreadable hosts. Preview answers already live in the authoring database and go with the
-  survey on delete.
-- **Site requirements**: a wildcard DNS record and certificate for `*.<suffix>`, and the proxy
-  routing that wildcard to the preview instance with `X-Forwarded-Host`. Where a wildcard is not
-  available, the fallback is a Survey change (a `/login/<code>` link that resolves the survey
-  from the code and hides the picker) and is not part of this plan.
+  `docker-compose.yml` and the two multi-site compose files. A code that matches no respondent
+  is then a failed attempt (Survey UC-001 BR-020), and no address says whether it names a
+  survey: with auto-registration off, a survey's own login page looks and answers like `/`
+  (Survey UC-001 BR-024).
+- **Author issues the preview respondent.** A new guarded method, `SurveyService.preview(survey)`
+  (FR-030, until now Open), inserts a `survey.respondents` row for that survey with a random
+  12-character access code (the longest Survey's login accepts, from the alphabet Survey's
+  `RandomStringGenerator` uses, drawn with `SecureRandom`, retried when the survey already has
+  the code) and returns `<preview address>/<path>/<access code>`. Author connects as
+  `survey_user`, which already holds INSERT on `survey.respondents`. Being guarded, the method
+  is reachable only for a survey the author is granted, so an issued code is the only door and
+  an author holds codes only for their own surveys.
+- **Every click issues a new respondent**, so each preview starts from a blank survey. The
+  respondents accumulate in the authoring database, are counted in the delete confirmation and
+  go with the survey (UC-047 A4, BR-004), as preview answers do today.
+- **The link is built when it is clicked**, not when the page is drawn: the control is a button
+  whose click calls `preview` and opens the address in a new tab. The Reports page's
+  "Preview in Survey…" (UC-048 A5) becomes that button. #134 asks for the same control on every
+  page that works on one survey; it builds on this method, and its hint ("any access code
+  works") is no longer true and is reworded there.
+- **The addresses are unchanged.** The browser-facing part is `author.preview.survey.public-url`,
+  falling back to `author.preview.survey.url` (UC-048 BR-007, #122); the internal address keeps
+  serving the one call Author makes to the preview, the schema drop (UC-047 BR-008). There is no
+  new property and no new call to the preview: creating, importing and deleting a survey need
+  nothing from it.
+- **Site requirements: none.** No wildcard DNS record, certificate or proxy rule; the preview is
+  one host, as it is today.
+- **What still shows: nothing that names a survey.** The preview's pages before sign-in are the
+  same at every address. An issued link is a bearer credential: whoever an author sends it to
+  can walk through that one preview, which is the author's choice to make. The code leaves the
+  address bar on arrival (Survey UC-001 BR-021).
+- **Respondents registered before the change** keep their codes. A preview database that ran
+  with auto-registration on holds respondents whose codes were typed by hand and may be short
+  or shared; they still sign in. 3.0.0 is the first release with Author, so no released
+  preview database is affected; a development database is cleared with
+  `DELETE` on the survey's preview respondents or by deleting the survey, and the manual says
+  so.
 
-Artifacts: FR-030 moves from Open to the design above and gains the host and minted-code rules;
-a new UC-057 "Preview a Survey as a Respondent" (actor: survey author; preconditions: granted;
-business rules: minted code, one host per survey, auto-registration off); UC-047 adds the host
-clear beside the schema drop; UC-048 A5 points at the minted link; C-030 is narrowed to the name
-leak. Tests: `SurveyAccessTest` gains "user B cannot mint a preview for A's survey";
-`PreviewSurveyClientTest` covers host set, clear and an unreachable preview; the
-`AuthorToRespondentE2ETest` journey enters the preview through the minted link instead of a typed
-code.
+Artifacts: FR-030 moves from Open to the design above and gains the issued-code rule; a new
+UC-057 "Preview a Survey as a Respondent" (actor: survey author; preconditions: granted, preview
+address configured; business rules: the code is issued by Author, one respondent per preview,
+auto-registration off, the link is never stored); UC-048 A5 and BR-007 point at the issued link;
+UC-047 A4 says where the counted respondents come from; C-030 drops the preview from its list
+of limits. Umbrella: the `accessCode.autoRegister` line and its comment in the three compose
+files, and the Author installation manual's preview section. Tests: `SurveyAccessTest` gains
+"user B cannot issue a preview for A's survey"; a `PreviewIssueTest` covers the row, the code's
+shape, the address with and without a public URL, and a code collision; the
+`AuthorToRespondentE2ETest` journey and the multi-site suites enter the preview through the
+issued link instead of a typed code.
 
 ### 6. Any OIDC provider, Keycloak as the worked example
 
@@ -340,10 +357,10 @@ accumulate before they are enforced, so `main` stays usable.
    branch for the new messages.
 4. **Manual and end-to-end:** the manual chapter and screenshots; confirm
    `AuthorToRespondentE2ETest` still passes as `author`.
-5. **Issued preview** (FR-030, UC-057, C-030): after Survey's survey-per-host change has shipped
-   in the image the preview runs. Host suffix property, host calls on create/import/delete,
-   `SurveyService.preview`, the two buttons, auto-registration off in the compose files, the
-   e2e journey through the minted link. A small umbrella branch for the button strings.
+5. **Issued preview** (FR-030, UC-057, C-030): `SurveyService.preview`, the Reports page's
+   button, auto-registration off in the three compose files, the e2e journeys through the
+   issued link. Needs nothing from Survey. A same-named umbrella branch carries the compose
+   files, the suites and the button strings.
 
 ## Verification
 
@@ -374,8 +391,9 @@ survey, and no data shared between surveys. The full table is in Survey's plan
 (Survey#189's `docs/plans/survey-per-host.md`, "Target deployment"). For Author the verdict is **yes**
 once PRs 1-3 land with the section 6 settings, with three leaks accepted and on record: unique
 survey names report "name in use" for a hidden survey; reporting tags and dimensions stay a
-shared vocabulary across authors (section 3); and a guessed preview host shows that survey's
-title (section 5). Previews live on their own wildcard, not on the production survey hosts. The
+shared vocabulary across authors (section 3); and, until PR 5, the preview opens any survey to
+anyone who reaches it (section 5, rewritten since for a path per survey; the per-host design
+this review assumed was dropped with Survey#189). The
 gaps that review found are elsewhere: Admin has no per-survey limit (below), one database role
 reads every survey's report schema (Survey), and a French-only survey needs a French chrome
 bundle, French as its base language and French in `author.content.languages`.
@@ -385,8 +403,8 @@ bundle, French as its base language and French in `author.content.languages`.
 - **The preview Survey (port 8085) is outside this control until PR 5.** Through PRs 1-4 it
   renders any survey in the authoring database to anyone with an access code, with no sign-in,
   so "hidden" holds inside Author only; C-030 records it and the preview should be restricted at
-  the network meanwhile. Section 5 closes it once Survey's survey-per-host change is available,
-  leaving only the title of a survey whose preview host is guessed.
+  the network meanwhile. Section 5 closes it: the preview stops registering typed codes and
+  opens only for a code Author issued for a granted survey.
 - **Name collisions leak existence:** survey names are unique, so creating a survey with a
   hidden survey's name still reports "name in use". Accepted and documented.
 - **Existing development databases:** their surveys have no grants and are reachable only
