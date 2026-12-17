@@ -58,7 +58,7 @@
 **Trigger:** The author wants to see what the respondent report shows (step 2)  
 **Flow:**
 
-1. The page shows Preview in Survey… (BR-007) and says that finishing the survey there as a preview respondent shows the respondent report with the marks as they stand (Survey UC-014).
+1. The page says that finishing the survey in the preview as a preview respondent shows the respondent report with the marks as they stand (Survey UC-014), and points at Preview in Survey in its toolbar, which every page of the survey carries (UC-028 BR-006, BR-007).
 2. The author chooses it; the system issues a preview of this survey and opens it in a new tab (UC-028), and the author finishes the survey there.
 3. Use case continues at step 3.
 
