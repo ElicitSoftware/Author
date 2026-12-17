@@ -65,6 +65,19 @@ public class SurveyService {
     @Inject
     ContentLanguages contentLanguages;
 
+    /** UC-047 BR-008: the address Author calls the preview Survey at. */
+    @Inject
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "author.preview.survey.url")
+    Optional<String> previewSurveyUrl;
+
+    /** UC-048 BR-007: the preview's address as a browser opens it, when it differs from the one above. */
+    @Inject
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "author.preview.survey.public-url")
+    Optional<String> previewSurveyPublicUrl;
+
+    /** UC-028 BR-001: how often a code the survey already has is drawn again before giving up. */
+    static final int PREVIEW_CODE_TRIES = 5;
+
     /**
      * The languages a survey may publish content in (UC-044 BR-004), for the controls that offer
      * them. Delegated so that a Vaadin dialog already holding this service need not also be handed
@@ -332,6 +345,61 @@ public class SurveyService {
             "relationships", "sections_questions", "steps_sections", "questions",
             "select_items", "select_groups", "sections", "steps",
             "reports", "post_survey_actions");
+
+    /**
+     * UC-028 A2: whether a preview can be issued at all, which is whether Author is configured
+     * with the preview Survey's address.
+     *
+     * @return true when a preview address is set
+     */
+    @NotSurveyBound("whether a preview address is configured; no survey data") // i18n:ignore a reason for the reviewer
+    public boolean previewAvailable() {
+        return PreviewAddresses.base(previewSurveyPublicUrl, previewSurveyUrl) != null;
+    }
+
+    /**
+     * UC-028: issues a preview of the survey. A respondent is registered for it with a new access
+     * code (BR-001, BR-002), and the address that signs that respondent in at the preview Survey
+     * is returned (BR-004). The guard refuses a survey the author is not granted on.
+     *
+     * @param id the survey's id
+     * @return the address to send the author's browser to
+     * @throws AuthoringException when no preview address is configured, the survey is gone or
+     *                            has no address path, or no unused access code was drawn
+     */
+    @Transactional
+    public String preview(@SurveyId int id) {
+        String base = PreviewAddresses.base(previewSurveyPublicUrl, previewSurveyUrl);
+        if (base == null) {
+            throw new AuthoringException(Translations.get("error.preview.notConfigured"));
+        }
+        Survey s = Survey.findById(id);
+        if (s == null) {
+            throw new AuthoringException(Translations.get("error.survey.gone", String.valueOf(id)));
+        }
+        if (s.urlPath == null || s.urlPath.isBlank()) {
+            throw new AuthoringException(Translations.get("error.preview.noPath"));
+        }
+        String accessCode = unusedPreviewCode(id, PreviewAddresses::newAccessCode);
+        em.createNativeQuery("INSERT INTO survey.respondents (id, survey_id, access_code) "
+                        + "VALUES (nextval('survey.respondents_seq'), ?1, ?2)")
+                .setParameter(1, id).setParameter(2, accessCode).executeUpdate();
+        return PreviewAddresses.of(base, s.urlPath, accessCode);
+    }
+
+    /** UC-028 BR-001: draws codes until one is not a respondent of the survey already. */
+    String unusedPreviewCode(@SurveyId int surveyId, java.util.function.Supplier<String> codes) {
+        for (int i = 0; i < PREVIEW_CODE_TRIES; i++) {
+            String code = codes.get();
+            long taken = ((Number) em.createNativeQuery(
+                            "SELECT count(*) FROM survey.respondents WHERE survey_id = ?1 AND access_code = ?2")
+                    .setParameter(1, surveyId).setParameter(2, code).getSingleResult()).longValue();
+            if (taken == 0) {
+                return code;
+            }
+        }
+        throw new AuthoringException(Translations.get("error.preview.noCode"));
+    }
 
     /**
      * What previewing the survey recorded, in delete order: dependents reference answers, and all

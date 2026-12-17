@@ -984,6 +984,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.list.optionTwice` | Option ''{0}'' appears twice | Error message · list of options dialog, under the options | 90 | params: {0} = option text |
 | `error.list.codedValueTooLong` | Coded value must be 255 characters or fewer | Error message · list of options dialog, under the options | 90 |  |
 | `error.survey.gone` | Survey {0} no longer exists | Error message · the survey was deleted meanwhile | 80 | params: {0} = survey id |
+| `error.preview.notConfigured` | No preview Survey is configured for Author. | Error message · a preview was asked for and Author has no preview Survey address | 80 |  |
+| `error.preview.noPath` | This survey has no address path. Give it one in the survey's details, then preview it. | Error message · a preview was asked for a survey with no address path | 120 |  |
+| `error.preview.noCode` | No unused access code could be issued for the preview. Try again. | Error message · a preview was asked for and every access code drawn was already in use | 100 |  |
 | `error.survey.delete.previewUnreachable` | The survey was not deleted: its reporting schema could not be dropped because the preview Survey at {0} could not be reached ({1}). Start it and try again. | Error message · Delete survey dialog; the preview Survey (a service) was down | 200 | params: {0} = address, {1} = technical reason |
 | `error.survey.delete.previewRefused` | The survey was not deleted: the preview Survey did not drop its reporting schema (answered {0}: {1}). | Error message · Delete survey dialog; the preview Survey answered but refused | 160 | params: {0} = HTTP status code, {1} = its answer |
 | `error.survey.delete.serviceTokenMissing` | The survey was not deleted: service token not configured. Set {0} for Author and the preview Survey, then try again. | Error message · Delete survey dialog; Author was started without its service token | 200 | params: {0} = environment variable name |
@@ -1285,7 +1288,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `elementMarksDialog.grid.appliesTo` | Applies to | Element marks dialog · grid header | 15 |  |
 | `elementMarksDialog.grid.label` | Shown as | Element marks dialog · grid header | 15 |  |
 | `reportsView.preview` | Preview in Survey… | Reports page · link to the preview Survey, opens a new tab (keep the ellipsis) | 25 |  |
-| `reportsView.preview.hint` | Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand. | Reports page · line under the preview link | 160 |  |
+| `reportsView.preview.hint` | Opens the preview Survey in a new tab with a new preview respondent's access code filled in. Log in and finish the survey there to see the respondent report with the marks as they stand. | Reports page · line under the preview link | 220 |  |
 | `mainLayout.nav.access` | Access | Navigation · section heading above the user management page | 20 |  |
 | `mainLayout.nav.accessUsers` | Users | Navigation · link to the list of users | 20 |  |
 | `mainLayout.nav.accessSurveys` | Survey access | Navigation · link, under Access, to the list of surveys and their authors; must differ from the Surveys link | 30 |  |
@@ -2270,6 +2273,9 @@ error.list.optionTextTooLong=Option text must be 255 characters or fewer
 error.list.optionTwice=Option ''{0}'' appears twice
 error.list.codedValueTooLong=Coded value must be 255 characters or fewer
 error.survey.gone=Survey {0} no longer exists
+error.preview.notConfigured=No preview Survey is configured for Author.
+error.preview.noPath=This survey has no address path. Give it one in the survey's details, then preview it.
+error.preview.noCode=No unused access code could be issued for the preview. Try again.
 error.survey.delete.previewUnreachable=The survey was not deleted: its reporting schema could not be dropped because the preview Survey at {0} could not be reached ({1}). Start it and try again.
 error.survey.delete.previewRefused=The survey was not deleted: the preview Survey did not drop its reporting schema (answered {0}: {1}).
 error.survey.delete.serviceTokenMissing=The survey was not deleted: service token not configured. Set {0} for Author and the preview Survey, then try again.
@@ -2571,7 +2577,7 @@ elementMarksDialog.grid.report=Report
 elementMarksDialog.grid.appliesTo=Applies to
 elementMarksDialog.grid.label=Shown as
 reportsView.preview=Preview in Survey…
-reportsView.preview.hint=Opens the preview Survey. Finish the survey there as a preview respondent to see the respondent report with the marks as they stand.
+reportsView.preview.hint=Opens the preview Survey in a new tab with a new preview respondent's access code filled in. Log in and finish the survey there to see the respondent report with the marks as they stand.
 mainLayout.nav.access=Access
 mainLayout.nav.accessUsers=Users
 mainLayout.nav.accessSurveys=Survey access

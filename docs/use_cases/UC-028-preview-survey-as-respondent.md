@@ -22,8 +22,8 @@
 1. The author chooses Preview in Survey… on the survey's Reports page.
 2. The system registers a preview respondent for the survey with a new access code (BR-001, BR-002).
 3. The system opens the preview Survey in a new tab at the survey's address path followed by the access code (BR-004).
-4. The preview Survey signs the respondent in and removes the access code from the address (Survey UC-001 A6, BR-021).
-5. The author answers the survey as a respondent and, on finishing, reads the respondent report with its marks as they stand (UC-048 A5, Survey UC-014).
+4. The preview Survey shows the survey's login with the access code filled in and removes the code from the address (Survey UC-001 A6, BR-021).
+5. The author chooses Login, answers the survey as a respondent and, on finishing, reads the respondent report with its marks as they stand (UC-048 A5, Survey UC-014).
 
 ## Alternative Flows
 
@@ -48,8 +48,9 @@
 **Trigger:** The author chooses Preview in Survey… a second time (step 1)  
 **Flow:**
 
-1. The system registers another respondent with another access code; the new tab starts the survey from its first page (BR-002).
-2. Use case continues at step 3.
+1. The system registers another respondent with another access code (BR-002).
+2. When the browser is still signed in to an earlier preview of the same survey, the preview Survey continues that one instead of showing the login (Survey UC-001 A5); the author chooses Logout there and previews again to start from the first page.
+3. Use case continues at step 3.
 
 ### A4: An access code is typed at the preview Survey
 
@@ -87,7 +88,7 @@ The only way into the preview is an access code Author issued. Author registers 
 
 ### BR-002: Every preview is a new respondent
 
-Each request registers a new respondent, so a preview always starts from an unanswered survey. An earlier preview stays reachable in the tab it was opened in for as long as its session lasts.
+Each request registers a new respondent, so a preview starts from an unanswered survey. The exception is a browser that is still signed in to an earlier preview of the same survey: Survey continues a session it already has for the survey an address names, whatever code the address carries (Survey UC-001 A5), so the earlier preview is shown until the author logs out of it or its session ends, and the newly registered respondent stays unused.
 
 ### BR-003: The preview Survey registers nobody itself
 
@@ -105,4 +106,5 @@ Whoever holds an issued link can walk through that one preview. An author who se
 
 - A report from one of the survey's custom report services does not render in the preview: such a service reads a site's database, which has no preview respondents.
 - Respondents a preview Survey registered while it ran with auto-registration on keep their access codes and still sign in. Deleting the survey removes them (UC-047 BR-004).
+- Starting over in a browser that already holds a preview session takes a Logout in the preview first (BR-002, A3). Showing the login whenever a link carries a code other than the signed-in respondent's would be a change to Survey.
 - The control is on the Reports page only. #134 asks for it on every page that works on one survey.

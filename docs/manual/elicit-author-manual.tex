@@ -652,20 +652,24 @@ rejected. A phrase token's two halves are translated; the name inside the angle 
 \label{sec:preview}
 
 The authoring stack runs a Survey of its own, the \term{preview Survey}, on Author's database.
-It shows the survey as it stands now, before any export, and accepts any access code: type one
-and a preview respondent is created for it. Walk the survey there to check the rules and, once
-you finish, to read the respondent report with its marks as they stand.
+It shows the survey as it stands now, before any export. Walk the survey there to check the
+rules and, once you finish, to read the respondent report with its marks as they stand.
 
-\screenshot{25-preview}{The preview Survey's front page. Any access code opens the survey as it
-stands in Author now.}
+\ui{Preview in Survey…}, on the \ui{Reports…} page, opens it in a new tab at this survey's
+login, with the access code of a new preview respondent filled in: choose \ui{Login} to start
+from the first page. If the browser is still signed in to an earlier preview of the same
+survey, that preview is shown instead; choose \ui{Logout} in it and preview again to start
+over. Answers given there stay in
+Author's database, are counted as preview respondents when the survey is deleted, and never
+reach a site.
 
-\ui{Preview in Survey…}, on the \ui{Reports…} page, opens it in a new tab. Answers given there
-stay in Author's database, are counted as preview respondents when the survey is deleted, and
-never reach a site.
+\screenshot{25-preview}{The preview Survey's front page. It opens a survey only when it is
+reached from \ui{Preview in Survey…}; an access code typed here is refused.}
 
 \begin{elicitnote}[What the preview does not do]
-The preview Survey offers every survey in Author's database, not only yours: pick yours from the
-list on its front page. The link cannot choose it for you.
+The preview opens only from Author, and only for a survey you have access to. Its front page
+accepts no access code you type, and the address of a preview lets whoever has it walk through
+that one preview, so send it only to someone who may see the survey.
 
 The respondent report renders there, but a report from one of the survey's report services does
 not: a report service reads a site's database, which has no preview respondents. To check one,
