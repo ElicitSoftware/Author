@@ -76,7 +76,7 @@ steps_sections: 122|83653495-774e-5d75-a83e-c6c5ed8afbfc|13|13|4|2|0001-0013-000
 steps_sections: 123|d1304876-24ab-52b2-a637-ae6f4f34f173|14|14|14|1|0001-0014-0000-0001-0000-0000-0000|0|||fhhs-researcher|Transcribed from ElicitDesigner answers
 steps_sections: 124|764e7b4c-c4b5-5c9d-a84e-259e6375f46d|14|14|4|2|0001-0014-0000-0002-0000-0000-0000|0|||fhhs-researcher|Transcribed from ElicitDesigner answers
 steps_sections: 125|ff61869d-d518-5eeb-b446-0e1f499db291|15|15|15|1|0001-0015-0000-0001-0000-0000-0000|0|||fhhs-researcher|Transcribed from ElicitDesigner answers
-reports: 1|5b0e8c0e-cb32-55c7-9922-d737554a3b75|Respondent|Respondent|http://host.docker.internal:8082/proband/report|0
-reports: 2|6bb161f9-c527-56b7-92e0-6628a0596d36|Cancer Summary|Cancer Summary|http://host.docker.internal:8082/casummary/report|1
-reports: 3|2f44591d-a405-5881-82cb-c461777ecd55|Family Pedigree|Family Pedigree|http://host.docker.internal:8082/pedigree/report|2
-post_survey_actions: 1|9f119f51-d89d-5910-9e7b-39b2e2f2cf82|Generate Family History Report|Builds the family history PDF and uploads it to the clinic's SFTP server after survey completion|http://host.docker.internal:8082/familyhistory/generate|1
+reports: 1|5b0e8c0e-cb32-55c7-9922-d737554a3b75|Respondent|Respondent|{service:fhhs}/proband/report|0
+reports: 2|6bb161f9-c527-56b7-92e0-6628a0596d36|Cancer Summary|Cancer Summary|{service:fhhs}/casummary/report|1
+reports: 3|2f44591d-a405-5881-82cb-c461777ecd55|Family Pedigree|Family Pedigree|{service:fhhs}/pedigree/report|2
+post_survey_actions: 1|9f119f51-d89d-5910-9e7b-39b2e2f2cf82|Generate Family History Report|Builds the family history PDF and uploads it to the clinic's SFTP server after survey completion|{service:fhhs}/familyhistory/generate|1

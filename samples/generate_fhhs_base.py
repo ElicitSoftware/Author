@@ -90,16 +90,16 @@ for heading, (sec_id, report) in sections.items():
     add("sections", sec_id, ek(f"section:{heading}"), sec_id, heading, report, "", *SCD)
 
 # ----------------------------------------------------------------- delivery + author notes
-REPORTS = [("Respondent",      "http://host.docker.internal:8082/proband/report"),
-           ("Cancer Summary",  "http://host.docker.internal:8082/casummary/report"),
-           ("Family Pedigree", "http://host.docker.internal:8082/pedigree/report")]
+REPORTS = [("Respondent",      "{service:fhhs}/proband/report"),
+           ("Cancer Summary",  "{service:fhhs}/casummary/report"),
+           ("Family Pedigree", "{service:fhhs}/pedigree/report")]
 for order, (rname, url) in enumerate(REPORTS):
     add("reports", order + 1, ek(f"report:{rname}"), rname, rname, url, order)
 
 add("post_survey_actions", 1, ek("psa:Generate Family History Report"),
     "Generate Family History Report",
     "Builds the family history PDF and uploads it to the clinic's SFTP server after survey completion",
-    "http://host.docker.internal:8082/familyhistory/generate", 1)
+    "{service:fhhs}/familyhistory/generate", 1)
 
 # ----------------------------------------------------------------- emit
 ORDER = ["surveys", "steps", "sections", "steps_sections", "reports", "post_survey_actions"]
