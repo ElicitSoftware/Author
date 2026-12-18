@@ -12,6 +12,7 @@ package com.elicitsoftware.author.flow.designer;
  */
 
 import com.elicitsoftware.author.AuthoringException;
+import com.elicitsoftware.author.flow.PreviewInSurveyLink;
 import com.elicitsoftware.author.flow.ElementView;
 import com.elicitsoftware.author.flow.MainLayout;
 import com.elicitsoftware.author.flow.SurveyEditorView;
@@ -145,6 +146,8 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     final SectionPreview preview = new SectionPreview();
     final RuleArrowsOverlay overlay = new RuleArrowsOverlay();
     final Button overview = new Button(VaadinIcon.ARROW_LEFT.create());
+    /** UC-028 BR-006: the preview, at the end of the toolbar as on every page of the survey. */
+    final PreviewInSurveyLink previewLink = new PreviewInSurveyLink();
     final Button addStep = new Button(VaadinIcon.PLUS.create());
     final List<StepLane> lanes = new ArrayList<>();
     DesignerPalette palette;
@@ -200,15 +203,17 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
             return;
         }
         survey = found.get();
+        previewLink.show(survey.id, surveyService.previewAvailable()); // UC-028 BR-006, A2
         if (palette == null) {
             palette = new DesignerPalette(this::paletteDragStarted, this::dragEnded);
             toolbox = new DesignerToolbox(this, palette);
             // The palette (add-tools + rule glyphs) now lives in the drawer, placed there by
             // MainLayout.syncWith; the in-view bar keeps only the back link and the view toggles.
-            HorizontalLayout toolbar = new HorizontalLayout(overview, addStep, showRules, showRemoved, showPreview);
+            HorizontalLayout toolbar = new HorizontalLayout(overview, addStep, showRules, showRemoved, showPreview, previewLink);
             toolbar.addClassName("designer-toolbar");
             toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
             toolbar.setWidthFull();
+            toolbar.setWrap(true);
             add(breadcrumb, toolbar, split);
         }
         List<String> select = event.getLocation().getQueryParameters().getParameters().getOrDefault(SELECT, List.of());

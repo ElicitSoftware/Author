@@ -7,7 +7,7 @@
 **Primary Actor:** Survey Author  
 **Secondary Actors:** Preview Survey (the Survey application running on Author's database)  
 **Goal:** Walk through a survey as a respondent would, as it stands in Author now, so that flow, rules, content and the respondent report can be checked before the survey is exported, without the preview opening the survey to anyone the author did not hand it to.  
-**Trigger:** The author chooses Preview in Survey… on a page of the survey.  
+**Trigger:** The author chooses Preview in Survey on any page that works on the survey (BR-006).  
 **Status:** Implemented  
 **Requirements:** [FR-030, FR-080, C-030](../requirements.md)
 
@@ -19,7 +19,7 @@
 
 ## Main Success Scenario
 
-1. The author chooses Preview in Survey… on the survey's Reports page.
+1. The author chooses Preview in Survey on a page of the survey: its overview, Design, Analysis, Reports, Post-survey actions or Translations (BR-006).
 2. The system registers a preview respondent for the survey with a new access code (BR-001, BR-002).
 3. The system opens the preview Survey in a new tab at the survey's address path followed by the access code (BR-004).
 4. The preview Survey shows the survey's login with the access code filled in and removes the code from the address (Survey UC-001 A6, BR-021).
@@ -40,12 +40,12 @@
 **Trigger:** Neither `author.preview.survey.public-url` nor `author.preview.survey.url` is set (step 1)  
 **Flow:**
 
-1. The page shows no Preview in Survey… link.
+1. No page of the survey shows Preview in Survey.
 2. Use case ends.
 
 ### A3: The author previews again
 
-**Trigger:** The author chooses Preview in Survey… a second time (step 1)  
+**Trigger:** The author chooses Preview in Survey a second time, on the same page or another (step 1)  
 **Flow:**
 
 1. The system registers another respondent with another access code (BR-002).
@@ -66,7 +66,7 @@
 **Flow:**
 
 1. The respondent is registered and the new tab shows the browser's own error.
-2. The author starts the preview Survey and chooses Preview in Survey… again.
+2. The author starts the preview Survey and chooses Preview in Survey again.
 3. Use case ends.
 
 ## Postconditions
@@ -102,9 +102,12 @@ The address is the preview Survey's browser-facing address (`author.preview.surv
 
 Whoever holds an issued link can walk through that one preview. An author who sends it to a colleague has shown them the survey; the link opens no other survey and no page of Author.
 
+### BR-006: Every page of a survey offers the preview, in the same place
+
+Each page that works on one survey (the overview, Design, Analysis, Reports, Post-survey actions and Translations) shows Preview in Survey at the end of its toolbar, drawn as a button with an icon that says it opens elsewhere, the same on every page. It is a plain link to Author's own `/api/preview/<survey id>` that opens in a new tab with `rel="noopener"`, so the author's place in Author is kept and a pop-up blocker does not stop it, as it would a tab opened from a server round trip. Its tooltip says that it opens the preview with a new preview respondent's access code and that answers there stay in Author. A page whose survey cannot be shown carries none.
+
 ## Notes / Known Gaps
 
 - A report from one of the survey's custom report services does not render in the preview: such a service reads a site's database, which has no preview respondents.
 - Respondents a preview Survey registered while it ran with auto-registration on keep their access codes and still sign in. Deleting the survey removes them (UC-047 BR-004).
 - Starting over in a browser that already holds a preview session takes a Logout in the preview first (BR-002, A3). Showing the login whenever a link carries a code other than the signed-in respondent's would be a change to Survey.
-- The control is on the Reports page only. #134 asks for it on every page that works on one survey.

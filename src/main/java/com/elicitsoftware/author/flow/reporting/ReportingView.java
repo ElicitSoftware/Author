@@ -13,6 +13,7 @@ package com.elicitsoftware.author.flow.reporting;
 
 import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.definition.ValidationIssue;
+import com.elicitsoftware.author.flow.PreviewInSurveyLink;
 import com.elicitsoftware.author.flow.MainLayout;
 import com.elicitsoftware.author.flow.SurveyEditorView;
 import com.elicitsoftware.author.flow.designer.SurveyDesignerView;
@@ -84,6 +85,8 @@ public class ReportingView extends VerticalLayout implements BeforeEnterObserver
     final Grid<Ontology> tags = new Grid<>(Ontology.class, false);
     final Grid<Assignment> assignments = new Grid<>(Assignment.class, false);
     final Div impactPanel = new Div();
+    /** UC-028 BR-006: the preview, at the end of the toolbar as on every page of the survey. */
+    final PreviewInSurveyLink previewLink = new PreviewInSurveyLink();
 
     public Survey survey;
     Impact impact;
@@ -155,7 +158,10 @@ public class ReportingView extends VerticalLayout implements BeforeEnterObserver
 
         impactPanel.addClassName("reporting-impact");
 
-        HorizontalLayout toolbar = new HorizontalLayout(overview, openDesigner, newTag, assign);
+        HorizontalLayout toolbar = new HorizontalLayout(overview, openDesigner, newTag, assign, previewLink);
+        toolbar.setWidthFull();
+        toolbar.setWrap(true); // UC-028 BR-006: the preview wraps rather than falling off the page
+        toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
         add(heading, intro, retro, toolbar, new H3(getTranslation("reportingView.tags")), tags,
                 new H3(getTranslation("reportingView.assignments")), assignments, impactPanel);
     }
@@ -179,6 +185,7 @@ public class ReportingView extends VerticalLayout implements BeforeEnterObserver
 
     void load() {
         survey = surveyService.find(survey.id).orElseThrow();
+        previewLink.show(survey.id, surveyService.previewAvailable()); // UC-028 BR-006, A2
         heading.setText(getTranslation("reportingView.heading", survey.title == null || survey.title.isBlank() ? survey.name : survey.title));
         allAssignments = reporting.assignments(survey.id);
         usesByTag.clear();

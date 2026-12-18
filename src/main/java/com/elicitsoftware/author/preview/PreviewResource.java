@@ -23,7 +23,7 @@ import jakarta.ws.rs.core.Response;
 import java.net.URI;
 
 /**
- * Where the Preview in Survey… link leads (UC-028): Author issues a preview of the survey and
+ * Where the Preview in Survey link leads, from every page of a survey (UC-028, BR-006): Author issues a preview of the survey and
  * sends the browser on to it. The link is an address of Author's own, so the preview's address,
  * which carries the access code, is built only when an author asks and is on no page (BR-004).
  */

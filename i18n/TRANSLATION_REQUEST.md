@@ -1287,8 +1287,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `elementMarksDialog.grid.report` | Report | Element marks dialog · grid header | 15 |  |
 | `elementMarksDialog.grid.appliesTo` | Applies to | Element marks dialog · grid header | 15 |  |
 | `elementMarksDialog.grid.label` | Shown as | Element marks dialog · grid header | 15 |  |
-| `reportsView.preview` | Preview in Survey… | Reports page · link to the preview Survey, opens a new tab (keep the ellipsis) | 25 |  |
-| `reportsView.preview.hint` | Opens the preview Survey in a new tab with a new preview respondent's access code filled in. Log in and finish the survey there to see the respondent report with the marks as they stand. | Reports page · line under the preview link | 220 |  |
+| `reportsView.preview.hint` | Preview in Survey, in the toolbar above, opens the preview with a new preview respondent's access code filled in. Log in and finish the survey there to see the respondent report with the marks as they stand. | Reports page · line under the report marks; "Preview in Survey" names the toolbar control previewInSurveyLink.label, keep it identical | 240 |  |
+| `previewInSurveyLink.label` | Preview in Survey | Every page of one survey · link drawn as a button at the end of the toolbar, opens the preview Survey in a new tab; Survey is the application's name | 25 |  |
+| `previewInSurveyLink.tooltip` | Opens the preview Survey in a new tab, with a new preview respondent's access code filled in. Answers given there stay in Author. | Every page of one survey · tooltip of the Preview in Survey link | 200 |  |
 | `mainLayout.nav.access` | Access | Navigation · section heading above the user management page | 20 |  |
 | `mainLayout.nav.accessUsers` | Users | Navigation · link to the list of users | 20 |  |
 | `mainLayout.nav.accessSurveys` | Survey access | Navigation · link, under Access, to the list of surveys and their authors; must differ from the Surveys link | 30 |  |
@@ -2576,8 +2577,9 @@ elementMarksDialog.empty=Not on any report yet.
 elementMarksDialog.grid.report=Report
 elementMarksDialog.grid.appliesTo=Applies to
 elementMarksDialog.grid.label=Shown as
-reportsView.preview=Preview in Survey…
-reportsView.preview.hint=Opens the preview Survey in a new tab with a new preview respondent's access code filled in. Log in and finish the survey there to see the respondent report with the marks as they stand.
+reportsView.preview.hint=Preview in Survey, in the toolbar above, opens the preview with a new preview respondent's access code filled in. Log in and finish the survey there to see the respondent report with the marks as they stand.
+previewInSurveyLink.label=Preview in Survey
+previewInSurveyLink.tooltip=Opens the preview Survey in a new tab, with a new preview respondent's access code filled in. Answers given there stay in Author.
 mainLayout.nav.access=Access
 mainLayout.nav.accessUsers=Users
 mainLayout.nav.accessSurveys=Survey access

@@ -451,7 +451,7 @@ passwords those roles have in the cluster (\optlit{ELICIT\_DB\_PASSWORD} and
 
 Author knows the preview by two addresses. It calls the preview at
 \opt{author.preview.survey.url} to drop a reporting schema, so that address has to work from
-Author's host. The \ui{Reports…} page's \ui{Preview in Survey…} link opens the preview in the
+Author's host. The \ui{Preview in Survey} link, on every page of a survey, opens the preview in the
 author's browser at \opt{author.preview.survey.public-url}, so that address has to work from a
 browser. Left unset, the browser address is the first one, which is right when one address serves
 both. The umbrella's compose file needs both: Author calls \val{http://author-survey:8080}, the
@@ -646,7 +646,7 @@ Environment variable \opt{ELICIT_AUTH_LOGOUT_URL}. \\
 \opt{author.preview.survey.url} & \val{http://localhost:8085} & \chgset & The preview
 Survey, at an address Author can reach (Chapter~\ref{sec:preview}). \\
 \opt{author.preview.survey.public-url} & --- & \chgmay & The preview Survey, at the address
-an author's browser opens from \ui{Preview in Survey…}. Unset or blank, the address above is
+an author's browser opens from \ui{Preview in Survey}. Unset or blank, the address above is
 used. Set it when Author reaches the preview by an internal name (Chapter~\ref{sec:preview}). \\
 \opt{elicit.service.token} & --- & \chgset & The service token Author sends to the preview
 Survey, the same value the preview is given (Section~\ref{sec:servicetoken}). At least 32
