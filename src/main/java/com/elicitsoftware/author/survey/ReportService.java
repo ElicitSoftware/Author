@@ -108,7 +108,7 @@ public class ReportService {
      * @param surveyId    the survey
      * @param name        the report's name, unique within the survey
      * @param description the report's description
-     * @param url         a path under Survey or an absolute http(s) URL
+     * @param url         a path under Survey, a site service or an absolute http(s) URL
      * @return the persisted report
      * @throws AuthoringException when a field is missing, too long, a taken name or an invalid
      *                            address (BR-003, BR-004)
@@ -137,7 +137,7 @@ public class ReportService {
      * @param reportId    the report's id
      * @param name        the new name, unique within the survey
      * @param description the new description
-     * @param url         the new address: a path under Survey or an absolute http(s) URL
+     * @param url         the new address: a path under Survey, a site service or an absolute http(s) URL
      * @return the updated report
      * @throws AuthoringException when the report is gone or a field fails validation (BR-003, BR-004)
      */
@@ -236,7 +236,10 @@ public class ReportService {
         return clean;
     }
 
-    /** UC-048 BR-004: a path under Survey, or an absolute http(s) URL. */
+    /**
+     * UC-048 BR-004: a path under Survey, a site service ({@code {service:<name>}/path}, umbrella
+     * UC-020 BR-010), or an absolute http(s) URL, stored as entered.
+     */
     static String validUrl(String url) {
         String clean = url == null ? "" : url.strip();
         if (clean.isEmpty()) {
@@ -245,8 +248,12 @@ public class ReportService {
         if (clean.length() > 255) {
             throw new AuthoringException(Translations.get("error.report.urlTooLong"), "url");
         }
+        if (SiteServiceAddresses.isReference(clean)) {
+            SiteServiceAddresses.check(clean);
+            return clean;
+        }
         boolean path = clean.startsWith("/") && !clean.startsWith("//") && clean.chars().noneMatch(Character::isWhitespace);
-        if (!path && !ABSOLUTE_URL.matcher(clean).matches()) {
+        if (!path && !ABSOLUTE_URL.matcher(clean).matches() || SiteServiceAddresses.referenceAfterStart(clean)) {
             throw new AuthoringException(Translations.get("error.report.urlInvalid"), "url");
         }
         return clean;

@@ -79,7 +79,7 @@ public class PostSurveyActionService {
      * @param name            the action's name, unique within the survey (BR-002)
      * @param description     what the action does (BR-003)
      * @param method          POST, GET or PUT, in any case (BR-009)
-     * @param url             the absolute http(s) address Survey calls (BR-004, BR-010, BR-011)
+     * @param url             the absolute http(s) address or site service Survey calls (BR-004, BR-010, BR-011)
      * @param sendsExternalId whether the call carries the respondent's External ID
      * @return the saved action
      * @throws AuthoringException when a value is invalid or the save violates a recognized constraint
@@ -112,7 +112,7 @@ public class PostSurveyActionService {
      * @param name            the new name, unique within the survey (BR-002)
      * @param description     the new description (BR-003)
      * @param method          POST, GET or PUT, in any case; blank means POST (BR-009)
-     * @param url             the new absolute http(s) address (BR-004, BR-010, BR-011)
+     * @param url             the new absolute http(s) address or site service (BR-004, BR-010, BR-011)
      * @param sendsExternalId whether the call carries the respondent's External ID
      * @return the updated action
      * @throws AuthoringException when the action is gone, a value is invalid, or the save violates
@@ -229,13 +229,17 @@ public class PostSurveyActionService {
     }
 
     /**
-     * UC-052 BR-004, BR-010, BR-011: a complete http(s) address whose only placeholders are
-     * {@code {respondentId}} and, on an action that sends the External ID, {@code {externalId}};
-     * an action that sends the External ID must use https.
+     * UC-052 BR-004, BR-010, BR-011: a complete http(s) address or a site service whose only
+     * placeholders are {@code {respondentId}} and, on an action that sends the External ID,
+     * {@code {externalId}}; the site service reference itself is not a placeholder. An action that
+     * sends the External ID must use https when its address is a full one; a site service's scheme
+     * is the site's, and its Survey refuses a mapping that is not https (Survey UC-015 BR-002).
      */
     static String validUrl(String url, boolean sendsExternalId) {
         String clean = validUrl(url);
-        var m = PLACEHOLDER.matcher(clean);
+        boolean siteService = SiteServiceAddresses.isReference(clean);
+        String placeholders = siteService ? SiteServiceAddresses.check(clean) : clean;
+        var m = PLACEHOLDER.matcher(placeholders);
         while (m.find()) {
             String found = m.group();
             if (found.equals(EXTERNAL_ID) && !sendsExternalId) {
@@ -245,13 +249,13 @@ public class PostSurveyActionService {
                 throw new AuthoringException(Translations.get("error.postSurveyAction.placeholderUnknown", found), "url");
             }
         }
-        if (sendsExternalId && !clean.regionMatches(true, 0, "https://", 0, 8)) {
+        if (sendsExternalId && !siteService && !clean.regionMatches(true, 0, "https://", 0, 8)) {
             throw new AuthoringException(Translations.get("error.postSurveyAction.externalIdNeedsHttps"), "url");
         }
         return clean;
     }
 
-    /** UC-052 BR-004: an absolute http(s) address, at most 255 characters; no path form. */
+    /** UC-052 BR-004: an absolute http(s) address or a site service, at most 255 characters; no path form. */
     static String validUrl(String url) {
         String clean = url == null ? "" : url.strip();
         if (clean.isEmpty()) {
@@ -259,6 +263,10 @@ public class PostSurveyActionService {
         }
         if (clean.length() > 255) {
             throw new AuthoringException(Translations.get("error.postSurveyAction.urlTooLong"), "url");
+        }
+        if (SiteServiceAddresses.isReference(clean)) {
+            SiteServiceAddresses.check(clean);
+            return clean;
         }
         if (!ABSOLUTE_URL.matcher(clean).matches()) {
             throw new AuthoringException(Translations.get("error.postSurveyAction.urlInvalid"), "url");
