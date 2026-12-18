@@ -1155,7 +1155,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.report.descriptionTooLong` | Description must be 255 characters or fewer | Error message · report service dialog | 60 |  |
 | `error.report.urlRequired` | Address is required | Error message · report service dialog | 40 |  |
 | `error.report.urlTooLong` | Address must be 255 characters or fewer | Error message · report service dialog | 60 |  |
-| `error.report.urlInvalid` | Enter a path starting with / for a report built into Survey, or a full http(s) address of an external service | Error message · report service dialog | 160 |  |
+| `error.report.urlInvalid` | Enter a path starting with / for a report built into Survey, a site service such as {service:fhhs}/report, or a full http(s) address | Error message · report service dialog; keep {service:fhhs}/report exactly as written | 160 |  |
+| `error.siteService.nameInvalid` | Write a site service as {service:name}, the name in lower-case letters, digits and hyphens, starting with a letter, at most 63 characters | Error message · report service and post-survey action dialogs; {service:name} is the form an author types: keep {service: and } exactly, the word name may be translated | 160 |  |
+| `error.siteService.pathInvalid` | After {service:name} the address may only go on with a path starting with /, without spaces | Error message · report service and post-survey action dialogs; {service:name} is the form an author types: keep {service: and } exactly, the word name may be translated; / stays | 120 |  |
 | `error.mark.scopeRequired` | Choose what the mark applies to | Error message · report marks dialog | 60 |  |
 | `error.mark.reportRequired` | Choose a report | Error message · report marks dialog | 40 |  |
 | `error.mark.elementGone` | The element no longer exists in this survey | Error message · report marks dialog | 100 |  |
@@ -1210,9 +1212,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `reportServiceDialog.name` | Name | Report service dialog · field label | 15 |  |
 | `reportServiceDialog.description` | Description | Report service dialog · field label | 15 |  |
 | `reportServiceDialog.url` | Address | Report service dialog · field label; the URL or path | 15 |  |
-| `reportServiceDialog.url.helper` | A path such as /api/reports/respondent-summary for a report built into Survey, or the full http(s) address of a service the site runs | Report service dialog · helper text under the address field | 200 |  |
+| `reportServiceDialog.url.helper` | A path such as /api/reports/respondent-summary for a report built into Survey, a site service such as {service:fhhs}/proband/report, or a full http(s) address | Report service dialog · helper text under the address field; keep the example path and {service:fhhs}/proband/report unchanged | 200 |  |
 | `reportServiceDialog.help.name` | Heads the report's card; translatable on the Translations page. | Report service dialog · help popover | 100 |  |
-| `reportServiceDialog.help.url` | A path is resolved by each site against its own Survey; a full address is used as written. | Report service dialog · help popover | 120 |  |
+| `reportServiceDialog.help.url` | Each site resolves a path against its Survey and a site service by its own mapping; a full address is used as written. | Report service dialog · help popover | 120 |  |
 | `reportServiceDialog.added` | Added report "{0}" | Report service dialog · success notification | 40 | params: {0} = report name |
 | `reportServiceDialog.updated` | Updated report "{0}" | Report service dialog · success notification | 40 | params: {0} = report name |
 | `surveyEditorView.postSurveyActions` | Post-survey actions… | Survey overview · toolbar button opening the post-survey actions page | 30 |  |
@@ -1237,9 +1239,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `postSurveyActionDialog.name` | Name | Post-survey action dialog · field label | 20 |  |
 | `postSurveyActionDialog.description` | Description | Post-survey action dialog · field label | 20 |  |
 | `postSurveyActionDialog.url` | Address | Post-survey action dialog · field label for the web address | 20 |  |
-| `postSurveyActionDialog.url.helper` | The full http(s) address the site's Survey calls, for example http://fhhs:8080/familyhistory/generate. It may hold {respondentId}, and {externalId} when the action sends the External ID. | Post-survey action dialog · helper text under the address field; keep the example address and the two placeholders unchanged | 250 |  |
+| `postSurveyActionDialog.url.helper` | A site service such as {service:fhhs}/familyhistory/generate, or the full http(s) address the site's Survey calls. It may hold {respondentId}, and {externalId} when the action sends the External ID. | Post-survey action dialog · helper text under the address field; keep the example site service and the two placeholders unchanged | 250 |  |
 | `postSurveyActionDialog.help.name` | Identifies the action in this list and on a site's Connections screen; not shown to respondents. | Post-survey action dialog · help tooltip of the name field; Connections is a screen name in the Admin application | 150 |  |
-| `postSurveyActionDialog.help.url` | Called exactly as written, from the site's Survey; it must be reachable from there. | Post-survey action dialog · help tooltip of the address field | 150 |  |
+| `postSurveyActionDialog.help.url` | Called from the site's Survey: a full address as written, a site service at the address the site maps it to. | Post-survey action dialog · help tooltip of the address field | 150 |  |
 | `postSurveyActionDialog.added` | Added action "{0}" | Post-survey action dialog · notification | 60 | params: {0} = action name |
 | `postSurveyActionDialog.updated` | Updated action "{0}" | Post-survey action dialog · notification | 60 | params: {0} = action name |
 | `postSurveyActionDialog.method` | Method | Post-survey action dialog · field label for the HTTP method; POST, GET and PUT stay | 20 |  |
@@ -1261,7 +1263,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.postSurveyAction.descriptionTooLong` | Description must be 255 characters or fewer | Error message · post-survey action dialog | 80 |  |
 | `error.postSurveyAction.urlRequired` | Address is required | Error message · post-survey action dialog | 60 |  |
 | `error.postSurveyAction.urlTooLong` | Address must be 255 characters or fewer | Error message · post-survey action dialog | 80 |  |
-| `error.postSurveyAction.urlInvalid` | Enter the full http(s) address the site's Survey calls; a path is not enough for an action | Error message · post-survey action dialog; Survey is the application name, keep it | 160 |  |
+| `error.postSurveyAction.urlInvalid` | Enter a site service such as {service:fhhs}/generate, or the full http(s) address the site's Survey calls; a path is not enough | Error message · post-survey action dialog; Survey is the application name, keep it; keep {service:fhhs}/generate exactly as written | 160 |  |
 | `reportMarkDialog.title.mark` | Mark for a report | Report mark dialog · dialog header | 30 |  |
 | `reportMarkDialog.title.label` | Edit label | Report mark dialog · dialog header when only the label is edited | 25 |  |
 | `reportMarkDialog.element` | Element | Report mark dialog · field label | 15 |  |
@@ -2445,7 +2447,9 @@ error.report.descriptionRequired=Description is required
 error.report.descriptionTooLong=Description must be 255 characters or fewer
 error.report.urlRequired=Address is required
 error.report.urlTooLong=Address must be 255 characters or fewer
-error.report.urlInvalid=Enter a path starting with / for a report built into Survey, or a full http(s) address of an external service
+error.report.urlInvalid=Enter a path starting with / for a report built into Survey, a site service such as {service:fhhs}/report, or a full http(s) address
+error.siteService.nameInvalid=Write a site service as {service:name}, the name in lower-case letters, digits and hyphens, starting with a letter, at most 63 characters
+error.siteService.pathInvalid=After {service:name} the address may only go on with a path starting with /, without spaces
 error.mark.scopeRequired=Choose what the mark applies to
 error.mark.reportRequired=Choose a report
 error.mark.elementGone=The element no longer exists in this survey
@@ -2500,9 +2504,9 @@ reportServiceDialog.title.edit=Edit report service
 reportServiceDialog.name=Name
 reportServiceDialog.description=Description
 reportServiceDialog.url=Address
-reportServiceDialog.url.helper=A path such as /api/reports/respondent-summary for a report built into Survey, or the full http(s) address of a service the site runs
+reportServiceDialog.url.helper=A path such as /api/reports/respondent-summary for a report built into Survey, a site service such as {service:fhhs}/proband/report, or a full http(s) address
 reportServiceDialog.help.name=Heads the report's card; translatable on the Translations page.
-reportServiceDialog.help.url=A path is resolved by each site against its own Survey; a full address is used as written.
+reportServiceDialog.help.url=Each site resolves a path against its Survey and a site service by its own mapping; a full address is used as written.
 reportServiceDialog.added=Added report "{0}"
 reportServiceDialog.updated=Updated report "{0}"
 surveyEditorView.postSurveyActions=Post-survey actions…
@@ -2527,9 +2531,9 @@ postSurveyActionDialog.title.edit=Edit post-survey action
 postSurveyActionDialog.name=Name
 postSurveyActionDialog.description=Description
 postSurveyActionDialog.url=Address
-postSurveyActionDialog.url.helper=The full http(s) address the site's Survey calls, for example http://fhhs:8080/familyhistory/generate. It may hold {respondentId}, and {externalId} when the action sends the External ID.
+postSurveyActionDialog.url.helper=A site service such as {service:fhhs}/familyhistory/generate, or the full http(s) address the site's Survey calls. It may hold {respondentId}, and {externalId} when the action sends the External ID.
 postSurveyActionDialog.help.name=Identifies the action in this list and on a site's Connections screen; not shown to respondents.
-postSurveyActionDialog.help.url=Called exactly as written, from the site's Survey; it must be reachable from there.
+postSurveyActionDialog.help.url=Called from the site's Survey: a full address as written, a site service at the address the site maps it to.
 postSurveyActionDialog.added=Added action "{0}"
 postSurveyActionDialog.updated=Updated action "{0}"
 postSurveyActionDialog.method=Method
@@ -2551,7 +2555,7 @@ error.postSurveyAction.descriptionRequired=Description is required
 error.postSurveyAction.descriptionTooLong=Description must be 255 characters or fewer
 error.postSurveyAction.urlRequired=Address is required
 error.postSurveyAction.urlTooLong=Address must be 255 characters or fewer
-error.postSurveyAction.urlInvalid=Enter the full http(s) address the site's Survey calls; a path is not enough for an action
+error.postSurveyAction.urlInvalid=Enter a site service such as {service:fhhs}/generate, or the full http(s) address the site's Survey calls; a path is not enough
 reportMarkDialog.title.mark=Mark for a report
 reportMarkDialog.title.label=Edit label
 reportMarkDialog.element=Element

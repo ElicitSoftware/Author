@@ -159,4 +159,32 @@ class PostSurveyActionServiceTest {
         assertEquals(ext.postSurveyActionKey, off.postSurveyActionKey, "BR-007: same key");
         assertTrue(!off.sendsExternalId);
     }
+
+    /** UC-052 BR-004, BR-010, BR-011, A2 (umbrella UC-020 BR-010): an action may name a site service. */
+    @Test
+    @TestTransaction
+    void aSiteServiceIsAccepted_withItsPlaceholders_andAMalformedOneIsRefused() {
+        int sid = fixture().id;
+        assertEquals("{service:fhhs}/familyhistory/generate",
+                service.add(sid, "Generate", "d", "POST", " {service:fhhs}/familyhistory/generate ", false).url, "BR-004");
+        assertEquals("{service:records}/notify?r={respondentId}",
+                service.add(sid, "Notify", "d", "GET", "{service:records}/notify?r={respondentId}", false).url,
+                "BR-010: the reference is not a placeholder; {respondentId} stands in the path");
+        assertTrue(service.add(sid, "Ext", "d", "PUT", "{service:records}/patients/{externalId}", true).sendsExternalId,
+                "BR-011: the site's Survey sees to a site service's https, so Author accepts it");
+
+        assertEquals("url", assertThrows(AuthoringException.class,
+                () -> service.add(sid, "NoFlag", "d", "POST", "{service:records}/p/{externalId}", false)).field(),
+                "A6: {externalId} only when the action sends it");
+        assertEquals("url", assertThrows(AuthoringException.class,
+                () -> service.add(sid, "Odd", "d", "POST", "{service:records}/{surveyKey}", false)).field(), "A6: unknown placeholder");
+        AuthoringException badName = assertThrows(AuthoringException.class,
+                () -> service.add(sid, "Bad", "d", "POST", "{service:{respondentId}}/x", false));
+        assertEquals("url", badName.field());
+        assertEquals(com.elicitsoftware.author.i18n.Translations.get("error.siteService.nameInvalid"), badName.getMessage(), "A2: the name");
+        AuthoringException badRest = assertThrows(AuthoringException.class,
+                () -> service.add(sid, "Bad", "d", "POST", "{service:records}:8443/x", true));
+        assertEquals("url", badRest.field());
+        assertEquals(com.elicitsoftware.author.i18n.Translations.get("error.siteService.pathInvalid"), badRest.getMessage(), "A2: what follows");
+    }
 }

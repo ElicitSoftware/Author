@@ -89,6 +89,24 @@ class ReportServiceTest {
         assertEquals("/api/reports/other", service.add(sid, "Other", "d", " /api/reports/other ").url, "BR-004: a path");
     }
 
+    /** UC-048 BR-004, A6 (umbrella UC-020 BR-010): a site service is the third form, stored as entered. */
+    @Test
+    @TestTransaction
+    void add_acceptsASiteService_andRefusesAMalformedOne() {
+        int sid = fixture().id;
+        assertEquals("{service:fhhs}/proband/report",
+                service.add(sid, "Proband", "d", " {service:fhhs}/proband/report ").url, "BR-004: a site service");
+        assertEquals("{service:pedigree}", service.add(sid, "Bare", "d", "{service:pedigree}").url, "BR-004: nothing after the reference");
+        AuthoringException badName = assertThrows(AuthoringException.class, () -> service.add(sid, "Bad", "d", "{service:FHHS}/r"));
+        assertEquals("url", badName.field());
+        assertEquals(com.elicitsoftware.author.i18n.Translations.get("error.siteService.nameInvalid"), badName.getMessage(), "A6: the name is wrong");
+        AuthoringException badRest = assertThrows(AuthoringException.class, () -> service.add(sid, "Bad", "d", "{service:fhhs}report"));
+        assertEquals("url", badRest.field());
+        assertEquals(com.elicitsoftware.author.i18n.Translations.get("error.siteService.pathInvalid"), badRest.getMessage(), "A6: what follows is wrong");
+        assertEquals("url", assertThrows(AuthoringException.class,
+                () -> service.add(sid, "Bad", "d", "/x/{service:fhhs}/r")).field(), "BR-004: a path holds no reference");
+    }
+
     @Test
     @TestTransaction
     void update_keepsTheKey_remove_renumbers_reorder_renumbers() {

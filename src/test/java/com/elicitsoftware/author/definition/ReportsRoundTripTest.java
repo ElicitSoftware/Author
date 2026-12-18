@@ -188,6 +188,27 @@ class ReportsRoundTripTest {
         assertTrue(reports.reports(restored.surveyId()).isEmpty());
     }
 
+    /** UC-048 BR-004, UC-052 BR-004 (umbrella UC-020 BR-010): a site service address travels verbatim both ways. */
+    @Test
+    @TestTransaction
+    void siteServiceAddressesAreExportedAndImportedVerbatim() throws IOException {
+        int sid = importText(importer, withSurveyKey(sample(), UUID.randomUUID())).surveyId();
+        Report report = reports.add(sid, "Proband", "The proband's report.", "{service:fhhs}/proband/report");
+        com.elicitsoftware.model.PostSurveyAction action = actions.add(sid, "Generate", "Builds the history.", "PUT",
+                "{service:fhhs}/familyhistory/{externalId}?r={respondentId}", true);
+
+        String exported = new String(exporter.export(Survey.findById(sid)).bytes(), StandardCharsets.UTF_8);
+        assertTrue(exported.contains("\nreports: " + report.id + "|" + report.reportKey + "|Proband|The proband's report.|{service:fhhs}/proband/report|"),
+                exported);
+        assertTrue(exported.contains("\npost_survey_actions: " + action.id + "|" + action.postSurveyActionKey
+                + "|Generate|Builds the history.|{service:fhhs}/familyhistory/{externalId}?r={respondentId}|1|PUT|true\n"), exported);
+
+        int back = importText(importer, remap(exported).text()).surveyId();
+        assertEquals(List.of("{service:fhhs}/proband/report"), reports.reports(back).stream().map(r -> r.url).toList());
+        assertEquals(List.of("{service:fhhs}/familyhistory/{externalId}?r={respondentId}"),
+                actions.actions(back).stream().map(a -> a.url).toList());
+    }
+
     /** UC-052 with UC-008 and UC-005: actions written from the page export in order and read back with their keys. */
     @Test
     @TestTransaction
