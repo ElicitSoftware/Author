@@ -37,12 +37,12 @@
 2. The author enters another name.
 3. Use case continues at step 3.
 
-### A2: Address is not a full web address
+### A2: Address is not a full web address or a site service
 
-**Trigger:** The entered address is empty, longer than 255 characters, or not an absolute `http` or `https` address (step 4)  
+**Trigger:** The entered address is empty, longer than 255 characters, or neither an absolute `http` or `https` address nor a site service reference (step 4)  
 **Flow:**
 
-1. The system refuses, marks the address field and says that a site calls the action at exactly this address, so it must be complete.
+1. The system refuses, marks the address field and says that a site calls the action at exactly this address, so it must be complete or name a site service. For an address that begins `{service:` it says whether the service name or what follows the reference is wrong (BR-004).
 2. The author corrects the address.
 3. Use case continues at step 3.
 
@@ -52,7 +52,7 @@
 **Flow:**
 
 1. The system warns that the External ID usually identifies a person in another system, and that the site will send it, with the department's code, on every call of this action.
-2. The system refuses to save while the address is not an `https` address (BR-011), and marks the address field.
+2. The system refuses to save while the address is a full address that is not `https` (BR-011), and marks the address field. An address naming a site service is accepted; the site sees to its scheme (BR-011).
 3. Use case continues at step 4.
 
 ### A6: The address uses a placeholder the action may not use
@@ -105,9 +105,9 @@ The name is required, at most 255 characters, and unique within the survey, as t
 
 The description is required and at most 255 characters, as `survey.post_survey_actions` defines it (Survey V001).
 
-### BR-004: The address is a complete http(s) address
+### BR-004: The address is a complete http(s) address or a site service
 
-Survey calls the address exactly as written, from the site's Survey container, so it must be an absolute `http` or `https` URL of at most 255 characters, the column's width. Unlike a report service (UC-048 BR-004), an action has no path form: nothing inside Survey answers one.
+Survey calls the address from the site's Survey container, so it must be one of two forms, at most 255 characters, the column's width. An absolute `http` or `https` URL is called exactly as written. An address beginning `{service:<name>}`, such as `{service:fhhs}/familyhistory/generate`, names a service the site runs, which each site maps to its own address in its Survey's configuration (umbrella UC-020 BR-010); the name and what may follow it are as for a report (UC-048 BR-004): lower-case letters, digits and hyphens, beginning with a letter, at most 63 characters, then nothing or a path beginning `/` without spaces. Both forms are stored and exported exactly as entered; Author never calls the address and never resolves a service name. An address that begins `{service:` but does not follow the form is refused with what is wrong with it (A2). Unlike a report service, an action has no path form: nothing inside Survey answers one.
 
 ### BR-005: Order is the order Survey calls them in
 
@@ -131,13 +131,13 @@ Every action has a method, `POST` unless the author chooses `GET` or `PUT` (Surv
 
 ### BR-010: Two placeholders, nothing else
 
-The address may contain `{respondentId}`, which the site replaces with the respondent's id, and, on an action that sends the External ID, `{externalId}`. Any other `{...}` in the address is refused. The address with its placeholders still has to be a complete `http(s)` address (BR-004).
+The address may contain `{respondentId}`, which the site replaces with the respondent's id, and, on an action that sends the External ID, `{externalId}`. Any other `{...}` in the address is refused. The address with its placeholders still has to be a complete `http(s)` address or a site service (BR-004); after a site service reference the placeholders stand in the path, and the reference itself is not a placeholder.
 
 ### BR-011: The External ID is sent only on request, and only over https
 
-An action sends the subject's External ID and department code only when its author turns that on; it is off for a new action and for an imported one that does not say. An action that sends it must have an `https` address (Survey UC-015 BR-002, Admin UC-018 BR-135). A site's credential for the action is never entered here: it is the site's configuration (Survey UC-015 BR-003).
+An action sends the subject's External ID and department code only when its author turns that on; it is off for a new action and for an imported one that does not say. An action that sends it must have an `https` address (Survey UC-015 BR-002, Admin UC-018 BR-135). An action that names a site service (BR-004) may send it: the address the name stands for is the site's configuration, which Author cannot see, so Author accepts it and the site's Survey refuses the call, before it is made, when the address it maps the name to is not `https` (Survey UC-015 BR-002). Refusing the reference here would force a host into the file and defeat the mapping; accepting a full `http` address would send the identifier in the clear wherever the file is applied. A site's credential for the action is never entered here: it is the site's configuration (Survey UC-015 BR-003).
 
 
 ## Notes / Known Gaps
 
-- The preview Survey Author runs beside it calls a survey's actions too, when a preview respondent finishes. An action whose address the authoring stack can reach is therefore called by a preview; an author previewing a survey whose action files documents elsewhere should expect that.
+- The preview Survey Author runs beside it calls a survey's actions too, when a preview respondent finishes. An action whose address the authoring stack can reach is therefore called by a preview; an author previewing a survey whose action files documents elsewhere should expect that. An action naming a site service is called by the preview only when the preview Survey maps that name (`elicit.services.<name>.url` on `author-survey`); otherwise the preview's delivery fails with the setting named, and nothing else is affected.

@@ -532,9 +532,14 @@ sees them, and the marks each report shows.}
 \begin{elicitnote}[The address is the site's]
 A report service is a small web application the site runs; the platform's installation manual
 describes what it is sent and what it must answer, in its custom reports chapters. The address
-you give is the one the site's Survey and Admin reach it at, so agree it with whoever runs the
-site, and export again when it changes: every apply replaces the site's list of report services
-with the one in the file. The name and description are what the respondent reads, and are
+takes one of three forms: a path starting with \val{/}, for a report built into Survey; a
+\term{site service}, \val{{service:<name>}} followed by a path, such as
+\val{{service:fhhs}/proband/report}, which names the service and leaves each site to say where
+it runs; or a full \val{http} or \val{https} address, used as written. Prefer a site service:
+the same file then works at every site, and only the service's name has to be agreed with whoever
+runs each one. The name is lower-case letters, digits and hyphens, starting with a letter. A full
+address is the one the site's Survey and Admin reach the service at, so export again when it
+changes: every apply replaces the site's list of report services with the one in the file. The name and description are what the respondent reads, and are
 translated with the rest of the survey.
 \end{elicitnote}
 
@@ -563,10 +568,11 @@ survey's actions on its \ui{Post-survey actions…} page, reached from the surve
 \screenshot{22-post-survey-actions}{The Post-survey actions page: what the site calls when a
 respondent finishes, in the order it calls them.}
 
-\ui{Add action…} asks for a name, a description, the method and the address. The address must
-be a full \val{http} or \val{https} address the site's Survey can reach, such as
-\val{http://fhhs:8080/familyhistory/generate}; unlike a report service, an action has no
-path form. The method is \val{POST} unless the service you are calling expects \val{GET} or
+\ui{Add action…} asks for a name, a description, the method and the address. The address is
+either a site service, such as \val{{service:fhhs}/familyhistory/generate}, which each site
+maps to wherever it runs the service, or a full \val{http} or \val{https} address the site's
+Survey can reach, such as \val{http://fhhs:8080/familyhistory/generate}; unlike a report
+service, an action has no path form. The method is \val{POST} unless the service you are calling expects \val{GET} or
 \val{PUT}. A \val{POST} or \val{PUT} sends the respondent's id in its body; a
 \val{GET} sends no body, so put the id in the address instead, with the placeholder
 \val{{respondentId}}:
@@ -592,7 +598,9 @@ wherever the address holds \val{{externalId}}:
 
 Because the External ID identifies a person, an action that sends it must use an \val{https}
 address; Author will not save one at \val{http}, and \val{{externalId}} is refused on an
-action that does not send it. Any credential the outside service requires is set up by whoever
+action that does not send it. An action that names a site service may send it: where that
+service runs is the site's to say, and the site's Survey will not make the call unless the
+address it has for the service is \val{https}. Any credential the outside service requires is set up by whoever
 runs the site, never here.
 
 Names and descriptions are notes for authors and for whoever runs the site, so they are not
@@ -601,7 +609,8 @@ translated. A new survey starts with no actions.
 \begin{elicitcaution}[Removing an action removes it at the site]
 A site applying the next export stops calling a removed action and deletes its record of
 which respondents the action was called for. The preview Survey calls actions too: a preview
-respondent who finishes triggers every action whose address the authoring stack can reach.
+respondent who finishes triggers every action whose address the authoring stack can reach,
+including a site service the preview Survey has been told where to find.
 \end{elicitcaution}
 
 \section{Translating a survey}

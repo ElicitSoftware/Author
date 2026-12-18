@@ -70,6 +70,15 @@
 1. Nothing is changed.
 2. Use case ends.
 
+### A6: The address is not a path, a site service or a full address
+
+**Trigger:** The entered address is empty, longer than 255 characters, or none of the three forms BR-004 allows (step 4)  
+**Flow:**
+
+1. The system refuses and marks the address field. For an address that begins `{service:` it says whether the service name or what follows the reference is wrong; otherwise it names the three forms.
+2. The author corrects the address.
+3. Use case continues at step 3.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -94,9 +103,9 @@ A row is the built-in report when its address is the built-in service's path. No
 
 The name heads the report's card and the description is shown with it, so both are required, at most 255 characters, translatable (UC-043), and the name is unique within the survey. The address is never translated.
 
-### BR-004: The address is a path or an absolute URL
+### BR-004: The address is a path, a site service or an absolute URL
 
-A path starting with `/` names a service inside the site's Survey module and is resolved against the site's own Survey address when the report is requested (Survey UC-005, Admin UC-005 BR-023), so one file serves every site. An absolute `http` or `https` URL names a service outside Survey, such as a site-specific report, and is carried verbatim. Anything else is refused.
+A path starting with `/` names a service inside the site's Survey module and is resolved against the site's own Survey address when the report is requested (Survey UC-005, Admin UC-005 BR-023), so one file serves every site. An address beginning `{service:<name>}` names a service the site runs, such as `{service:fhhs}/proband/report`, which each site maps to its own address in the configuration of the modules that call it (umbrella UC-020 BR-010), so one file serves every site without carrying a host. The name is lower-case letters, digits and hyphens, beginning with a letter, at most 63 characters; the reference stands only at the start, and what follows it is empty or a path beginning `/` without spaces. An absolute `http` or `https` URL names a service outside Survey, such as a site-specific report, and is carried verbatim. Every form is stored and exported exactly as entered: Author never calls the address and never resolves a service name. Anything else is refused (A6), and an address that begins `{service:` but does not follow the form is refused with what is wrong with it, the name or what follows it.
 
 ### BR-005: Order is the order on the page
 

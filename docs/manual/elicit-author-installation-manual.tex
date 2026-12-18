@@ -443,6 +443,12 @@ before deleting it, should one exist. \\
 \addlinespace
 \optlit{ELICIT\_SERVICE\_TOKEN} & The same value Author is given
 (Section~\ref{sec:servicetoken}). \\
+\addlinespace
+\optlit{elicit.services.\textless{}name\textgreater{}.url} & Optional. A survey's report and
+post-survey action addresses may name a site service, \val{{service:<name>}/...}, which each
+site maps to where it runs the service. The preview calls a survey's post-survey actions when a
+preview respondent finishes, so map here each service the preview should reach; an unmapped one
+is not called, and that preview's delivery fails naming this setting. \\
 \end{plaintable}
 
 The preview connects as \val{survey_user} and migrates as \val{elicit_owner}, with the same
