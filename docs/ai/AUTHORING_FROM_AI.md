@@ -227,6 +227,58 @@ Notes on individual fields:
   reporting names, so write it explicitly.
 - The file carries no `sample` field for questions.
 
+### `placeholder` and `default_value`
+
+These two `questions` fields sit side by side (fields 13 and 14) and do opposite
+jobs. Mixing them up is the commonest mistake in a drafted survey.
+
+- **`placeholder` is an example. It is never an answer.** The respondent sees it
+  as faint text in the empty field, it disappears as soon as they type, and the
+  field is still empty: nothing is saved, and a required question showing only its
+  placeholder fails validation. Use it for a short example or the shape of an
+  answer: `e.g. Ann Arbor`, `name@example.org`, `Choose a state`.
+- **`default_value` is an answer.** The field starts filled with it, and it is
+  saved as the respondent's answer unless they change it. A required question with
+  a default is already answered. Use it only when the value is the right answer
+  for most respondents, or a sensible starting point: a country most of them live
+  in, a quantity that is usually `1`.
+
+Choosing between them:
+
+- A value you invented to show what an answer looks like goes in `placeholder`.
+  Never put an example in `default_value`: a respondent who clicks past it has
+  "answered" with your example, and nobody can tell that from a real answer.
+- A value the respondent should be able to accept without typing goes in
+  `default_value`. Never put it in `placeholder` and expect it to be saved.
+- When in doubt, leave both empty. Most questions need neither, and a question a
+  respondent must think about (a name, a date of birth, a diagnosis, consent)
+  should not have a default.
+- Neither is the place for instructions or for a repeat of the question. Longer
+  help goes in `tool_tip`.
+
+A `placeholder` is free text of at most 255 characters. It shows on the typed
+fields (`TEXT`, `TEXTAREA`, `EMAIL`, `PASSWORD`, `INTEGER`, `DOUBLE`), where it is
+an example answer, and on `COMBOBOX`, `MULTI_SELECT`, `DATE_PICKER` and
+`TIME_PICKER`, where it is a prompt such as `Choose one`. `CHECKBOX`, `RADIO`,
+`CHECKBOX_GROUP`, `DATE_TIME_PICKER`, `HTML` and `MODAL` show none, so leave it
+empty there.
+
+A `default_value` is written exactly as the answer is stored, so its form depends
+on the question type. A value in the wrong form is not corrected:
+
+| Type | Write `default_value` as |
+| --- | --- |
+| `TEXT`, `TEXTAREA`, `EMAIL` | the text itself, and one the question's `mask` and length limits allow |
+| `INTEGER` | a whole number, `3` |
+| `DOUBLE` | a number, `2.5` |
+| `CHECKBOX` | `true` to start checked; leave empty for unchecked |
+| `COMBOBOX`, `RADIO` | the `coded_value` of one item of the question's answer list, not its `display_text` |
+| `MULTI_SELECT`, `CHECKBOX_GROUP` | the `coded_value`s of the chosen items joined by commas with no spaces, `2,5` |
+| `DATE_PICKER` | `YYYY-MM-DD` |
+| `DATE_TIME_PICKER` | `YYYY-MM-DDTHH:MM` |
+| `TIME_PICKER` | `HH:MM`, 24-hour |
+| `PASSWORD`, `HTML`, `MODAL` | leave empty |
+
 ### `display_key`
 
 `steps_sections.display_key` is a 34-character address, and it is the one derived
