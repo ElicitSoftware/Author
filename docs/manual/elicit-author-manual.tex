@@ -790,20 +790,24 @@ everyone an author administrator added.}
 Nobody has to be added by hand. A person who signs in holding an Author role is added the first
 time they do, with the name and email address the identity provider sends. A person who signs in
 with neither role is not added. Add someone yourself with \ui{Add user} when you want to make
-them an author before they have ever signed in.
+them an author before they have ever signed in; you can give their name and email address then.
 
 Choose a user to open their page.
 
-\screenshot{27-access-user}{A user's page: whether they are active, the roles assigned here where
-the site keeps roles in Author, and the surveys they are an author of.}
+\screenshot{27-access-user}{A user's page: their name and email address, whether they are active,
+the roles assigned here where the site keeps roles in Author, and the surveys they are an author
+of.}
 
 \begin{itemize}
   \item \ui{Username} is the name the identity provider signs the person in with, exactly, capitals
         included. You set it when you add the user and it never changes afterwards, because roles
         and survey access hang on it. \ui{System}, \ui{Authorization} shows the name a signed-in
         person has, as \ui{User}.
-  \item \ui{Name} and \ui{Email} come from the identity provider at each sign-in and cannot be
-        edited here.
+  \item \ui{First name}, \ui{Last name} and \ui{Email} are optional. What you enter is kept. A
+        sign-in fills in only what is empty, from what the identity provider sends, so clear a
+        field to take the identity provider's value at the person's next sign-in. Where the
+        identity provider sends none, as behind a sign-in service that passes only a username,
+        this is where they are entered.
   \item \ui{Active}: an inactive user keeps everything recorded about them but receives no role
         assigned here. Signing in never makes a user active again.
   \item \ui{Roles}: shown only where the site keeps roles in Author. Tick \val{elicit_author},

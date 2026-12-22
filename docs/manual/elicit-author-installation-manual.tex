@@ -387,7 +387,8 @@ setting for web origins.
 \paragraph{Names and email.} The name and email address shown under \ui{Access} > \ui{Users}
 come from the \val{given_name}, \val{family_name} and \val{email} claims. On Entra, add them to
 the token as optional claims; without them the users are listed by username alone, and nothing
-else changes.
+else changes. The claims fill only what is empty: an author administrator can enter or correct
+all three on a user's page, and what is entered there is kept.
 
 \begin{elicitcmd}
 # Entra ID, roles kept in Author

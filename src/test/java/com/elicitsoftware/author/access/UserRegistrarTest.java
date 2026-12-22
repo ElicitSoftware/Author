@@ -40,6 +40,9 @@ class UserRegistrarTest extends QuarkusBrowserlessTest {
     @Inject
     UserRegistrationInitializer initializer;
 
+    @Inject
+    AccessAdminService access;
+
     /** UC-055 A1: an unknown person is added as active, with what the provider sent. */
     @Test
     void firstSignInAddsTheUser() {
@@ -54,9 +57,9 @@ class UserRegistrarTest extends QuarkusBrowserlessTest {
         assertNotNull(user.lastSeenAt);
     }
 
-    /** UC-055 A2 / BR-004: a later sign-in refreshes the user and keeps what the provider omits. */
+    /** UC-055 A2 / BR-004: a later sign-in keeps what is stored, whatever the provider sends. */
     @Test
-    void laterSignInKeepsWhatTheProviderOmits() {
+    void laterSignInKeepsWhatIsStored() {
         registrar.recordSignIn("registrar.again", "Grace", "Hopper", "grace@example.org");
         Long id = AuthorUsers.find("registrar.again").id;
         registrar.recordSignIn("registrar.again", null, " ", "g.hopper@example.org");
@@ -64,7 +67,25 @@ class UserRegistrarTest extends QuarkusBrowserlessTest {
         assertEquals(id, user.id, "one username names one user");
         assertEquals("Grace", user.firstName);
         assertEquals("Hopper", user.lastName);
-        assertEquals("g.hopper@example.org", user.email);
+        assertEquals("grace@example.org", user.email, "a stored value is not replaced");
+    }
+
+    /** UC-055 A2 / BR-007: a sign-in fills only what is empty, so what an administrator typed stays. */
+    @Test
+    void signInFillsOnlyWhatIsEmpty() {
+        AuthorUsers.remove("registrar.typed");
+        long id = access.add("registrar.typed", "Katherine", null, null);
+        registrar.recordSignIn("registrar.typed", "Kathy", "Johnson", "kj@example.org");
+        AuthorUser user = AuthorUsers.find("registrar.typed");
+        assertEquals("Katherine", user.firstName, "the administrator's value wins");
+        assertEquals("Johnson", user.lastName);
+        assertEquals("kj@example.org", user.email);
+
+        access.describe(id, " ", "Johnson", "kj@example.org");
+        registrar.recordSignIn("registrar.typed", "Kathy", "Jones", null);
+        user = AuthorUsers.find("registrar.typed");
+        assertEquals("Kathy", user.firstName, "a cleared field is the provider's again");
+        assertEquals("Johnson", user.lastName);
     }
 
     /** UC-055 step 6: a user added beforehand gets a last-seen time at the first sign-in. */

@@ -326,8 +326,11 @@ async function captureAccess(browser) {
     await goto(`${BASE}/access/users`);
     await page.getByRole('gridcell', { name: USER, exact: true }).first().click();
     await page.waitForURL(/\/access\/user\/\d+/);
+    // The page is taller than the other figures' window: name, email, roles and surveys (UC-055 A8).
+    await page.setViewportSize({ width: 1440, height: 1120 });
     await pause(1500);
     await shot('27-access-user');
+    await page.setViewportSize({ width: 1440, height: 900 });
   });
 
   await attempt('28-survey-access', async () => {

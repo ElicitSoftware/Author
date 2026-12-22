@@ -31,6 +31,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -67,8 +68,10 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
 
     final H3 title = new H3();
     final TextField username = new TextField();
-    final TextField name = new TextField();
-    final TextField email = new TextField();
+    final Paragraph detailsInfo = new Paragraph();
+    final TextField firstName = new TextField();
+    final TextField lastName = new TextField();
+    final EmailField email = new EmailField();
     final Checkbox active = new Checkbox();
     final CheckboxGroup<String> roles = new CheckboxGroup<>();
     final VerticalLayout roleSection = new VerticalLayout();
@@ -90,11 +93,18 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         username.setMaxLength(AccessAdminService.USERNAME_MAX_LENGTH);
         username.setRequiredIndicatorVisible(true);
         username.setWidth("28em");
-        name.setLabel(getTranslation("accessUserView.name"));
-        name.setReadOnly(true);
-        name.setWidth("28em");
+        // UC-055 BR-007: optional, and what is typed here is kept over what the provider sends.
+        detailsInfo.setText(getTranslation("accessUserView.details.info"));
+        firstName.setLabel(getTranslation("accessUserView.firstName"));
+        firstName.setMaxLength(AccessAdminService.DETAIL_MAX_LENGTH);
+        firstName.setWidth("28em");
+        lastName.setLabel(getTranslation("accessUserView.lastName"));
+        lastName.setMaxLength(AccessAdminService.DETAIL_MAX_LENGTH);
+        lastName.setWidth("28em");
         email.setLabel(getTranslation("accessUserView.email"));
-        email.setReadOnly(true);
+        email.setMaxLength(AccessAdminService.DETAIL_MAX_LENGTH);
+        email.setI18n(new EmailField.EmailFieldI18n()
+                .setPatternErrorMessage(getTranslation("accessUserView.email.invalid")));
         email.setWidth("28em");
         active.setLabel(getTranslation("accessUserView.active"));
         active.setHelperText(getTranslation("accessUserView.active.helper"));
@@ -121,7 +131,7 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         cancel.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         cancel.addClickListener(e -> backToList());
 
-        add(title, username, name, email, active, roleSection, rolesElsewhere, surveys,
+        add(title, username, detailsInfo, firstName, lastName, email, active, roleSection, rolesElsewhere, surveys,
                 new HorizontalLayout(save, cancel));
     }
 
@@ -138,8 +148,6 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         if (id.isEmpty()) {
             userId = null;
             title.setText(getTranslation("accessUserView.title.new"));
-            name.setVisible(false);
-            email.setVisible(false);
             active.setValue(true);
             return;
         }
@@ -156,7 +164,8 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         username.setValue(user.username());
         username.setReadOnly(true);
         username.setHelperText(null);
-        name.setValue(user.name());
+        firstName.setValue(user.firstName() == null ? "" : user.firstName());
+        lastName.setValue(user.lastName() == null ? "" : user.lastName());
         email.setValue(user.email() == null ? "" : user.email());
         active.setValue(user.active());
         roles.setValue(user.roles());
@@ -174,16 +183,37 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
 
     void save() {
         username.setInvalid(false);
+        firstName.setInvalid(false);
+        lastName.setInvalid(false);
+        if (email.isInvalid()) {
+            // Not an email address: the field says so, and nothing is stored.
+            email.focus();
+            return;
+        }
         try {
-            long id = userId != null ? userId : access.add(username.getValue());
+            long id;
+            if (userId != null) {
+                id = userId;
+                access.describe(id, firstName.getValue(), lastName.getValue(), email.getValue());
+            } else {
+                id = access.add(username.getValue(), firstName.getValue(), lastName.getValue(), email.getValue());
+            }
             userId = id;
             access.update(id, active.getValue(), roles.getValue());
             // UC-054 A4: the surveys this user is granted on.
             access.setSurveys(id, surveys.getValue().stream().map(SurveyRow::surveyKey).collect(Collectors.toSet()));
         } catch (AuthoringException e) {
-            if ("username".equals(e.field())) {
-                username.setInvalid(true);
-                username.setErrorMessage(e.getMessage());
+            if (e.field() != null) {
+                switch (e.field()) {
+                    case "username" -> mark(username, e.getMessage());
+                    case "firstName" -> mark(firstName, e.getMessage());
+                    case "lastName" -> mark(lastName, e.getMessage());
+                    case "email" -> {
+                        email.setInvalid(true);
+                        email.setErrorMessage(e.getMessage());
+                    }
+                    default -> { }
+                }
             }
             Notification.show(e.getMessage(), 6000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
@@ -191,6 +221,11 @@ public class AccessUserView extends VerticalLayout implements BeforeEnterObserve
         }
         Notification.show(getTranslation("accessUserView.saved")).addThemeVariants(NotificationVariant.LUMO_SUCCESS);
         backToList();
+    }
+
+    private static void mark(TextField field, String message) {
+        field.setInvalid(true);
+        field.setErrorMessage(message);
     }
 
     private void backToList() {
