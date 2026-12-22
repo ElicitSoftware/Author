@@ -1316,8 +1316,11 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `accessUserView.title.edit` | Edit user | User page · heading when editing | 30 |  |
 | `accessUserView.username` | Username | User page · field label | 20 |  |
 | `accessUserView.username.helper` | The name the identity provider signs this person in with, exactly, capitals included. System > Authorization shows it as User. | User page · helper text under the username field; System > Authorization is a navigation path, User is the label on that page | 160 |  |
-| `accessUserView.name` | Name | User page · read-only field label (a person's name) | 20 |  |
-| `accessUserView.email` | Email | User page · read-only field label | 20 |  |
+| `accessUserView.details.info` | Name and email are optional. What you enter here is kept; a sign-in fills in only what is left empty, from what the identity provider sends. | User page · explanation above the name and email fields | 200 |  |
+| `accessUserView.firstName` | First name | User page · field label (a person's given name) | 20 |  |
+| `accessUserView.lastName` | Last name | User page · field label (a person's family name) | 20 |  |
+| `accessUserView.email` | Email | User page · field label | 20 |  |
+| `accessUserView.email.invalid` | Enter an email address, or leave this empty. | User page · error under the email field | 70 |  |
 | `accessUserView.active` | Active | User page · checkbox label | 15 |  |
 | `accessUserView.active.helper` | An inactive user receives no role assigned here. | User page · helper text under the Active checkbox | 80 |  |
 | `accessUserView.roles.heading` | Roles assigned here | User page · section heading | 30 |  |
@@ -1344,6 +1347,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.access.usernameRequired` | Enter a username. | User page · error | 40 |  |
 | `error.access.usernameTooLong` | A username has at most {0} characters. | User page · error | 60 | params: {0} = number |
 | `error.access.usernameTaken` | A user named {0} already exists. | User page · error | 60 | params: {0} = username |
+| `error.access.detailTooLong` | A name or an email address has at most {0} characters. | User page · error | 80 | params: {0} = number |
 | `error.access.userGone` | That user no longer exists. | User page · error | 50 |  |
 | `error.access.surveyGone` | That survey no longer exists. | Survey access page and User page · error | 50 |  |
 | `error.access.notAuthor` | Authoring requires the elicit_author role. | Error message · an authoring action was tried without the authoring role; elicit_author is a role name and stays as it is | 80 |  |
@@ -2608,8 +2612,11 @@ accessUserView.title.new=Add user
 accessUserView.title.edit=Edit user
 accessUserView.username=Username
 accessUserView.username.helper=The name the identity provider signs this person in with, exactly, capitals included. System > Authorization shows it as User.
-accessUserView.name=Name
+accessUserView.details.info=Name and email are optional. What you enter here is kept; a sign-in fills in only what is left empty, from what the identity provider sends.
+accessUserView.firstName=First name
+accessUserView.lastName=Last name
 accessUserView.email=Email
+accessUserView.email.invalid=Enter an email address, or leave this empty.
 accessUserView.active=Active
 accessUserView.active.helper=An inactive user receives no role assigned here.
 accessUserView.roles.heading=Roles assigned here
@@ -2636,6 +2643,7 @@ accessSurveysView.saved=Authors saved
 error.access.usernameRequired=Enter a username.
 error.access.usernameTooLong=A username has at most {0} characters.
 error.access.usernameTaken=A user named {0} already exists.
+error.access.detailTooLong=A name or an email address has at most {0} characters.
 error.access.userGone=That user no longer exists.
 error.access.surveyGone=That survey no longer exists.
 error.access.notAuthor=Authoring requires the elicit_author role.

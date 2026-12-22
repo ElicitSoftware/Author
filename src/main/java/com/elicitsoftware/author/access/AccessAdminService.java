@@ -38,7 +38,7 @@ import java.util.UUID;
 
 /**
  * What an author administrator does with the users Author knows (UC-055) and the roles assigned
- * to them in Author (UC-056): list, add, deactivate, and choose roles. The counterpart of the
+ * to them in Author (UC-056): list, add, name, deactivate, and choose roles. The counterpart of the
  * Admin console's user and role services over {@code author.users} and {@code author.user_roles}.
  * It also keeps the survey grants an author administrator gives and removes (UC-054), reading
  * {@code survey.surveys} itself: it never goes through the authoring services, so it shows every
@@ -50,14 +50,17 @@ public class AccessAdminService {
     /** The longest username {@code author.users} holds. */
     public static final int USERNAME_MAX_LENGTH = 255;
 
+    /** The longest first name, last name or email address {@code author.users} holds. */
+    public static final int DETAIL_MAX_LENGTH = 255;
+
     /**
      * A user as the access screens show one.
      *
      * @param id         the user's id
      * @param username   the identity provider's principal name
-     * @param firstName  the given name the provider last sent, or {@code null}
-     * @param lastName   the family name the provider last sent, or {@code null}
-     * @param email      the email address the provider last sent, or {@code null}
+     * @param firstName  the given name, or {@code null}
+     * @param lastName   the family name, or {@code null}
+     * @param email      the email address, or {@code null}
      * @param active     whether the user receives locally assigned roles
      * @param lastSeenAt when the user last opened a session, or {@code null} before the first
      * @param roles      the roles assigned in Author, sorted
@@ -123,7 +126,8 @@ public class AccessAdminService {
     }
 
     /**
-     * Adds a user ahead of their first sign-in (UC-055 steps 3 and 4), active and with no role.
+     * Adds a user ahead of their first sign-in (UC-055 steps 3 and 4), active, with no role and
+     * with no name or email address.
      *
      * @param username the name the identity provider will sign the person in with, kept exactly
      *                 as given but for surrounding spaces (UC-056 BR-003)
@@ -132,6 +136,23 @@ public class AccessAdminService {
      */
     @Transactional
     public long add(String username) {
+        return add(username, null, null, null);
+    }
+
+    /**
+     * Adds a user ahead of their first sign-in (UC-055 steps 3 and 4), active and with no role.
+     *
+     * @param username  the name the identity provider will sign the person in with, kept exactly
+     *                  as given but for surrounding spaces (UC-056 BR-003)
+     * @param firstName the given name; blank or {@code null} for none
+     * @param lastName  the family name; blank or {@code null} for none
+     * @param email     the email address; blank or {@code null} for none
+     * @return the new user's id
+     * @throws AuthoringException when the username is missing, too long (UC-055 A6) or taken
+     *                            (A3), or a name or the email address is too long (A9)
+     */
+    @Transactional
+    public long add(String username, String firstName, String lastName, String email) {
         String name = username == null ? "" : username.strip();
         if (name.isEmpty()) {
             throw new AuthoringException(Translations.get("error.access.usernameRequired"), "username");
@@ -145,8 +166,47 @@ public class AccessAdminService {
         }
         AuthorUser user = new AuthorUser();
         user.username = name;
+        user.firstName = detail(firstName, "firstName");
+        user.lastName = detail(lastName, "lastName");
+        user.email = detail(email, "email");
         user.persistAndFlush();
         return user.id;
+    }
+
+    /**
+     * Stores a user's name and email address as the author administrator gave them (UC-055 A8),
+     * in either authorization mode. A value left blank is stored as none, which the user's next
+     * sign-in fills from the identity provider (BR-007).
+     *
+     * @param id        the user's id
+     * @param firstName the given name; blank or {@code null} for none
+     * @param lastName  the family name; blank or {@code null} for none
+     * @param email     the email address; blank or {@code null} for none
+     * @throws AuthoringException when the user is gone, or a value is too long (UC-055 A9);
+     *                            nothing is stored then
+     */
+    @Transactional
+    public void describe(long id, String firstName, String lastName, String email) {
+        AuthorUser user = AuthorUser.findById(id);
+        if (user == null) {
+            throw new AuthoringException(Translations.get("error.access.userGone"));
+        }
+        String first = detail(firstName, "firstName");
+        String last = detail(lastName, "lastName");
+        String mail = detail(email, "email");
+        user.firstName = first;
+        user.lastName = last;
+        user.email = mail;
+    }
+
+    /** A name or email address as it is stored: stripped, {@code null} when blank, at most 255. */
+    private static String detail(String value, String field) {
+        String stripped = value == null ? "" : value.strip();
+        if (stripped.length() > DETAIL_MAX_LENGTH) {
+            throw new AuthoringException(Translations.get("error.access.detailTooLong",
+                    String.valueOf(DETAIL_MAX_LENGTH)), field);
+        }
+        return stripped.isEmpty() ? null : stripped;
     }
 
     /**
