@@ -441,9 +441,9 @@ signs in, or added beforehand by an author administrator.
 |--------------|-----------------------------------------------------------------------------|-----------|------------------|-----------------------------------|
 | id           | Surrogate primary key                                                       | Long      | 19               | Primary Key, Identity             |
 | username     | The identity provider's principal name, as recorded in `published_by`       | String    | 255              | Not Null, Unique                  |
-| first_name   | Given name, from the provider when it sends one                             | String    | 255              | Optional                          |
-| last_name    | Family name, from the provider when it sends one                            | String    | 255              | Optional                          |
-| email        | Email address, from the provider when it sends one                          | String    | 255              | Optional                          |
+| first_name   | Given name: an author administrator's, or the provider's where none is set  | String    | 255              | Optional                          |
+| last_name    | Family name: an author administrator's, or the provider's where none is set | String    | 255              | Optional                          |
+| email        | Email address: an author administrator's, or the provider's where none is set | String    | 255              | Optional                          |
 | active       | Whether the user receives locally assigned roles (UC-056 BR-004)            | Boolean   | -                | Not Null, Default: true           |
 | created_at   | When the user was recorded                                                  | DateTime  | -                | Not Null, Default: now            |
 | last_seen_at | When the user last opened a session; empty until the first sign-in          | DateTime  | -                | Optional                          |
