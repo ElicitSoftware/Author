@@ -12,9 +12,12 @@ package com.elicitsoftware.author.flow.translations;
  */
 
 import com.elicitsoftware.author.flow.SurveyEditorView;
+import com.elicitsoftware.author.survey.ListService;
+import com.elicitsoftware.author.survey.ListService.OptionDraft;
 import com.elicitsoftware.author.survey.SurveyService;
 import com.elicitsoftware.author.survey.TranslationHandoff;
 import com.elicitsoftware.author.survey.TranslationService.Status;
+import com.elicitsoftware.model.SelectGroup;
 import com.elicitsoftware.model.Survey;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -33,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -52,6 +56,9 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Inject
     TranslationHandoff handoff;
+
+    @Inject
+    ListService lists;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -120,6 +127,35 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
         assertTrue(view.grid.getGenericDataView().getItems().count() > 0, "UC-043 step 3");
         assertTrue(suggestionFor(view, "es-419").contains("Spanish"),
                 "named, not just tagged: " + suggestionFor(view, "es-419"));
+    }
+
+    /**
+     * UC-043 step 3, #210: every string is listed however many there are. The grid renders all of
+     * its rows at once and Vaadin refuses a fetch of more than ten pages, so past 500 rows the page
+     * has to be as large as the list. A browserless test makes no client fetch; what it can hold is
+     * that one page covers every row.
+     */
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    void aSurveyWithMoreThan500StringsIsListedInOnePage() {
+        Survey s = survey("es-419");
+        SelectGroup list = new SelectGroup();
+        list.name = "Long list";
+        list.dataType = "Text";
+        lists.create(s.id, list, IntStream.rangeClosed(1, 520)
+                .mapToObj(i -> new OptionDraft(null, "Option " + i, "O" + i)).toList());
+
+        TranslationsView view = open(s);
+
+        int rows = (int) view.grid.getGenericDataView().getItems().count();
+        assertTrue(rows > 500, "the fixture is past Vaadin's ten default pages: " + rows);
+        assertTrue(view.grid.getPageSize() >= rows,
+                "one page holds all " + rows + " rows, but the page size is " + view.grid.getPageSize());
+
+        test(view.onlyOutstanding).click();
+        int outstanding = (int) view.grid.getGenericDataView().getItems().count();
+        assertTrue(view.grid.getPageSize() >= outstanding, "and still does when the list is filtered");
     }
 
     @Test
