@@ -95,6 +95,9 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
     ConfirmDialog withdrawConfirm;
     final Checkbox onlyOutstanding = new Checkbox();
     final Span counts = new Span();
+    /** Vaadin's own default page size for a grid. */
+    private static final int DEFAULT_PAGE_SIZE = 50;
+
     final Grid<Row> grid = new Grid<>();
     final Button request = new Button();
     /**
@@ -428,7 +431,7 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         if (tag == null) {
             rows = new ArrayList<>();
             counts.setText(getTranslation("translationsView.noLanguages"));
-            grid.setItems(rows);
+            show(rows);
             // Hidden rather than disabled: Aura renders a disabled primary button at full opacity,
             // so it would read as a live control that silently does nothing.
             request.setVisible(false);
@@ -443,9 +446,19 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         TranslationService.Counts c = translations.counts(survey.id, tag);
         counts.setText(getTranslation("translationsView.counts",
                 String.valueOf(c.translated()), String.valueOf(c.missing()), String.valueOf(c.stale())));
-        grid.setItems(onlyOutstanding.getValue()
+        show(onlyOutstanding.getValue()
                 ? rows.stream().filter(r -> r.status() != Status.TRANSLATED).toList()
                 : rows);
+    }
+
+    /**
+     * Hands the grid its rows. Every row is rendered at once ({@code setAllRowsVisible}), and Vaadin
+     * refuses a request for more than ten pages in one go, so at the default page size of 50 a
+     * survey with more than 500 strings failed to list. The page grows to hold them all.
+     */
+    private void show(List<Row> items) {
+        grid.setPageSize(Math.max(DEFAULT_PAGE_SIZE, items.size()));
+        grid.setItems(items);
     }
 
     private void save(Row row, String value) {
