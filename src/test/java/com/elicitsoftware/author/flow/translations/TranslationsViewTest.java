@@ -16,6 +16,7 @@ import com.elicitsoftware.author.survey.ListService;
 import com.elicitsoftware.author.survey.ListService.OptionDraft;
 import com.elicitsoftware.author.survey.SurveyService;
 import com.elicitsoftware.author.survey.TranslationHandoff;
+import com.elicitsoftware.author.survey.TranslationService.Row;
 import com.elicitsoftware.author.survey.TranslationService.Status;
 import com.elicitsoftware.model.SelectGroup;
 import com.elicitsoftware.model.Survey;
@@ -33,6 +34,7 @@ import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -129,33 +131,145 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
                 "named, not just tagged: " + suggestionFor(view, "es-419"));
     }
 
-    /**
-     * UC-043 step 3, #210: every string is listed however many there are. The grid renders all of
-     * its rows at once and Vaadin refuses a fetch of more than ten pages, so past 500 rows the page
-     * has to be as large as the list. A browserless test makes no client fetch; what it can hold is
-     * that one page covers every row.
-     */
-    @Test
-    @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
-    void aSurveyWithMoreThan500StringsIsListedInOnePage() {
+    /** A survey past 500 strings, which is where one page of everything stopped listing (#210). */
+    private Survey longSurvey() {
         Survey s = survey("es-419");
         SelectGroup list = new SelectGroup();
         list.name = "Long list";
         list.dataType = "Text";
         lists.create(s.id, list, IntStream.rangeClosed(1, 520)
                 .mapToObj(i -> new OptionDraft(null, "Option " + i, "O" + i)).toList());
+        return s;
+    }
 
-        TranslationsView view = open(s);
+    private List<Row> pageOf(TranslationsView view) {
+        return view.grid.getGenericDataView().getItems().toList();
+    }
 
-        int rows = (int) view.grid.getGenericDataView().getItems().count();
-        assertTrue(rows > 500, "the fixture is past Vaadin's ten default pages: " + rows);
-        assertTrue(view.grid.getPageSize() >= rows,
-                "one page holds all " + rows + " rows, but the page size is " + view.grid.getPageSize());
+    private String range(TranslationsView view, int from, int to, int total) {
+        return view.getTranslation("translationsView.pager.range",
+                String.valueOf(from), String.valueOf(to), String.valueOf(total));
+    }
 
+    /** UC-043 BR-009: the page opens on the first 50 strings and offers 25, 50 and 100. */
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    void theListOpensOnAPageOfFifty() {
+        TranslationsView view = open(longSurvey());
+
+        int total = view.rows.size();
+        assertTrue(total > 500, "the fixture is past Vaadin's ten default pages: " + total);
+        assertEquals(List.of(25, 50, 100), view.pageSize.getListDataView().getItems().toList());
+        assertEquals(50, view.pageSize.getValue());
+        assertEquals(view.rows.subList(0, 50), pageOf(view));
+        assertEquals(range(view, 1, 50, total), view.range.getText());
+        assertTrue(view.pager.isVisible());
+        assertFalse(view.first.isEnabled(), "nothing before the first page");
+        assertFalse(view.previous.isEnabled());
+        assertTrue(view.next.isEnabled());
+        assertTrue(view.last.isEnabled());
+    }
+
+    /** UC-043 BR-009, step 3: every string is reachable, however many there are. */
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    void everyStringIsReachedByPaging() {
+        TranslationsView view = open(longSurvey());
+        int total = view.rows.size();
+
+        List<Row> seen = new ArrayList<>(pageOf(view));
+        while (view.next.isEnabled()) {
+            test(view.next).click();
+            seen.addAll(pageOf(view));
+        }
+        assertEquals(view.rows, seen, "the pages are the whole list, in order, each string once");
+        assertEquals((total - 1) / 50, view.page);
+        assertEquals(range(view, view.page * 50 + 1, total, total), view.range.getText());
+        assertFalse(view.last.isEnabled(), "nothing after the last page");
+
+        test(view.previous).click();
+        assertEquals(50, pageOf(view).size());
+        test(view.first).click();
+        assertEquals(0, view.page);
+        test(view.last).click();
+        assertEquals((total - 1) / 50, view.page);
+        assertEquals(view.rows.get(total - 1), pageOf(view).getLast());
+    }
+
+    /** UC-043 BR-009: another page size or filter starts again at the first page. */
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    void aNewPageSizeOrFilterReturnsToTheFirstPage() {
+        TranslationsView view = open(longSurvey());
+        int total = view.rows.size();
+
+        test(view.next).click();
+        view.pageSize.setValue(25);
+        assertEquals(0, view.page);
+        assertEquals(view.rows.subList(0, 25), pageOf(view));
+        assertEquals(range(view, 1, 25, total), view.range.getText());
+
+        test(view.next).click();
+        view.pageSize.setValue(100);
+        assertEquals(0, view.page);
+        assertEquals(view.rows.subList(0, 100), pageOf(view));
+
+        test(view.next).click();
         test(view.onlyOutstanding).click();
-        int outstanding = (int) view.grid.getGenericDataView().getItems().count();
-        assertTrue(view.grid.getPageSize() >= outstanding, "and still does when the list is filtered");
+        assertEquals(0, view.page, "the filter changed what is listed");
+        assertEquals(100, pageOf(view).size());
+    }
+
+    /** UC-043 BR-009: a save reloads the list and leaves the author on the page being worked on. */
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    void savingATranslationKeepsThePage() {
+        TranslationsView view = open(longSurvey());
+        test(view.next).click();
+        Row row = pageOf(view).get(3);
+
+        view.save(row, "ES: " + row.baseText());
+
+        assertEquals(1, view.page);
+        Row saved = pageOf(view).get(3);
+        assertEquals(row.targetKey(), saved.targetKey());
+        assertEquals(Status.TRANSLATED, saved.status());
+        assertEquals(range(view, 51, 100, view.rows.size()), view.range.getText());
+    }
+
+    /** UC-043 BR-009: a page the filtered list no longer reaches gives way to the last one. */
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    void aPageThatEmptiesGivesWayToTheLastOne() {
+        TranslationsView view = open(longSurvey());
+        test(view.onlyOutstanding).click();
+        view.pageSize.setValue(100);
+        test(view.last).click();
+        int lastPage = view.page;
+        assertTrue(lastPage > 0);
+
+        for (Row row : pageOf(view)) {
+            view.save(row, "ES: " + row.baseText());
+        }
+
+        assertEquals(lastPage - 1, view.page);
+        assertEquals(100, pageOf(view).size());
+        assertFalse(view.next.isEnabled());
+    }
+
+    /** UC-043 A4, BR-009: with no language chosen there is nothing to page through. */
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    void thePagerIsHiddenUntilALanguageIsChosen() {
+        TranslationsView view = open(survey(null));
+
+        assertFalse(view.pager.isVisible());
     }
 
     @Test
