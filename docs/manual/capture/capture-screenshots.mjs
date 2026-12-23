@@ -47,6 +47,7 @@ const FIGURES = [
   '16-reporting', '17-assign-tag', '18-export', '19-guide', '20-ai-draft', '21-reports',
   '22-post-survey-actions', '23-delete-survey', '24-translations', '25-preview',
   '26-access-users', '27-access-user', '28-survey-access', '29-survey-authors',
+  '30-translations-pager',
 ];
 
 const captured = new Set();
@@ -559,7 +560,8 @@ async function main() {
   // 24 — the Translations page, every respondent string beside its translation (UC-043). The
   // walked survey publishes no language, and the page lists nothing until one is chosen, so the
   // figure publishes Spanish for the shot and withdraws it again (UC-044 A2): the survey is left
-  // as it was found. The pager (BR-009) sits under the grid, below what the figure shows.
+  // as it was found.
+  // 30 — the same page scrolled to the foot of the grid, where the pager is (UC-043 BR-009).
   await attempt('24-translations', async () => {
     await goto(surveyUrl.replace(/\/$/, '') + '/translations');
     const withdraw = page.getByRole('button', { name: 'Withdraw', exact: true });
@@ -573,6 +575,10 @@ async function main() {
           .waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
       }
       await shot('24-translations');
+      await attempt('30-translations-pager', async () => {
+        await page.locator('[id="translations-page-size"]').scrollIntoViewIfNeeded();
+        await shot('30-translations-pager');
+      });
     } finally {
       if (!published && await withdraw.isVisible().catch(() => false)) {
         await withdraw.click();
