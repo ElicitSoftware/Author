@@ -556,10 +556,31 @@ async function main() {
     await shot('22-post-survey-actions');
   });
 
-  // 24 — the Translations page, every respondent string beside its translation (UC-043).
+  // 24 — the Translations page, every respondent string beside its translation (UC-043). The
+  // walked survey publishes no language, and the page lists nothing until one is chosen, so the
+  // figure publishes Spanish for the shot and withdraws it again (UC-044 A2): the survey is left
+  // as it was found. The pager (BR-009) sits under the grid, below what the figure shows.
   await attempt('24-translations', async () => {
     await goto(surveyUrl.replace(/\/$/, '') + '/translations');
-    await shot('24-translations');
+    const withdraw = page.getByRole('button', { name: 'Withdraw', exact: true });
+    const published = await withdraw.isVisible().catch(() => false);
+    try {
+      if (!published) {
+        await combo('Language', 'es-419');
+        await withdraw.waitFor();
+        // The confirmation of the publish would sit over the page; it dismisses itself.
+        await page.locator('vaadin-notification-card').first()
+          .waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+      }
+      await shot('24-translations');
+    } finally {
+      if (!published && await withdraw.isVisible().catch(() => false)) {
+        await withdraw.click();
+        await pause(900);
+        await page.locator('vaadin-confirm-dialog > [slot="confirm-button"]').last().click();
+        await pause(1500);
+      }
+    }
   });
 
   // 23 — the delete confirmation, opened and cancelled: nothing is deleted (UC-041).
