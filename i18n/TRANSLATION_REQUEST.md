@@ -966,6 +966,12 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `translationsView.status.missing` | Missing | Translations page · status badge | 12 |  |
 | `translationsView.status.stale` | Out of date | Translations page · status badge: the wording changed after translation | 15 |  |
 | `translationsView.status.staleTooltip` | Translated from: {0} | Translations page · tooltip on the out-of-date badge | 40 | params: {0} = the wording it was translated from |
+| `translationsView.pager.pageSize` | Rows per page | Translations page · label of the rows-per-page choice under the grid | 30 |  |
+| `translationsView.pager.range` | {0}–{1} of {2} | Translations page · which rows are shown, e.g. "51–100 of 520" | 25 | params: {0} = first row shown, {1} = last row shown, {2} = rows in all |
+| `translationsView.pager.first` | First page | Translations page · tooltip of a pager button | 25 |  |
+| `translationsView.pager.previous` | Previous page | Translations page · tooltip of a pager button | 25 |  |
+| `translationsView.pager.next` | Next page | Translations page · tooltip of a pager button | 25 |  |
+| `translationsView.pager.last` | Last page | Translations page · tooltip of a pager button | 25 |  |
 | `translationImport.title` | Translations imported | Import result dialog · title | 30 |  |
 | `translationImport.counts` | {0} imported, {1} unchanged, {2} left untranslated, {3} rejected. | Import result dialog · summary line | 80 | params: {0} = imported, {1} = unchanged, {2} = skipped, {3} = rejected |
 | `translationImport.stale` | {0} of them were translated from wording that has since changed, so they will not be shown until they are translated again. | Import result dialog · note under the summary | 150 | params: {0} = how many |
@@ -2262,6 +2268,12 @@ translationsView.status.translated=Translated
 translationsView.status.missing=Missing
 translationsView.status.stale=Out of date
 translationsView.status.staleTooltip=Translated from: {0}
+translationsView.pager.pageSize=Rows per page
+translationsView.pager.range={0}–{1} of {2}
+translationsView.pager.first=First page
+translationsView.pager.previous=Previous page
+translationsView.pager.next=Next page
+translationsView.pager.last=Last page
 translationImport.title=Translations imported
 translationImport.counts={0} imported, {1} unchanged, {2} left untranslated, {3} rejected.
 translationImport.stale={0} of them were translated from wording that has since changed, so they will not be shown until they are translated again.

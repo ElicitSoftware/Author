@@ -19,7 +19,7 @@
 
 1. The author opens the Translations page for the survey, from the survey editor or the designer menu.
 2. The author chooses a language: one the survey already publishes, one of the common languages the page offers, or a tag typed in. Choosing one the survey does not publish yet adds it to the published set (UC-044) before the strings are listed. The survey's base language is never offered, because every string already falls back to it.
-3. The system lists every translatable string of the survey's current structure: the element it belongs to (step, section and question, or list and option), the field, the base text, the translation in the chosen language, and the status — translated, missing, or out of date because the base text was edited after the translation was made.
+3. The system lists every translatable string of the survey's current structure: the element it belongs to (step, section and question, or list and option), the field, the base text, the translation in the chosen language, and the status — translated, missing, or out of date because the base text was edited after the translation was made. The list is shown a page at a time (BR-009).
 4. The system shows the counts for the language (translated, missing, out of date) and offers filters for the missing and the out-of-date rows.
 5. The author edits a translation in place.
 6. The system stores it against the element's key and the field, records the base text it was translated from and a hash of that text, and moves the row to translated.
@@ -116,3 +116,7 @@ A translation is removed by closing it, as any structural element is. There is n
 ### BR-008: One working copy, one version
 
 Author holds one version-0 row per translation, as it does for every structural element; versions are created at each site by the console when a changed file is applied (Admin UC-017).
+
+### BR-009: The list is paged
+
+The page shows 50 strings at a time, and the author chooses 25, 50 or 100; beside the choice it says which strings are shown out of how many ("51–100 of 520") and offers the first, previous, next and last page. Choosing another language, filter or page size returns to the first page. Saving a translation keeps the page the author is working on, and a page that no longer exists, because the filtered list became shorter, gives way to the last one that does. The counts (step 4) and the hand-off file (UC-045) cover the whole survey, never one page.

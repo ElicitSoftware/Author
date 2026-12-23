@@ -15,6 +15,7 @@ import com.elicitsoftware.author.AuthoringException;
 import com.elicitsoftware.author.flow.PreviewInSurveyLink;
 import com.elicitsoftware.author.flow.MainLayout;
 import com.elicitsoftware.author.flow.SurveyEditorView;
+import com.elicitsoftware.author.i18n.LocaleConfig;
 import com.elicitsoftware.author.security.AuthorRoles;
 import com.elicitsoftware.author.survey.LanguageTags;
 import com.elicitsoftware.author.survey.SurveyService;
@@ -39,6 +40,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -64,7 +66,7 @@ import java.util.Set;
  * UC-043: one page listing every translatable string of a survey beside its translation in a
  * chosen language, with its status.
  * <p>
- * The grid is for reviewing and fixing single strings; the bulk path is the hand-off file
+ * The grid is for reviewing and fixing single strings, a page of them at a time (BR-009); the bulk path is the hand-off file
  * (UC-045, UC-046), which is why the two buttons sit at the top of it. Language tabs inside the
  * five editor dialogs were rejected for this: each is a Binder over a detached working bean with a
  * caller-supplied persist function, so per-language fields would mean a second bean and a second
@@ -84,6 +86,9 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
     @Inject
     TranslationHandoff handoff;
 
+    @Inject
+    LocaleConfig localeConfig;
+
     final H2 heading = new H2();
     final Button overview = new Button(VaadinIcon.ARROW_LEFT.create());
     /** UC-028 BR-006: the preview, at the end of the toolbar as on every page of the survey. */
@@ -95,10 +100,24 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
     ConfirmDialog withdrawConfirm;
     final Checkbox onlyOutstanding = new Checkbox();
     final Span counts = new Span();
-    /** Vaadin's own default page size for a grid. */
-    private static final int DEFAULT_PAGE_SIZE = 50;
+    /** UC-043 BR-009: the page sizes an author may choose, and the one the page opens with. */
+    static final List<Integer> PAGE_SIZES = List.of(25, 50, 100);
+    static final int DEFAULT_PAGE_SIZE = 50;
 
     final Grid<Row> grid = new Grid<>();
+    /** UC-043 BR-009: the pager under the grid. */
+    final Select<Integer> pageSize = new Select<>();
+    final Span pageSizeLabel = new Span();
+    final Span range = new Span();
+    final Button first = new Button();
+    final Button previous = new Button();
+    final Button next = new Button();
+    final Button last = new Button();
+    final HorizontalLayout pager = new HorizontalLayout(pageSizeLabel, pageSize, range, first, previous, next, last);
+    /** The page shown, counted from zero. */
+    int page;
+    /** The rows being paged through: every row, or only those that need work. */
+    List<Row> shown = new ArrayList<>();
     final Button request = new Button();
     /**
      * The returned hand-off file arrives whole: the handler hands the bytes to the UI thread, where
@@ -122,6 +141,22 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         setWidthFull();
         setPadding(true);
         setSpacing(true);
+        pageSize.setItems(PAGE_SIZES);
+        pageSize.setValue(DEFAULT_PAGE_SIZE);
+        pageSize.setWidth("6em");
+        pageSize.setId("translations-page-size");
+        range.setId("translations-page-range");
+        range.addClassName(LumoUtility.TextColor.SECONDARY);
+        first.setId("translations-page-first");
+        previous.setId("translations-page-previous");
+        next.setId("translations-page-next");
+        last.setId("translations-page-last");
+        for (Button button : List.of(first, previous, next, last)) {
+            button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        }
+        pager.setWidthFull();
+        pager.setJustifyContentMode(JustifyContentMode.END);
+        pager.setDefaultVerticalComponentAlignment(Alignment.CENTER);
     }
 
     @Override
@@ -197,6 +232,7 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
 
         wireOnce();
         buildGrid();
+        buildPager();
 
         HorizontalLayout controls = new HorizontalLayout(language, withdraw, onlyOutstanding, request, upload);
         controls.setDefaultVerticalComponentAlignment(Alignment.BASELINE);
@@ -210,8 +246,8 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         top.setWrap(true);
         top.setDefaultVerticalComponentAlignment(Alignment.CENTER);
         previewLink.show(survey.id, surveyService.previewAvailable()); // UC-028 BR-006, A2
-        add(top, intro, controls, counts, grid);
-        load();
+        add(top, intro, controls, counts, grid, pager);
+        load(true);
     }
 
     /**
@@ -232,7 +268,7 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
             }
             String tag = e.getValue();
             if (tag == null || publishedTags.contains(tag)) {
-                load();
+                load(true);
             } else {
                 publish(tag, e.getOldValue());
             }
@@ -244,7 +280,16 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
                 publish(e.getDetail(), language.getValue());
             }
         });
-        onlyOutstanding.addValueChangeListener(e -> load());
+        onlyOutstanding.addValueChangeListener(e -> load(true));
+        pageSize.addValueChangeListener(e -> {
+            if (e.getValue() != null) {
+                turnTo(0);
+            }
+        });
+        first.addClickListener(e -> turnTo(0));
+        previous.addClickListener(e -> turnTo(page - 1));
+        next.addClickListener(e -> turnTo(page + 1));
+        last.addClickListener(e -> turnTo(Integer.MAX_VALUE));
         request.addClickListener(e -> downloadRequest());
         withdraw.addClickListener(e -> confirmWithdraw(language.getValue()));
     }
@@ -285,14 +330,14 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         String canonical = LanguageTags.canonical(typed);
         if (canonical != null && publishedTags.contains(canonical)) {
             select(canonical);
-            load();
+            load(true);
             return;
         }
         try {
             survey = surveyService.publishLanguage(survey.id, typed);
             publishedTags = new HashSet<>(translations.contentLanguages(survey));
             select(canonical);
-            load();
+            load(true);
             // UC-044 A1: publishing an incomplete language is allowed, and says how much of it
             // will fall back to the survey's own language at every site until it is translated.
             Notification.show(getTranslation("translationsView.language.published",
@@ -346,7 +391,7 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         } finally {
             updating = false;
         }
-        load();
+        load(true);
         Notification.show(getTranslation("translationsView.withdrawn", tag), 6000, Notification.Position.BOTTOM_START)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
     }
@@ -392,6 +437,30 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         grid.setAllRowsVisible(true);
     }
 
+    /**
+     * UC-043 BR-009: the pager's texts and arrows. The arrows follow the reading direction, so
+     * "next" points left in a right-to-left language.
+     */
+    private void buildPager() {
+        pageSizeLabel.setText(getTranslation("translationsView.pager.pageSize"));
+        pageSize.setAriaLabel(getTranslation("translationsView.pager.pageSize"));
+        boolean rtl = localeConfig.isRightToLeft(getLocale());
+        VaadinIcon back = rtl ? VaadinIcon.ANGLE_RIGHT : VaadinIcon.ANGLE_LEFT;
+        VaadinIcon forward = rtl ? VaadinIcon.ANGLE_LEFT : VaadinIcon.ANGLE_RIGHT;
+        VaadinIcon start = rtl ? VaadinIcon.ANGLE_DOUBLE_RIGHT : VaadinIcon.ANGLE_DOUBLE_LEFT;
+        VaadinIcon end = rtl ? VaadinIcon.ANGLE_DOUBLE_LEFT : VaadinIcon.ANGLE_DOUBLE_RIGHT;
+        pagerButton(first, start, "translationsView.pager.first");
+        pagerButton(previous, back, "translationsView.pager.previous");
+        pagerButton(next, forward, "translationsView.pager.next");
+        pagerButton(last, end, "translationsView.pager.last");
+    }
+
+    private void pagerButton(Button button, VaadinIcon icon, String key) {
+        button.setIcon(icon.create());
+        button.setTooltipText(getTranslation(key));
+        button.setAriaLabel(getTranslation(key));
+    }
+
     /** The editable cell. Saved on blur, so a translator can work down the column. */
     private TextArea translationField(Row row) {
         TextArea field = new TextArea();
@@ -424,7 +493,20 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
         return badge;
     }
 
+    /** Reloads the rows and stays on the page shown, as after a save (UC-043 BR-009). */
     void load() {
+        load(false);
+    }
+
+    /**
+     * Reloads the rows for the chosen language and filter.
+     *
+     * @param firstPage whether to return to the first page, as a new language or filter does
+     */
+    private void load(boolean firstPage) {
+        if (firstPage) {
+            page = 0;
+        }
         String tag = language.getValue();
         // A survey that publishes nothing yet selects nothing: the picker is the invitation, and
         // there is no language to count or to hand to a translator until one is chosen.
@@ -437,8 +519,10 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
             request.setVisible(false);
             upload.setVisible(false);
             withdraw.setVisible(false);
+            pager.setVisible(false);
             return;
         }
+        pager.setVisible(true);
         request.setVisible(true);
         upload.setVisible(true);
         withdraw.setVisible(publishedTags.contains(tag));
@@ -451,17 +535,43 @@ public class TranslationsView extends VerticalLayout implements BeforeEnterObser
                 : rows);
     }
 
-    /**
-     * Hands the grid its rows. Every row is rendered at once ({@code setAllRowsVisible}), and Vaadin
-     * refuses a request for more than ten pages in one go, so at the default page size of 50 a
-     * survey with more than 500 strings failed to list. The page grows to hold them all.
-     */
+    /** Takes the rows to page through and shows the current page of them. */
     private void show(List<Row> items) {
-        grid.setPageSize(Math.max(DEFAULT_PAGE_SIZE, items.size()));
-        grid.setItems(items);
+        shown = items;
+        renderPage();
     }
 
-    private void save(Row row, String value) {
+    /**
+     * UC-043 BR-009: hands the grid one page of the rows. The grid renders every row it is given
+     * ({@code setAllRowsVisible}), so the page is cut here and the grid never holds more than the
+     * largest page size. A page past the end, which a filtered list that became shorter leaves
+     * behind, gives way to the last page there is.
+     */
+    private void renderPage() {
+        int size = pageSize.getValue() == null ? DEFAULT_PAGE_SIZE : pageSize.getValue();
+        int total = shown.size();
+        int lastPage = total == 0 ? 0 : (total - 1) / size;
+        page = Math.max(0, Math.min(page, lastPage));
+        int from = page * size;
+        int to = Math.min(total, from + size);
+        grid.setItems(new ArrayList<>(shown.subList(from, to)));
+        range.setText(total == 0 ? "" : getTranslation("translationsView.pager.range",
+                String.valueOf(from + 1), String.valueOf(to), String.valueOf(total)));
+        first.setEnabled(page > 0);
+        previous.setEnabled(page > 0);
+        next.setEnabled(page < lastPage);
+        last.setEnabled(page < lastPage);
+    }
+
+    /** Turns to a page and brings the top of the grid back into view. */
+    private void turnTo(int target) {
+        page = target;
+        renderPage();
+        grid.scrollIntoView();
+    }
+
+    /** Package-private so tests can save a cell without simulating the client's blur. */
+    void save(Row row, String value) {
         String current = row.translation() == null ? "" : row.translation();
         if (value.equals(current)) {
             return;
