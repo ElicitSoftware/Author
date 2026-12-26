@@ -12,7 +12,7 @@
 ## Preconditions
 
 - The author is signed in with the `elicit_author` role.
-- The designer board is open with Show rules on, and the survey has at least one question assigned to a section.
+- The designer board is open, and the survey has at least one question assigned to a section.
 
 ## Main Success Scenario
 

@@ -35,6 +35,12 @@ const ICON = {
   REPEAT: 'M2.6 5.6c0.9-2.1 3-3.6 5.4-3.6 3 0 5.4 2.2 5.9 5h2c-0.5-3.9-3.8-7-7.9-7-3 0-5.6 1.6-6.9 4.1l-1.1-1.1v4h4l-1.4-1.4zM16 9h-4.1l1.5 1.4c-0.9 2.1-3 3.6-5.5 3.6-2.9 0-5.4-2.2-5.9-5h-2c0.5 3.9 3.9 7 7.9 7 3 0 5.6-1.7 7-4.1l1.1 1.1v-4z',
 };
 
+/**
+ * The CSS class that colors each kind of rule (UC-020 BR-007). The colors themselves are the
+ * --elicit-rule-* properties of survey-designer.css, shared with the glyphs.
+ */
+const KIND = { SHOW: 'show', REPEAT: 'repeat', TEXT: 'replace' };
+
 class ElicitRuleArrows extends LitElement {
   static properties = {
     edges: { type: String },
@@ -61,16 +67,19 @@ class ElicitRuleArrows extends LitElement {
       overflow: visible;
     }
     svg { overflow: visible; display: block; }
+    /* UC-020 BR-007: the kind sets the color of the edge's line, ends and glyph, and of its head. */
+    .edge, marker { --rule-color: var(--elicit-rule-show); }
+    .edge.repeat, marker.repeat { --rule-color: var(--elicit-rule-repeat); }
+    .edge.replace, marker.replace { --rule-color: var(--elicit-rule-replace); }
+    /* UC-033 BR-005: a rule whose target is not after its origin — red whatever its kind, and its label says so. */
+    .edge.invalid, marker.invalid { --rule-color: var(--brand-error, var(--lumo-error-color, #c62828)); }
     .edge path.line {
       fill: none;
-      stroke: var(--brand-accent, var(--brand-warning, var(--lumo-warning-color, #b7791f)));
+      stroke: var(--rule-color);
       stroke-width: 2;
     }
     .edge.retired path.line { stroke-dasharray: 6 4; opacity: 0.6; }
-    /* UC-033 BR-005: a rule whose target is not after its origin — red, and its label says so. */
-    .edge.invalid path.line { stroke: var(--brand-error, var(--lumo-error-color, #c62828)); }
-    .edge.invalid .glyph circle, .edge.invalid .end { fill: var(--brand-error, var(--lumo-error-color, #c62828)); }
-    .edge.invalid .label { fill: var(--brand-error, var(--lumo-error-color, #c62828)); font-weight: 600; }
+    .edge.invalid .label { fill: var(--rule-color); font-weight: 600; }
     .edge.selected path.line { stroke-width: 3.5; }
     /* When an element is selected, fade the rules that don't touch it and hide their labels. */
     .edge.focus-dim { opacity: 0.1; }
@@ -79,19 +88,18 @@ class ElicitRuleArrows extends LitElement {
     .edge .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
     .glyph { pointer-events: all; cursor: grab; }
     .glyph circle {
-      fill: var(--brand-accent, var(--brand-warning, var(--lumo-warning-color, #b7791f)));
+      fill: var(--rule-color);
       stroke: var(--brand-surface, var(--lumo-base-color, #fff));
       stroke-width: 2;
     }
     .edge.selected .glyph circle { stroke: var(--brand-primary, var(--lumo-primary-color, #1a5fb4)); stroke-width: 3; }
-    .glyph path { fill: var(--brand-text-on-accent, #fff); pointer-events: none; }
-    .glyph text { fill: var(--brand-text-on-accent, #fff); font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; font-family: var(--lumo-font-family, sans-serif); pointer-events: none; }
+    .glyph path { fill: var(--elicit-rule-contrast); pointer-events: none; }
+    .glyph text { fill: var(--elicit-rule-contrast); font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; font-family: var(--lumo-font-family, sans-serif); pointer-events: none; }
     .label { fill: var(--brand-text-secondary, var(--lumo-secondary-text-color, #555)); font-size: 11px; text-anchor: middle; font-family: var(--lumo-font-family, sans-serif); paint-order: stroke; stroke: var(--brand-surface, var(--lumo-base-color, #fff)); stroke-width: 3px; pointer-events: none; }
-    .end { pointer-events: all; cursor: move; fill: var(--brand-accent, var(--brand-warning, var(--lumo-warning-color, #b7791f))); stroke: var(--brand-surface, #fff); stroke-width: 1.5; }
+    .end { pointer-events: all; cursor: move; fill: var(--rule-color); stroke: var(--brand-surface, #fff); stroke-width: 1.5; }
     .pending path { fill: none; stroke: var(--brand-primary, var(--lumo-primary-color, #1a5fb4)); stroke-width: 2; stroke-dasharray: 5 4; }
-    marker path { fill: var(--brand-accent, var(--brand-warning, var(--lumo-warning-color, #b7791f))); }
+    marker path { fill: var(--rule-color); }
     marker.pending-head path { fill: var(--brand-primary, var(--lumo-primary-color, #1a5fb4)); }
-    marker.invalid-head path { fill: var(--brand-error, var(--lumo-error-color, #c62828)); }
   `;
 
   constructor() {
@@ -339,9 +347,8 @@ class ElicitRuleArrows extends LitElement {
     const dragged = this._drag && !this._drag.pending ? this._drag : null;
     return html`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
       <defs>
-        <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+        ${['show', 'repeat', 'replace', 'invalid'].map((kind) => svg`<marker id="${kind}-head" class="${kind}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>`)}
         <marker id="pending-head" class="pending-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
-        <marker id="invalid-head" class="invalid-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
       </defs>
       ${this._lines.map((l) => this._renderEdge(l, dragged))}
       ${pending ? svg`<g class="pending"><path d="${this._path(pending.from, pending.to)}" marker-end="url(#pending-head)"></path></g>` : ''}
@@ -371,11 +378,12 @@ class ElicitRuleArrows extends LitElement {
     const selected = String(id) === String(this.selectedEdgeId);
     const dim = this.selectedAnchor && !l.active;
     const invalid = !!e.invalid && !e.retired;
-    const cls = `edge ${e.retired ? 'retired' : ''} ${invalid ? 'invalid' : ''} ${selected ? 'selected' : ''} ${dim ? 'focus-dim' : ''}`;
+    const kind = invalid ? 'invalid' : KIND[e.action] || 'show';
+    const cls = `edge ${kind} ${e.retired ? 'retired' : ''} ${selected ? 'selected' : ''} ${dim ? 'focus-dim' : ''}`;
     const d = beingDragged ? this._path(from, to) : this._channelPath(from, to, l.cx);
     const label = invalid ? `${e.label} — ${this.textBackwards}` : e.label;
     return svg`<g class="${cls}" data-edge-id="${id}">
-      <path class="line" d="${d}" marker-end="url(#${invalid ? 'invalid-head' : 'head'})"></path>
+      <path class="line" d="${d}" marker-end="url(#${kind}-head)"></path>
       <path class="hit" d="${d}" @click=${() => this._emit('edge-selected', { edgeId: id })}></path>
       <circle class="end" cx="${from.x}" cy="${from.y}" r="5" @pointerdown=${(ev) => this._grabEnd(ev, id, 'SOURCE')}><title>${this.textDragSource}</title></circle>
       <circle class="end" cx="${to.x}" cy="${to.y}" r="5" @pointerdown=${(ev) => this._grabEnd(ev, id, 'TARGET')}><title>${this.textDragTarget}</title></circle>

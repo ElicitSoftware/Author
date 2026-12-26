@@ -11,8 +11,21 @@
 
 /*
  * Survey designer vocabulary: the glyphs that identify steps, sections, questions and rules
- * on the board, in the palette and on the guide page (UC-029). Brand variables only.
+ * on the board, in the palette and on the guide page (UC-029). Brand variables only, except the
+ * colors of the three kinds of rule.
  */
+
+/*
+ * UC-020 BR-007: Show is black, Replace blue, Repeat green, whatever the brand's accent is. Set on
+ * the root because the arrow overlay reads them inside its shadow DOM. White on each is at least
+ * 5:1, above WCAG AA's 4.5:1 for text.
+ */
+:root {
+    --elicit-rule-show: #000000;
+    --elicit-rule-replace: #1D5FBF;
+    --elicit-rule-repeat: #22775D;
+    --elicit-rule-contrast: #FFFFFF;
+}
 
 /* ---- Glyphs ------------------------------------------------------------------------ */
 
@@ -62,12 +75,21 @@
     border-radius: 50%;
     width: 1.75rem;
     padding: 0;
-    background: var(--brand-accent, var(--brand-warning, var(--lumo-warning-color)));
-    border-color: var(--brand-accent, var(--brand-warning, var(--lumo-warning-color)));
-    color: var(--brand-text-on-accent, var(--lumo-primary-contrast-color));
+    background: var(--rule-color);
+    border-color: var(--rule-color);
+    color: var(--elicit-rule-contrast);
+}
+
+.elicit-glyph-rule-show {
+    --rule-color: var(--elicit-rule-show);
+}
+
+.elicit-glyph-rule-repeat {
+    --rule-color: var(--elicit-rule-repeat);
 }
 
 .elicit-glyph-rule-text {
+    --rule-color: var(--elicit-rule-replace);
     font-family: var(--lumo-font-family);
     font-size: var(--lumo-font-size-xs);
     letter-spacing: -0.05em;
@@ -114,7 +136,6 @@
     --guide-section: var(--brand-primary-10pct, var(--lumo-primary-color-10pct));
     --guide-border: var(--brand-border, var(--lumo-contrast-30pct));
     --guide-surface: var(--brand-surface, var(--lumo-base-color));
-    --guide-rule: var(--brand-accent, var(--brand-warning, var(--lumo-warning-color)));
     --guide-muted: var(--brand-text-secondary, var(--lumo-secondary-text-color));
 }
 
@@ -267,6 +288,37 @@
 .drawer-resizer:hover,
 .drawer-resizer:active {
     background: var(--brand-primary-50pct, var(--lumo-primary-color-50pct));
+}
+
+/* UC-020 BR-008: one checkbox per kind of rule, its glyph beside its name. */
+.designer-rule-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-m);
+}
+
+.designer-rule-kinds-caption {
+    color: var(--brand-text-secondary, var(--lumo-secondary-text-color));
+    font-weight: 600;
+}
+
+.designer-rule-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.designer-rule-kind .elicit-glyph {
+    min-width: 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--lumo-font-size-xxs);
+}
+
+.designer-rule-kind .elicit-glyph vaadin-icon {
+    width: 0.75rem;
+    height: 0.75rem;
 }
 
 .designer-palette {
