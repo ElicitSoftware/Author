@@ -21,6 +21,7 @@ import com.vaadin.flow.data.provider.hierarchy.TreeData;
 import com.vaadin.flow.data.provider.hierarchy.TreeDataProvider;
 import com.vaadin.flow.router.RouteParameters;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -31,6 +32,9 @@ import java.util.function.Consumer;
  * click history (UC-006 BR-003).
  */
 public class StructureNavigationTree extends VerticalLayout {
+
+    /** Vaadin's own default page size for a grid. */
+    private static final int DEFAULT_PAGE_SIZE = 50;
 
     final TreeGrid<StructureNode> grid = new TreeGrid<>();
     final Checkbox showRemoved = new Checkbox();
@@ -111,8 +115,12 @@ public class StructureNavigationTree extends VerticalLayout {
                 }
             }
         }
+        // Every row is expanded and rendered at once (setAllRowsVisible), and Vaadin refuses a request
+        // for more than ten pages in one go: the page grows to hold them all (#217).
+        List<StructureNode> rows = tree.all();
+        grid.setPageSize(Math.max(DEFAULT_PAGE_SIZE, rows.size()));
         provider.refreshAll();
-        grid.expand(tree.all());
+        grid.expand(rows);
     }
 
     /**
