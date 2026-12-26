@@ -49,9 +49,9 @@
 1. The system lists the rule as an error and keeps Export disabled (UC-007 A2).
 2. Use case ends.
 
-### A4: Show rules is off
+### A4: The rule's kind is hidden
 
-**Trigger:** Arrows are hidden when the board is rebuilt (step 4)  
+**Trigger:** Arrows of the backward rule's kind are hidden (UC-020 BR-008) when the board is rebuilt (step 4)  
 **Flow:**
 
 1. The notification count and the validation panel still report the rules.
