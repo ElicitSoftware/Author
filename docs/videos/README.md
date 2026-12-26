@@ -76,6 +76,13 @@ the survey as a take does, so restore the snapshot before the real one.
 said. Respell a word written for the eye in `RESPELL` (".elicit" is said "dot elicit"), or
 correct the phonemes in `SAID`.
 
+Check every new line that holds a word spelled one way and said two: use, close, read, live,
+record, progress, export. The voice picks one reading without the sentence ("Close" came out as
+the opposite of far, "lives here" as in nine lives), and `SAID` holds the corrections.
+
+A line that ends by naming the next video ("Next: users.") is spoken in two parts with a
+one-second pause between them (`NEXT` and `PAUSE` in `narrate.py`).
+
 ## When a screen changes
 
 A take that cannot find a control stops with the control's name and leaves
