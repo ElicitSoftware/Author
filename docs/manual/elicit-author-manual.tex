@@ -291,10 +291,12 @@ board says where the selection sits: step, section, question.
 
 \subsection{The board's switches}
 
-Three switches at the top of the board change what it shows, never the survey:
+The switches at the top of the board change what it shows, never the survey:
 
 \begin{description}
-  \item[\ui{Show rules}] Draws every rule as an arrow. Untick it to work on structure alone.
+  \item[\ui{Rules}: \ui{Show}, \ui{Repeat}, \ui{Replace}] Each draws one kind of rule as arrows.
+        Untick the kinds you are not looking for to find the rule you want to edit, or all three to
+        work on structure alone.
   \item[\ui{Show removed}] Shows retired elements, greyed, in their former places. Open one
         and choose \ui{Restore} on its details page: it reopens where it was, with its element
         key, together with anything that was retired with it.
@@ -482,7 +484,9 @@ A Repeat rule that reads a number is unchanged: it repeats its target that many 
 cases the target is a section or a question, not a step.
 
 Rules are drawn on the board as arrows from the question that is read to the element that is
-acted on, labeled with the action. Untick \ui{Show rules} at the top of the board to hide them
+acted on, labeled with the action. Each kind has its own color: Show is black, Replace (a Text
+rule) is blue and Repeat is green; a rule that points backwards is red. Untick \ui{Show},
+\ui{Repeat} or \ui{Replace} at the top of the board to hide that kind, or all three
 while you work on structure.
 
 %% ------------------------------------------------------------------
