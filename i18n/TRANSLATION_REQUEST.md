@@ -446,7 +446,10 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `tagBadge.title` | Analysis tags: {0} | Designer board, analysis-tag badge · tooltip and accessible name | 60 | params: {0} = the tag names |
 | `surveyDesignerView.pageTitle` | Designer | Designer · browser tab title | 20 |  |
 | `surveyDesignerView.showRemoved` | Show removed | Designer toolbar · checkbox label | 20 |  |
-| `surveyDesignerView.showRules` | Show rules | Designer toolbar · checkbox label | 20 |  |
+| `surveyDesignerView.ruleKinds.label` | Rules | Designer toolbar · caption before the three checkboxes that show or hide each kind of rule, and their group's accessible name | 15 |  |
+| `surveyDesignerView.ruleKinds.show` | Show | Designer toolbar · checkbox label: the kind of rule that shows its target; same verb as ruleLabel.show | 15 |  |
+| `surveyDesignerView.ruleKinds.repeat` | Repeat | Designer toolbar · checkbox label: the kind of rule that repeats its target; same verb as ruleLabel.repeat | 15 |  |
+| `surveyDesignerView.ruleKinds.replace` | Replace | Designer toolbar · checkbox label: the kind of rule that replaces a token in a text; same verb as ruleLabel.replace | 15 |  |
 | `surveyDesignerView.showPreview` | Show preview | Designer toolbar · checkbox label | 20 |  |
 | `surveyDesignerView.overview` | Overview | Designer toolbar · button back to the survey overview | 20 |  |
 | `surveyDesignerView.addStep` | Add step | Designer toolbar · button | 20 |  |
@@ -1748,7 +1751,10 @@ stepLane.empty=No sections yet — drop a section glyph here or use Add section.
 tagBadge.title=Analysis tags: {0}
 surveyDesignerView.pageTitle=Designer
 surveyDesignerView.showRemoved=Show removed
-surveyDesignerView.showRules=Show rules
+surveyDesignerView.ruleKinds.label=Rules
+surveyDesignerView.ruleKinds.show=Show
+surveyDesignerView.ruleKinds.repeat=Repeat
+surveyDesignerView.ruleKinds.replace=Replace
 surveyDesignerView.showPreview=Show preview
 surveyDesignerView.overview=Overview
 surveyDesignerView.addStep=Add step

@@ -21,6 +21,7 @@ import com.elicitsoftware.model.Survey;
 import com.elicitsoftware.test.PostgresTestResource;
 import com.vaadin.browserless.quarkus.QuarkusBrowserlessTest;
 import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBoxBase;
 import com.vaadin.flow.component.dnd.DragStartEvent;
 import com.vaadin.flow.component.dnd.DropEvent;
@@ -32,6 +33,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -62,14 +64,48 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     @TestSecurity(user = "rules.author", roles = {"elicit_author"})
     void handsTheOverlayOneEdgePerRuleWithCardFallbacks() {
         SurveyDesignerView view = open(fixture());
-        assertTrue(view.showRules.getValue(), "UC-020 step 1: rules are shown by default");
+        assertTrue(view.ruleKinds.values().stream().allMatch(Checkbox::getValue), "UC-020 step 1: every kind of rule is shown by default");
         String edges = view.overlay.edges();
         assertTrue(edges.contains("\"action\":\"SHOW\"") && edges.contains("\"condition\":\"= Y\""), edges);
         assertTrue(edges.contains("\"label\":\"Show "), "the label reads the action and target: " + edges);
         assertTrue(edges.contains("\"sourceFallbacks\":[\"ss-"), "UC-020 step 3: closed cards receive the arrow: " + edges);
 
-        view.showRules.setValue(false);
+        view.ruleKinds.values().forEach(kind -> kind.setValue(false));
         assertEquals("[]", view.overlay.edges(), "hidden rules draw nothing");
+    }
+
+    /** UC-020 A4, BR-008: each kind of rule is shown and hidden on its own. */
+    @Test
+    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    void eachKindOfRuleIsShownAndHiddenOnItsOwn() {
+        SurveyDesignerView view = open(fixture());
+        Checkbox show = view.ruleKinds.get("SHOW");
+        assertEquals(List.of("SHOW", "REPEAT", "TEXT"), List.copyOf(view.ruleKinds.keySet()));
+
+        view.ruleKinds.get("REPEAT").setValue(false);
+        assertTrue(view.overlay.edges().contains("\"action\":\"SHOW\""), "hiding Repeat leaves the Show rules");
+
+        show.setValue(false);
+        assertFalse(view.overlay.edges().contains("\"action\":\"SHOW\""), "hidden Show rules are not drawn");
+
+        show.setValue(true);
+        assertTrue(view.overlay.edges().contains("\"action\":\"SHOW\""), "ticked again, the Show rules are back");
+    }
+
+    /** UC-020 BR-008: starting a rule of a hidden kind shows that kind, and only that one. */
+    @Test
+    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    void startingARuleShowsItsKind() {
+        SurveyDesignerView view = open(fixture());
+        SectionCard card = view.lanes.get(0).cards.get(1);
+        view.toggleAndSelect(card.node());
+        view.ruleKinds.get("REPEAT").setValue(false);
+        view.ruleKinds.get("TEXT").setValue(false);
+
+        view.startRule("REPEAT", view.lanes.get(0).cards.get(1).rows.get(0).node());
+
+        assertTrue(view.ruleKinds.get("REPEAT").getValue(), "the kind being made is shown");
+        assertFalse(view.ruleKinds.get("TEXT").getValue(), "the other hidden kind stays hidden");
     }
 
     @Test

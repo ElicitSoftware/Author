@@ -139,7 +139,8 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     final Div breadcrumb = new Div();
     final Div board = new Div();
     final Checkbox showRemoved = new Checkbox();
-    final Checkbox showRules = new Checkbox(true);
+    /** UC-020 BR-008: one checkbox per kind of rule, keyed by action name ({@code survey.action_types.name}). */
+    final Map<String, Checkbox> ruleKinds = new java.util.LinkedHashMap<>();
     final Checkbox showPreview = new Checkbox(true);
     /** The board and, beside it, the respondent's view of the selection (the right-hand pane). */
     final Div split = new Div();
@@ -169,14 +170,15 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         addClassName("designer");
         breadcrumb.addClassName("designer-breadcrumb");
         showRemoved.setLabel(getTranslation("surveyDesignerView.showRemoved"));
-        showRules.setLabel(getTranslation("surveyDesignerView.showRules"));
         showPreview.setLabel(getTranslation("surveyDesignerView.showPreview"));
         overview.setText(getTranslation("surveyDesignerView.overview"));
         addStep.setText(getTranslation("surveyDesignerView.addStep"));
         breadcrumb.getElement().setAttribute("aria-label", getTranslation("surveyDesignerView.breadcrumb.aria"));
         board.addClassName("designer-board");
         showRemoved.addValueChangeListener(e -> load());
-        showRules.addValueChangeListener(e -> render());
+        ruleKind("SHOW", "surveyDesignerView.ruleKinds.show");
+        ruleKind("REPEAT", "surveyDesignerView.ruleKinds.repeat");
+        ruleKind("TEXT", "surveyDesignerView.ruleKinds.replace");
         showPreview.addValueChangeListener(e -> {
             preview.setVisible(Boolean.TRUE.equals(e.getValue()));
             refreshPreview(null, null);
@@ -194,6 +196,19 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         addStep.addClickListener(e -> addStepFromSelection());
     }
 
+    /** Adds the checkbox that shows or hides one kind of rule, its glyph beside its name (UC-020 BR-007, BR-008). */
+    private void ruleKind(String action, String labelKey) {
+        Glyph glyph = Glyph.rule(action);
+        // The text beside it names the kind; the glyph would only make the checkbox's name read twice.
+        glyph.getElement().setAttribute("aria-hidden", "true");
+        Span label = new Span(glyph, new Span(getTranslation(labelKey)));
+        label.addClassName("designer-rule-kind");
+        Checkbox kind = new Checkbox(true);
+        kind.setLabelComponent(label);
+        kind.addValueChangeListener(e -> render());
+        ruleKinds.put(action, kind);
+    }
+
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         int id = event.getRouteParameters().getInteger(SurveyEditorView.SURVEY_ID).orElse(-1);
@@ -209,7 +224,15 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
             toolbox = new DesignerToolbox(this, palette);
             // The palette (add-tools + rule glyphs) now lives in the drawer, placed there by
             // MainLayout.syncWith; the in-view bar keeps only the back link and the view toggles.
-            HorizontalLayout toolbar = new HorizontalLayout(overview, addStep, showRules, showRemoved, showPreview, previewLink);
+            Span caption = new Span(getTranslation("surveyDesignerView.ruleKinds.label"));
+            caption.addClassName("designer-rule-kinds-caption");
+            caption.getElement().setAttribute("aria-hidden", "true"); // the group's name says it
+            Div kinds = new Div(caption);
+            ruleKinds.values().forEach(kinds::add);
+            kinds.addClassName("designer-rule-kinds");
+            kinds.getElement().setAttribute("role", "group");
+            kinds.getElement().setAttribute("aria-label", getTranslation("surveyDesignerView.ruleKinds.label"));
+            HorizontalLayout toolbar = new HorizontalLayout(overview, addStep, kinds, showRemoved, showPreview, previewLink);
             toolbar.addClassName("designer-toolbar");
             toolbar.setAlignItems(HorizontalLayout.Alignment.CENTER);
             toolbar.setWidthFull();
@@ -388,7 +411,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
             board.add(lane);
         }
         board.add(new DropZone(this, new DropSpot(null, roots.size(), StructureNode.Kind.STEP)));
-        overlay.setEdges(Boolean.TRUE.equals(showRules.getValue()) ? edgesJson() : "[]");
+        overlay.setEdges(edgesJson());
         overlay.setSelectedAnchor(anchorOf(selected));
         board.add(overlay);
         if (roots.isEmpty()) {
@@ -1243,9 +1266,24 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
 
     String edgesJson() {
         try {
-            return JSON.writeValueAsString(relationshipQuery.edges(survey.id, Boolean.TRUE.equals(showRemoved.getValue())));
+            return JSON.writeValueAsString(relationshipQuery.edges(survey.id, Boolean.TRUE.equals(showRemoved.getValue()))
+                    .stream().filter(edge -> showsKind(edge.action())).toList());
         } catch (JsonProcessingException e) {
             return "[]";
+        }
+    }
+
+    /** UC-020 BR-008: whether this kind of rule is ticked; a rule of no known kind always is. */
+    private boolean showsKind(String action) {
+        Checkbox kind = ruleKinds.get(action);
+        return kind == null || Boolean.TRUE.equals(kind.getValue());
+    }
+
+    /** UC-020 BR-008: turns on this kind of rule, so a rule being made is seen. */
+    private void revealRules(String action) {
+        Checkbox kind = ruleKinds.get(action);
+        if (kind != null) {
+            kind.setValue(true);
         }
     }
 
@@ -1254,13 +1292,13 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
 
     /**
      * UC-019 step 1-2: a rule glyph landed on a question row; the overlay now follows the pointer.
-     * Turns the rules on and selects the question.
+     * Turns this kind of rule on and selects the question.
      *
      * @param action   the rule's action type name
      * @param question the question row the rule reads from
      */
     public void startRule(String action, StructureNode question) {
-        showRules.setValue(true);
+        revealRules(action);
         selected = question;
         pendingSource = question;
         openAncestors(question);
@@ -1346,7 +1384,7 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
 
     private void ruleSaved(Relationship saved) {
         overlay.setSelectedEdgeId(saved.relationshipId);
-        showRules.setValue(true);
+        revealRules(saved.actionType == null ? "" : saved.actionType.name);
         load();
     }
 
