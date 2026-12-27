@@ -2,7 +2,7 @@
 
 Seventeen short screencasts with voice-over, made from the author's manual
 (`../manual/elicit-author-manual.tex`): from signing in to an exported survey. Each is under five
-minutes; they run from 46 to 78 seconds.
+minutes; they run from 47 to 94 seconds.
 
 | Path | What it is |
 | --- | --- |

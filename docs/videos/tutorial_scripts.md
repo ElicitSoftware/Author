@@ -33,11 +33,14 @@ Draft of 2026-12-26, written from the author's manual (`docs/manual/elicit-autho
 | About you | You | First name | text | What is your first name? |
 | | | Has children | radio, list Yes / No | Do you have any children? |
 | | | Child count | integer, 0 to 20 | How many children do you have? |
+| | | Sex at birth | radio, list Sex at birth | What was {<CHILD>'s\|your} sex at birth? |
 | Each child | Child | Child name | text | What is this child's first name? |
-| | | Child sex | radio, list Sex at birth | What was {<CHILD>\|this child}'s sex at birth? |
+| | | Sex at birth | the same question, a second time | |
 
-Rules: Has children EQUAL Yes shows Child count; Child count GREATER THAN 0 repeats the section
-Child; Child name FIELD_EXIST writes the token CHILD into Child sex.
+Sex at birth is one question in two sections. Rules: Has children EQUAL Yes shows Child count;
+Child count GREATER THAN 0 repeats the section Child; Child name FIELD_EXIST writes the token
+CHILD into Sex at birth where it stands in Child, so the section You reads "your" and Child
+reads the child's name.
 
 ---
 
@@ -89,7 +92,7 @@ survey's overview.
 | Click the step's ⋮ menu. Click Add section. Type `You`. Click Save. | A step with no sections shows the respondent nothing. Open the step's menu, choose Add section, and give it a name. The name is the heading the respondent reads. |
 | Add step `Each child`. From its menu, add section `Child`. | A second step, Each child, with a section called Child. |
 | Click the arrow of the lane About you: it closes. Click it again: it opens. | The arrow beside a step closes it, and opens it again. |
-| Click the ⋮ menu of the section You. Hold. Press Escape. | Every element carries this menu, with everything a drag can do. Next: questions. |
+| Click the ⋮ menu of the section You. Hold. Press Escape. | Every element carries this menu, with everything a drag can do. Next: we'll examine questions. |
 
 ---
 
@@ -110,13 +113,13 @@ designer board.
 | Add question to You. Choose INTEGER under Type. Type `Child count` and `How many children do you have?`. | A second question, this time a number. Choose the type integer, then the short text and the question. |
 | Type `0` in Minimum and `20` in Maximum. Click Save. | An integer can have a minimum and a maximum. Zero to twenty will do. |
 | Add question to the section Child: `Child name`, `What is this child's first name?`. Click Save. | And one question in the Child section: this child's first name. |
-| Pointer on the rows. | Three questions in two sections. Next: questions with choices. |
+| Pointer on the rows. | Three questions in two sections. Next: how to add questions with choices. |
 
 ---
 
 ## 5. Lists and choice questions
 
-**Length:** 1:18. **Start:** the state at the end of video 4, the
+**Length:** 1:20. **Start:** the state at the end of video 4, the
 designer board.
 
 | On screen | Narration |
@@ -127,9 +130,9 @@ designer board.
 | Add question to You. Choose RADIO under Type. Type `Has children` and `Do you have any children?`. | Now the question. Add one to the section You, choose the type radio, and type its texts. |
 | Choose Yes / No under List of options. The editor's preview shows the two buttons. Click Save. | A choice type asks for its list of options. Choose Yes No, and the preview shows the buttons. Save. |
 | Pointer on the row Has children, last in its section. Click its ⋮ menu. Click Move up. | New questions go to the end of their section, but this one belongs before the count. Open its menu and choose Move up. |
-| Add question to Child. Choose RADIO. Type `Child sex` and `What was this child's sex at birth?`. | One more, in the Child section: the child's sex at birth. |
+| Add question to You. Choose RADIO. Type `Sex at birth` and `What was your sex at birth?`. | One more, in the same section: sex at birth. |
 | Click New list… beside List of options. Type `Sex at birth`, add `Female` and `Male`, click Save. Click Save in the editor. | You can make the list without leaving the editor. New list, a name, the options, Save. The question takes the new list by itself. |
-| Pointer on the row Child sex, then on the preview panel. | Five questions, and the preview shows each page taking shape. Next: rules. |
+| Pointer on the row Sex at birth, then on the preview panel. | Five questions, and the preview shows each page taking shape. Next: we will apply rules. |
 
 ---
 
@@ -168,28 +171,30 @@ designer board.
 
 ---
 
-## 8. Use an answer in later text
+## 8. Reuse a question, with an answer in its text
 
-**Length:** 1:09. **Start:** the state at the end of video 7, the
+**Length:** 1:33. **Start:** the state at the end of video 7, the
 designer board.
 
 | On screen | Narration |
 |---|---|
-| Pointer on the row Child name, then on Child sex. | A question can use an earlier answer in its wording. Here: the child's name, in the question about that child. |
-| Click the ⋮ menu of Child name. Click Add rule…. Choose FIELD_EXIST under Operator. | Add a rule on Child name. The operator is field exist: it holds as soon as the question has been presented. |
+| Pointer on the row Sex at birth in the section You, then on the section Child. | We ask sex at birth in the You section. Each child needs the same question. Don't write it twice: add the one you have. |
+| Click Questions in the drawer. Pointer on the row Sex at birth, then on its badge: in 1 section. | The Questions panel lists every question once, and says how many sections it's in. |
+| Click the ⋮ menu of that row. Click Add to section…. Choose Each child › Child. Click OK. The badge reads in 2 sections. | Open its menu, choose Add to section, and pick Child. It's the same question in a second place, so a change to it reaches both. |
+| Click the ⋮ menu of Child name. Click Add rule…. Choose FIELD_EXIST under Operator. | For a child, the question should say the child's name. Add a rule on Child name. The operator is field exist: it holds as soon as the question has been presented. |
 | Choose TEXT under Action. Type `CHILD` in Token and press Enter. | The action is Text. A Text rule needs a token: a short name in capitals. I'll call it child. |
-| Click Question under Target. Choose Child sex. Click Save. A blue arrow labeled Replace. | The target is the question Child sex. Save. On the board, a Text rule is a blue arrow labeled Replace. |
-| Click the ⋮ menu of Child sex. Click Edit…. Replace the Question text with `What was {<CHILD>\|this child}'s sex at birth?`. | Now the target's text. Edit the question, and write the token in braces and angle brackets. After the bar comes the default, for when there's no answer. |
+| Click Question under Target. Choose Each child › Child › Sex at birth. Click Save. A blue arrow labeled Replace. | The target is Sex at birth where it stands in the Child section. A rule aims at one place, not at the question everywhere. Save. On the board, a Text rule is a blue arrow labeled Replace. |
+| Click the ⋮ menu of Sex at birth in the section You. Click Edit…. Replace the Question text with `What was {<CHILD>'s\|your} sex at birth?`. | Now the question's text, written once. Put the token in braces and angle brackets. After the bar comes the default, for wherever no rule fills the token. |
 | Click Save. | Save the question. |
-| Pointer on the preview panel: "What was this child's sex at birth?" | The preview shows the default: this child. |
-| Click the ⋮ menu of Child name. Click Edit…. Type `Ana` in Sample answer. Click Save. | To see it with a name, give the question the rule reads a sample answer. Edit Child name, and under Sample answer, type Ana. Save. |
-| Pointer on the preview panel: "What was Ana's sex at birth?" | Now the preview reads: What was Ana's sex at birth? A sample answer is for previews only: respondents never see it. Next, we check that as a respondent. |
+| Click the row Sex at birth in the section You. Pointer on the preview, headed You: "What was your sex at birth?" | In the You section no rule fills the token, so the preview shows the default: your. |
+| Click the ⋮ menu of Child name. Click Edit…. Type `Ana` in Sample answer. Click Save. | To see the Child section with a name, give the question the rule reads a sample answer. Edit Child name, and under Sample answer, type Ana. Save. |
+| Click the row Sex at birth in the section Child. Pointer on the preview, headed Child: "What was Ana's sex at birth?" | Now the Child section reads: What was Ana's sex at birth? One question, two places, two wordings. A sample answer is for previews only: respondents never see it. Next, we check that as a respondent. |
 
 ---
 
 ## 9. Preview as a respondent
 
-**Length:** 0:51. **Start:** the survey built, its overview.
+**Length:** 0:58. **Start:** the survey built, its overview.
 
 | On screen | Narration |
 |---|---|
@@ -197,10 +202,10 @@ designer board.
 | Click Preview in Survey. A new tab: the login, the access code filled in. Click Login. | Preview in Survey opens a new tab at the survey's login, with the access code of a new preview respondent filled in. Choose Login. |
 | The first page. Type `Maria` under What is your first name?. | Here's the first page, as a respondent sees it. |
 | Pointer on Yes. Click it. How many children do you have? appears. | There's no question about a count yet. Answer Yes, and the Show rule brings it in. |
-| Type `2`. Click Next. | Two children. Next. |
-| The page of the first child. Type `Ana`. The next question reads "What was Ana's sex at birth?". | The second step: the Child section. Type a name, and the Text rule writes it into the next question. |
+| Type `2`. Pointer on "What was your sex at birth?". Click Female. Click Next. | Two children. Here the question about sex at birth says: your. Answer it, and choose Next. |
+| The page of the first child. Type `Ana`. The next question reads "What was Ana's sex at birth?". | The second step: the Child section. Type a name, and the Text rule writes it into the same question, asked again. |
 | Click Female. Click Next. The same section, empty, for the second child. | Answer, choose Next, and the Repeat rule asks the same section again, for the second child. |
-| Pointer on Logout. | Answers given here stay in Author's database and never reach a site. Choose Logout to start over. Next: tagging for analysis. |
+| Pointer on Logout. | Answers given here stay in Author's database and never reach a site. Choose Logout to start over. Next: we will tag for analysis. |
 
 ---
 
@@ -234,7 +239,7 @@ designer board.
 | Type `Your name` in Label. Click Save. | The label is optional. It replaces the question's own text on the report. Save. |
 | Mark element…, Child count, Save. | And a second mark: the count of children. |
 | Pointer on the marks. Click the Administrator tab, then Respondent. | The Respondent tab lists the marks in order. Drag a row to reorder it, or unmark it. The Administrator tab does the same for the report an administrator monitors. |
-| Pointer on a mark. | Remember that a respondent reaches the report again with their access code. A marked answer is exactly as private as that code. Next: post-survey actions. |
+| Pointer on a mark. | Remember that a respondent reaches the report again with their access code. A marked answer is exactly as private as that code. Next: review post-survey actions. |
 
 ---
 
@@ -250,7 +255,7 @@ designer board.
 | Pointer on Method, which reads POST. | The method is post, unless the service you call expects another. |
 | Type `{service:records}/history/file` in Address. | The address is what the site's Survey calls, with the respondent's id. Prefer a site service: a name in braces, which each site maps to wherever it runs that service. |
 | Pointer on Send the subject's External ID. | If the other system knows people by an External ID, such as a record number, tick this box and the site sends that too. |
-| Click Save. Pointer on the new row. | Save. Survey calls the actions in the order listed, and tries a failed one again later. Respondents never see them. Next: translations. |
+| Click Save. Pointer on the new row. | Save. Survey calls the actions in the order listed, and tries a failed one again later. Respondents never see them. Next: setting up translations. |
 
 ---
 
@@ -266,7 +271,7 @@ designer board.
 | Click the first Translation cell. Type `Historial de salud familiar`. Press Tab. The row reads Translated. | Type a translation in place. It's saved with the wording it was translated from. |
 | Tick Only what needs work. | Tick Only what needs work, to see what is left. |
 | Pointer on Request translation, then on Import a returned file. | For a whole survey, choose Request translation. It writes a file with every text and its context, for a translator or an AI agent. Import a returned file reads it back, and checks every item. |
-| Pointer on Status. | If you edit an original later, its translation is marked out of date, and respondents see the original until it's translated again. Next: export. |
+| Pointer on Status. | If you edit an original later, its translation is marked out of date, and respondents see the original until it's translated again. Next: how to export a Survey. |
 
 ---
 
@@ -331,4 +336,4 @@ author administrator, on the Surveys list.
 | Pointer on "Roles are assigned in the identity provider". | Here, roles come from the identity provider, so the page offers none to choose. A site can keep them in Author instead. |
 | Click Survey access. | Survey access lists every survey, whoever its authors are. |
 | Click the row FamilyHistory. The dialog Authors of FamilyHistory. Click Cancel. | Choose a survey to change its authors. Pick among the users Author knows. |
-| Hold on Survey access. | To someone who is not one of its authors, a survey doesn't exist. And being an author gives no role: the person still needs the author role to open it. That's the series. Thanks for watching. |
+| Hold on Survey access. | To someone who is not one of its authors, a survey doesn't exist. And being an author gives no role: the person still needs the author role to open it. That's the series. All of these topics are covered in greater detail in the manual. Thanks for watching. |
