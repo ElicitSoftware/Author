@@ -95,7 +95,7 @@ survey's overview.
 
 ## 4. Add questions
 
-**Length:** 1:05. **Start:** the state at the end of video 3, the
+**Length:** 1:17. **Start:** the state at the end of video 3, the
 designer board.
 
 | On screen | Narration |
@@ -104,7 +104,8 @@ designer board.
 | The New question editor. Pointer on Type, which reads TEXT. | The editor opens on a text question. The type decides what kind of field the respondent gets. |
 | Type `First name` in Short text. | Short text is the label on the board. Keep it short. |
 | Type `What is your first name?` in Question text. | Question text is what the respondent reads. |
-| Pointer on Required. Click Save. | Tick Required if an answer is compulsory. This one isn't. Save. |
+| Pointer on Tooltip. | Tooltip is a short hint shown with the question, for when the wording needs a word of help. |
+| Pointer on Required, then on Validation message. Click Save. | Tick Required if an answer is compulsory. Validation message is what the respondent is told when it's missing. This one isn't required. Save. |
 | Pointer on the new row, then on the preview panel. | The question is a row in its section. And the preview shows the page as the respondent will see it. |
 | Add question to You. Choose INTEGER under Type. Type `Child count` and `How many children do you have?`. | A second question, this time a number. Choose the type integer, then the short text and the question. |
 | Type `0` in Minimum and `20` in Maximum. Click Save. | An integer can have a minimum and a maximum. Zero to twenty will do. |
@@ -169,7 +170,7 @@ designer board.
 
 ## 8. Use an answer in later text
 
-**Length:** 0:51. **Start:** the state at the end of video 7, the
+**Length:** 1:09. **Start:** the state at the end of video 7, the
 designer board.
 
 | On screen | Narration |
@@ -180,7 +181,9 @@ designer board.
 | Click Question under Target. Choose Child sex. Click Save. A blue arrow labeled Replace. | The target is the question Child sex. Save. On the board, a Text rule is a blue arrow labeled Replace. |
 | Click the ⋮ menu of Child sex. Click Edit…. Replace the Question text with `What was {<CHILD>\|this child}'s sex at birth?`. | Now the target's text. Edit the question, and write the token in braces and angle brackets. After the bar comes the default, for when there's no answer. |
 | Click Save. | Save the question. |
-| Pointer on the preview panel. | The preview shows the default: this child. A respondent who types a name will see the name. Next, we check that as a respondent. |
+| Pointer on the preview panel: "What was this child's sex at birth?" | The preview shows the default: this child. |
+| Click the ⋮ menu of Child name. Click Edit…. Type `Ana` in Sample answer. Click Save. | To see it with a name, give the question the rule reads a sample answer. Edit Child name, and under Sample answer, type Ana. Save. |
+| Pointer on the preview panel: "What was Ana's sex at birth?" | Now the preview reads: What was Ana's sex at birth? A sample answer is for previews only: respondents never see it. Next, we check that as a respondent. |
 
 ---
 

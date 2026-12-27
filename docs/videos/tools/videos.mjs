@@ -297,20 +297,26 @@ VIDEOS[4] = async (t) => {
 
   await t.say(5);
   await t.look('filled');
+  await t.glide(u.host('Tooltip', dialog), 800);
+  await t.rest(0.3);
+
+  await t.say(6);
   await t.glide(u.checkbox('Required', dialog), 800);
-  await t.until(3.0);
+  await t.until(2.6);
+  await t.glide(u.host('Validation message', dialog), 800);
+  await t.until(8.2);
   await t.clickOn(u.button('Save', dialog), 800);
   await u.gone(dialog);
   await t.settle(0.5);
 
-  await t.say(6);
+  await t.say(7);
   await t.glide(u.row('First name'), 800);
   await t.look('row');
   await t.until(3.0);
   await t.glide({ x: 1200, y: 330 }, 900);
   await t.rest(0.3);
 
-  await t.say(7);
+  await t.say(8);
   await u.menu(u.card('You'), 'Add question');
   dialog = u.dialog('New question');
   await u.pick('Type', 'INTEGER', dialog);
@@ -319,7 +325,7 @@ VIDEOS[4] = async (t) => {
   await u.write('Question text', 'How many children do you have?', dialog);
   await t.rest(0.2);
 
-  await t.say(8);
+  await t.say(9);
   await u.write('Minimum', '0', dialog);
   await u.write('Maximum', '20', dialog);
   await t.look('minmax');
@@ -328,7 +334,7 @@ VIDEOS[4] = async (t) => {
   await u.gone(dialog);
   await t.settle(0.5);
 
-  await t.say(9);
+  await t.say(10);
   await u.menu(u.card('Child'), 'Add question');
   dialog = u.dialog('New question');
   await u.write('Short text', 'Child name', dialog);
@@ -338,7 +344,7 @@ VIDEOS[4] = async (t) => {
   await t.settle(0.5);
   await t.rest(0.3);
 
-  await t.say(10);
+  await t.say(11);
   await t.look('three');
   await t.glide(u.row('Child count'), 900);
   await t.rest(0.8);
@@ -615,7 +621,25 @@ VIDEOS[8] = async (t) => {
 
   await t.say(7);
   await t.look('board');
-  await t.glide({ x: 1150, y: 300 }, 900);
+  await t.glide(t.page.getByText("What was this child's sex at birth?").first(), 900, [0.6, 0.7]);
+  await t.rest(0.3);
+
+  await t.say(8);
+  await u.menu(u.row('Child name'), 'Edit');
+  dialog = u.dialog('Edit question');
+  await u.field('Sample answer', dialog).scrollIntoViewIfNeeded();
+  await t.settle(0.4);
+  await t.until(5.0);
+  await u.write('Sample answer', 'Ana', dialog);
+  await t.look('sample');
+  await t.rest(0.2);
+  await t.clickOn(u.button('Save', dialog), 700);
+  await u.gone(dialog);
+  await t.settle(0.8);
+
+  await t.say(9);
+  await t.look('ana');
+  await t.glide(t.page.getByText("What was Ana's sex at birth?").first(), 900, [0.6, 0.7]);
   await t.rest(0.8);
   await t.end();
 };
