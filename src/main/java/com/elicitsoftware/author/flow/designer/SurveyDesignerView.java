@@ -39,6 +39,7 @@ import com.elicitsoftware.model.Relationship;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.elicitsoftware.model.Section;
+import com.elicitsoftware.model.SectionsQuestion;
 import com.elicitsoftware.model.Step;
 import com.elicitsoftware.model.StepsSections;
 import com.elicitsoftware.model.Survey;
@@ -607,6 +608,26 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     }
 
     /**
+     * UC-011 A4, A6: selects the row a question just got in a section and brings it into view. The
+     * question has another row already, and a section mounted in several steps shows the new one
+     * in each, so the row is found by its assignment, in the card it was placed in when that card
+     * is still on the board.
+     *
+     * @param placed  the assignment just made
+     * @param section the section card the question was placed in
+     */
+    private void selectPlaced(SectionsQuestion placed, StructureNode section) {
+        List<StructureNode> rows = tree.all().stream()
+                .filter(n -> n.kind() == StructureNode.Kind.QUESTION && Objects.equals(n.assignmentId(), placed.id))
+                .toList();
+        select(rows.stream()
+                .filter(n -> n.parent() != null && Objects.equals(n.parent().assignmentId(), section.assignmentId()))
+                .findFirst()
+                .orElse(rows.isEmpty() ? null : rows.get(0)));
+        scrollToSelected();
+    }
+
+    /**
      * Bring the selected card into view. This runs after the board's changes reach the client,
      * whether it was rebuilt or only reopened; it looks only inside the board, since the preview
      * tags its boxes alike.
@@ -739,10 +760,10 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
                 success(getTranslation("surveyDesignerView.sectionAlsoInStep", bank.label(), spot.container().label()));
             } else if (data instanceof BankQuestion bank) {
                 // UC-011 A6: a question from the drawer's Questions panel, reused in the target section.
-                designer.assignQuestionInto(survey.id, bank.questionId(), spot.container().durableId(), spot.index());
+                SectionsQuestion placed = designer.assignQuestionInto(survey.id, bank.questionId(), spot.container().durableId(), spot.index());
                 open(spot.container());
                 load();
-                select(find(StructureNode.Kind.QUESTION, bank.questionId(), null));
+                selectPlaced(placed, spot.container());
                 success(getTranslation("surveyDesignerView.questionAlsoInSection", bank.label(), spot.container().label()));
             } else if (data instanceof StructureNode node) {
                 if (node.retired()) {
@@ -775,10 +796,10 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
                             afterMove(node, getTranslation("surveyDesignerView.movedQuestion", node.label()), backwardBefore);
                         } else {
                             // UC-011 A4: a row dragged across cards places the same question there.
-                            designer.assignQuestionInto(survey.id, node.durableId(), spot.container().durableId(), spot.index());
+                            SectionsQuestion placed = designer.assignQuestionInto(survey.id, node.durableId(), spot.container().durableId(), spot.index());
                             open(spot.container());
                             load();
-                            select(find(StructureNode.Kind.QUESTION, node.durableId(), null));
+                            selectPlaced(placed, spot.container());
                             success(getTranslation("surveyDesignerView.questionAlsoInSection", node.label(), spot.container().label()));
                         }
                     }
@@ -1055,9 +1076,10 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
     public void addBankQuestionTo(StructureNode question) {
         new PickerDialog<>(getTranslation("surveyDesignerView.addQuestion.title", question.label()), getTranslation("surveyDesignerView.addQuestion.label"), sectionsDistinct(), this::sectionPath, section -> {
             try {
-                designer.assignQuestionInto(survey.id, question.durableId(), section.durableId(), childrenOf(section).size());
+                SectionsQuestion placed = designer.assignQuestionInto(survey.id, question.durableId(), section.durableId(), childrenOf(section).size());
                 open(section);
                 load();
+                selectPlaced(placed, section);
                 success(getTranslation("surveyDesignerView.questionAlsoInSection", question.label(), section.label()));
             } catch (AuthoringException ae) {
                 error(ae.getMessage());
