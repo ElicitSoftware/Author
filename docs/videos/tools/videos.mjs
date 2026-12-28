@@ -416,11 +416,11 @@ VIDEOS[5] = async (t) => {
   await t.rest(0.4);
 
   await t.say(7);
-  await u.menu(u.card('Child'), 'Add question');
+  await u.menu(u.card('You'), 'Add question');
   dialog = u.dialog('New question');
   await u.pick('Type', 'RADIO', dialog);
-  await u.write('Short text', 'Child sex', dialog);
-  await u.write('Question text', "What was this child's sex at birth?", dialog);
+  await u.write('Short text', 'Sex at birth', dialog);
+  await u.write('Question text', 'What was your sex at birth?', dialog);
   await t.rest(0.2);
 
   await t.say(8);
@@ -438,7 +438,7 @@ VIDEOS[5] = async (t) => {
   await t.settle(0.5);
 
   await t.say(9);
-  await t.glide(u.row('Child sex'), 800);
+  await t.glide(u.row('Sex at birth'), 800);
   await t.until(2.5);
   await t.glide({ x: 1200, y: 330 }, 900);
   await t.rest(0.8);
@@ -565,7 +565,21 @@ VIDEOS[7] = async (t) => {
   await t.end();
 };
 
-// ---- 8. Use an answer in later text -------------------------------------------------------------------
+// ---- 8. Reuse a question, with an answer in its text -------------------------------------------------
+
+/** A panel of the drawer, by its name: Lists, Sections or Questions. */
+const drawerPanel = (t, name) => t.page.locator('vaadin-details.designer-toolbox-panel')
+  .filter({ has: t.page.locator('vaadin-details-summary', { hasText: name }) }).first();
+/** The row of one question in the Questions panel. */
+const bankRow = (t, question) => drawerPanel(t, 'Questions')
+  .locator(`.designer-panel-row:has(span.designer-panel-label:text-is("${question}"))`).first();
+/** A question's row on the board, in one section. */
+const rowIn = (u, section, question) =>
+  u.card(section).locator(`[data-node-id^="sq-"]:has(span.designer-row-label:text-is("${question}"))`).first();
+/** The heading of the respondent preview: the section it shows. */
+const previewTitle = (t, section) => t.page.locator(`.designer-preview .designer-preview-title:text-is("${section}")`).first();
+/** A text of the respondent preview. */
+const previewed = (t, text) => t.page.locator('.designer-preview').getByText(text).first();
 
 VIDEOS[8] = async (t) => {
   const u = ui(t);
@@ -574,18 +588,44 @@ VIDEOS[8] = async (t) => {
   await t.begin(8);
   await t.hold(0.5);
   await t.say(1);
-  await t.glide(u.row('Child name'), 900);
-  await t.until(3.0);
-  await t.glide(u.row('Child sex'), 800);
+  await t.glide(u.row('Sex at birth'), 900);
+  await t.until(3.2);
+  await t.glide(u.card('Child').locator('.designer-card-header'), 900);
   await t.rest(0.3);
 
   await t.say(2);
-  await u.menu(u.row('Child name'), 'Add rule');
-  let dialog = u.dialog('New rule');
-  await u.pick('Operator', 'FIELD', dialog);
+  await t.clickOn(drawerPanel(t, 'Questions').locator('vaadin-details-summary').first(), 900);
+  await t.settle(0.5);
+  const bank = bankRow(t, 'Sex at birth');
+  await bank.scrollIntoViewIfNeeded();
+  await t.glide(bank.locator('.designer-panel-label'), 800);
+  await t.until(3.0);
+  await t.glide(bank.locator('.designer-badge'), 600);
+  await t.look('bank');
   await t.rest(0.3);
 
   await t.say(3);
+  await t.clickOn(u.dots(bank), 800);
+  await t.clickOn(u.item('Add to section'), 600);
+  let dialog = u.dialog("Add question 'Sex at birth'");
+  await u.pick('To section', 'Child', dialog);
+  await t.look('picker');
+  await t.clickOn(u.button('OK', dialog), 700);
+  await u.gone(dialog);
+  await t.settle(0.8);
+  await t.glide(bank.locator('.designer-badge'), 800);
+  await t.look('twice');
+  await t.rest(0.3);
+  await u.quiet();
+
+  await t.say(4);
+  await t.until(2.6);
+  await u.menu(u.row('Child name'), 'Add rule');
+  dialog = u.dialog('New rule');
+  await u.pick('Operator', 'FIELD', dialog);
+  await t.rest(0.3);
+
+  await t.say(5);
   await u.pick('Action', 'TEXT', dialog);
   await t.clickOn(u.field('Token', dialog), 600);
   await t.type('CHILD');
@@ -593,43 +633,49 @@ VIDEOS[8] = async (t) => {
   await t.look('token');
   await t.rest(0.3);
 
-  await t.say(4);
+  await t.say(6);
   await t.clickOn(targetKind(dialog, 'Question'), 600);
-  await u.pick('Target element', 'Child sex', dialog);
+  await u.pick('Target element', 'Child › Sex at birth', dialog);
   await t.look('rule');
-  await t.rest(0.2);
+  await t.until(7.0);
   await t.clickOn(u.button('Save', dialog), 700);
   await u.gone(dialog);
   await t.settle(0.8);
   await t.look('arrow');
+  await t.rest(0.3);
 
-  await t.say(5);
-  await u.menu(u.row('Child sex'), 'Edit');
+  await t.say(7);
+  // Edited where it stands in You, so the preview beside the board shows that section next.
+  await u.menu(rowIn(u, 'You', 'Sex at birth'), 'Edit');
   dialog = u.dialog('Edit question');
   await t.clickOn(u.field('Question text', dialog), 700);
   await t.page.keyboard.press('ControlOrMeta+a');
-  await t.type('What was {<CHILD>|this child}\'s sex at birth?');
+  await t.type('What was {<CHILD>\'s|your} sex at birth?');
   await t.look('text');
   await t.rest(0.3);
 
-  await t.say(6);
+  await t.say(8);
   await t.glide(u.button('Save', dialog), 900);
   await t.rest(0.2);
   await t.click();
   await u.gone(dialog);
   await t.settle(0.8);
 
-  await t.say(7);
+  await t.say(9);
+  // The preview shows the section of what is selected on the board.
+  await t.clickOn(rowIn(u, 'You', 'Sex at birth').locator('.designer-row-label'), 900);
+  await previewTitle(t, 'You').waitFor({ timeout: 8000 });
+  await t.settle(0.5);
   await t.look('board');
-  await t.glide(t.page.getByText("What was this child's sex at birth?").first(), 900, [0.6, 0.7]);
+  await t.glide(previewed(t, 'What was your sex at birth?'), 900, [0.6, 0.7]);
   await t.rest(0.3);
 
-  await t.say(8);
+  await t.say(10);
   await u.menu(u.row('Child name'), 'Edit');
   dialog = u.dialog('Edit question');
   await u.field('Sample answer', dialog).scrollIntoViewIfNeeded();
   await t.settle(0.4);
-  await t.until(5.0);
+  await t.until(5.5);
   await u.write('Sample answer', 'Ana', dialog);
   await t.look('sample');
   await t.rest(0.2);
@@ -637,9 +683,12 @@ VIDEOS[8] = async (t) => {
   await u.gone(dialog);
   await t.settle(0.8);
 
-  await t.say(9);
+  await t.say(11);
+  await t.clickOn(rowIn(u, 'Child', 'Sex at birth').locator('.designer-row-label'), 900);
+  await previewTitle(t, 'Child').waitFor({ timeout: 8000 });
+  await t.settle(0.5);
   await t.look('ana');
-  await t.glide(t.page.getByText("What was Ana's sex at birth?").first(), 900, [0.6, 0.7]);
+  await t.glide(previewed(t, "What was Ana's sex at birth?"), 900, [0.6, 0.7]);
   await t.rest(0.8);
   await t.end();
 };
@@ -694,6 +743,12 @@ VIDEOS[9] = async (t) => {
     await t.page.waitForTimeout(700);
   }
   await dump('two');
+  await t.glide(t.page.getByText('What was your sex at birth?').first(), 800, [0.5, 0.5]);
+  await t.until(4.6);
+  await t.clickOn(choice('Female'), 700);
+  await t.settle(0.4);
+  await dump('your');
+  await t.until(6.4);
   await t.clickOn(next, 800);
   await answer("What is this child's first name?").first().waitFor({ timeout: 15000 });
   await t.settle(1.0);
@@ -709,6 +764,8 @@ VIDEOS[9] = async (t) => {
 
   await t.say(7);
   await t.clickOn(choice('Female'), 700);
+  // The answer has to reach Survey before Next is chosen, or Next stays on this page.
+  await t.settle(0.8);
   await t.until(2.0);
   await t.clickOn(next, 800);
   await t.page.waitForFunction(() => {
