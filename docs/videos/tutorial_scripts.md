@@ -33,13 +33,13 @@ Draft of 2026-12-26, written from the author's manual (`docs/manual/elicit-autho
 | About you | You | First name | text | What is your first name? |
 | | | Has children | radio, list Yes / No | Do you have any children? |
 | | | Child count | integer, 0 to 20 | How many children do you have? |
-| | | Sex at birth | radio, list Sex at birth | What was {<CHILD>'s\|your} sex at birth? |
+| | | Sex at birth | radio, list Sex at birth | What was {<NAME>'s\|your} sex at birth? |
 | Each child | Child | Child name | text | What is this child's first name? |
 | | | Sex at birth | the same question, a second time | |
 
 Sex at birth is one question in two sections. Rules: Has children EQUAL Yes shows Child count;
 Child count GREATER THAN 0 repeats the section Child; Child name FIELD_EXIST writes the token
-CHILD into Sex at birth where it stands in Child, so the section You reads "your" and Child
+NAME into Sex at birth where it stands in Child, so the section You reads "your" and Child
 reads the child's name.
 
 ---
@@ -119,7 +119,7 @@ designer board.
 
 ## 5. Lists and choice questions
 
-**Length:** 1:20. **Start:** the state at the end of video 4, the
+**Length:** 1:23. **Start:** the state at the end of video 4, the
 designer board.
 
 | On screen | Narration |
@@ -129,7 +129,7 @@ designer board.
 | Click Add option, type `Yes`. Click Add option, type `No`. Click Save. | Add the options in the order respondents see them. Yes, and No. Save. |
 | Add question to You. Choose RADIO under Type. Type `Has children` and `Do you have any children?`. | Now the question. Add one to the section You, choose the type radio, and type its texts. |
 | Choose Yes / No under List of options. The editor's preview shows the two buttons. Click Save. | A choice type asks for its list of options. Choose Yes No, and the preview shows the buttons. Save. |
-| Pointer on the row Has children, last in its section. Click its ⋮ menu. Click Move up. | New questions go to the end of their section, but this one belongs before the count. Open its menu and choose Move up. |
+| Pointer on the row Has children, last in its section. Drag it by its icon to the bar above Child count. Drop it. | New questions go to the end of their section, but this one belongs before the count. Drag it by its icon. The bars show where it can go. Drop it above the count. |
 | Add question to You. Choose RADIO. Type `Sex at birth` and `What was your sex at birth?`. | One more, in the same section: sex at birth. |
 | Click New list… beside List of options. Type `Sex at birth`, add `Female` and `Male`, click Save. Click Save in the editor. | You can make the list without leaving the editor. New list, a name, the options, Save. The question takes the new list by itself. |
 | Pointer on the row Sex at birth, then on the preview panel. | Five questions, and the preview shows each page taking shape. Next: we will apply rules. |
@@ -173,18 +173,18 @@ designer board.
 
 ## 8. Reuse a question, with an answer in its text
 
-**Length:** 1:33. **Start:** the state at the end of video 7, the
+**Length:** 1:34. **Start:** the state at the end of video 7, the
 designer board.
 
 | On screen | Narration |
 |---|---|
 | Pointer on the row Sex at birth in the section You, then on the section Child. | We ask sex at birth in the You section. Each child needs the same question. Don't write it twice: add the one you have. |
 | Click Questions in the drawer. Pointer on the row Sex at birth, then on its badge: in 1 section. | The Questions panel lists every question once, and says how many sections it's in. |
-| Click the ⋮ menu of that row. Click Add to section…. Choose Each child › Child. Click OK. The badge reads in 2 sections. | Open its menu, choose Add to section, and pick Child. It's the same question in a second place, so a change to it reaches both. |
+| Drag the icon of that row onto the board, to the bar at the end of the section Child. Drop it. Scroll back to the section Child: pointer on its new row Sex at birth, then on the badge, in 2 sections. | Drag it by its icon onto the board, and drop it in the Child section. It's the same question in a second place, so a change to it reaches both. |
 | Click the ⋮ menu of Child name. Click Add rule…. Choose FIELD_EXIST under Operator. | For a child, the question should say the child's name. Add a rule on Child name. The operator is field exist: it holds as soon as the question has been presented. |
-| Choose TEXT under Action. Type `CHILD` in Token and press Enter. | The action is Text. A Text rule needs a token: a short name in capitals. I'll call it child. |
+| Choose TEXT under Action. Type `NAME` in Token and press Enter. | The action is Text. A Text rule needs a token: a short word in capitals. I'll call it name. |
 | Click Question under Target. Choose Each child › Child › Sex at birth. Click Save. A blue arrow labeled Replace. | The target is Sex at birth where it stands in the Child section. A rule aims at one place, not at the question everywhere. Save. On the board, a Text rule is a blue arrow labeled Replace. |
-| Click the ⋮ menu of Sex at birth in the section You. Click Edit…. Replace the Question text with `What was {<CHILD>'s\|your} sex at birth?`. | Now the question's text, written once. Put the token in braces and angle brackets. After the bar comes the default, for wherever no rule fills the token. |
+| Click the ⋮ menu of Sex at birth in the section You. Click Edit…. Replace the Question text with `What was {<NAME>'s\|your} sex at birth?`. | Now the question's text, written once. Put the token in braces and angle brackets. After the bar comes the default, for wherever no rule fills the token. |
 | Click Save. | Save the question. |
 | Click the row Sex at birth in the section You. Pointer on the preview, headed You: "What was your sex at birth?" | In the You section no rule fills the token, so the preview shows the default: your. |
 | Click the ⋮ menu of Child name. Click Edit…. Type `Ana` in Sample answer. Click Save. | To see the Child section with a name, give the question the rule reads a sample answer. Edit Child name, and under Sample answer, type Ana. Save. |
