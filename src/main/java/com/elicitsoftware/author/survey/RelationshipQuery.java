@@ -23,6 +23,7 @@ import com.elicitsoftware.model.Step;
 import com.elicitsoftware.model.StepsSections;
 import com.elicitsoftware.model.StructuralElement;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -76,6 +77,9 @@ public class RelationshipQuery {
      * @param includeRetired whether retired rules are included
      * @return the edges
      */
+    // In a transaction, so the rows it reads do not stay in the request: the designer calls this
+    // before a move and reloads the board after it, in the same request (Author#230).
+    @Transactional
     public List<RuleEdge> edges(@SurveyId int surveyId, boolean includeRetired) {
         // Names, so the arrow can read "Show <section>", "Repeat <question>", "Replace <TOKEN>".
         Map<Integer, String> stepName = new HashMap<>();

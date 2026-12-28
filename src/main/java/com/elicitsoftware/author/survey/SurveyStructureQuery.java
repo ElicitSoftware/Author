@@ -22,6 +22,7 @@ import com.elicitsoftware.model.Step;
 import com.elicitsoftware.model.StepsSections;
 import com.elicitsoftware.model.StructuralElement;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -162,6 +163,9 @@ public class SurveyStructureQuery {
      * @param includeRetired whether retired rows are included, marked retired on their nodes
      * @return the tree; with no roots when the survey has no steps
      */
+    // In a transaction, so the rows are read anew: outside one, a request that has read them before
+    // a move would get its cached copies back, in the old order (Author#230).
+    @Transactional
     public Tree tree(@SurveyId int surveyId, boolean includeRetired) {
         Map<Integer, Step> steps = byDurable(Step.list("surveyId", surveyId), s -> s.stepId, includeRetired);
         Map<Integer, Section> sections = byDurable(Section.list("surveyId", surveyId), s -> s.sectionId, includeRetired);
