@@ -633,7 +633,7 @@ VIDEOS[8] = async (t) => {
   await t.say(5);
   await u.pick('Action', 'TEXT', dialog);
   await t.clickOn(u.field('Token', dialog), 600);
-  await t.type('CHILD');
+  await t.type('NAME');
   await t.press('Enter');
   await t.look('token');
   await t.rest(0.3);
@@ -655,7 +655,7 @@ VIDEOS[8] = async (t) => {
   dialog = u.dialog('Edit question');
   await t.clickOn(u.field('Question text', dialog), 700);
   await t.page.keyboard.press('ControlOrMeta+a');
-  await t.type('What was {<CHILD>\'s|your} sex at birth?');
+  await t.type('What was {<NAME>\'s|your} sex at birth?');
   await t.look('text');
   await t.rest(0.3);
 
