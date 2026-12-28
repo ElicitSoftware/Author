@@ -409,9 +409,11 @@ VIDEOS[5] = async (t) => {
   await t.say(6);
   await t.glide(u.row('Has children'), 800);
   await t.until(3.2);
-  await t.clickOn(u.dots(u.row('Has children')), 600);
-  await t.look('rowmenu');
-  await t.clickOn(u.item('Move up'), 600);
+  // The bar above a row is the insertion zone that stands before it in the card.
+  await t.drag(u.row('Has children').locator('.elicit-glyph').first(),
+    u.row('Child count').locator('xpath=preceding-sibling::*[contains(@class,"designer-drop-zone")][1]'),
+    { held: () => t.look('dragging') });
+  await t.settle(0.6);
   await t.look('moved');
   await t.rest(0.4);
 
@@ -591,6 +593,8 @@ VIDEOS[8] = async (t) => {
   await t.glide(u.row('Sex at birth'), 900);
   await t.until(3.2);
   await t.glide(u.card('Child').locator('.designer-card-header'), 900);
+  // The section Child comes up the page now, so nothing scrolls under the drag of line 3.
+  await t.scrollTo(u.card('Child'), 420);
   await t.rest(0.3);
 
   await t.say(2);
@@ -605,13 +609,9 @@ VIDEOS[8] = async (t) => {
   await t.rest(0.3);
 
   await t.say(3);
-  await t.clickOn(u.dots(bank), 800);
-  await t.clickOn(u.item('Add to section'), 600);
-  let dialog = u.dialog("Add question 'Sex at birth'");
-  await u.pick('To section', 'Child', dialog);
-  await t.look('picker');
-  await t.clickOn(u.button('OK', dialog), 700);
-  await u.gone(dialog);
+  await t.drag(bank.locator('.elicit-glyph').first(),
+    u.card('Child').locator('.designer-drop-zone-question').last(),
+    { ms: 1600, held: () => t.look('dragging') });
   await t.settle(0.8);
   await t.glide(bank.locator('.designer-badge'), 800);
   await t.look('twice');
@@ -621,7 +621,7 @@ VIDEOS[8] = async (t) => {
   await t.say(4);
   await t.until(2.6);
   await u.menu(u.row('Child name'), 'Add rule');
-  dialog = u.dialog('New rule');
+  let dialog = u.dialog('New rule');
   await u.pick('Operator', 'FIELD', dialog);
   await t.rest(0.3);
 

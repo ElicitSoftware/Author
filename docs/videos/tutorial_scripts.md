@@ -119,7 +119,7 @@ designer board.
 
 ## 5. Lists and choice questions
 
-**Length:** 1:20. **Start:** the state at the end of video 4, the
+**Length:** 1:23. **Start:** the state at the end of video 4, the
 designer board.
 
 | On screen | Narration |
@@ -129,7 +129,7 @@ designer board.
 | Click Add option, type `Yes`. Click Add option, type `No`. Click Save. | Add the options in the order respondents see them. Yes, and No. Save. |
 | Add question to You. Choose RADIO under Type. Type `Has children` and `Do you have any children?`. | Now the question. Add one to the section You, choose the type radio, and type its texts. |
 | Choose Yes / No under List of options. The editor's preview shows the two buttons. Click Save. | A choice type asks for its list of options. Choose Yes No, and the preview shows the buttons. Save. |
-| Pointer on the row Has children, last in its section. Click its ⋮ menu. Click Move up. | New questions go to the end of their section, but this one belongs before the count. Open its menu and choose Move up. |
+| Pointer on the row Has children, last in its section. Drag it by its icon to the bar above Child count. Drop it. | New questions go to the end of their section, but this one belongs before the count. Drag it by its icon. The bars show where it can go. Drop it above the count. |
 | Add question to You. Choose RADIO. Type `Sex at birth` and `What was your sex at birth?`. | One more, in the same section: sex at birth. |
 | Click New list… beside List of options. Type `Sex at birth`, add `Female` and `Male`, click Save. Click Save in the editor. | You can make the list without leaving the editor. New list, a name, the options, Save. The question takes the new list by itself. |
 | Pointer on the row Sex at birth, then on the preview panel. | Five questions, and the preview shows each page taking shape. Next: we will apply rules. |
@@ -173,14 +173,14 @@ designer board.
 
 ## 8. Reuse a question, with an answer in its text
 
-**Length:** 1:33. **Start:** the state at the end of video 7, the
+**Length:** 1:34. **Start:** the state at the end of video 7, the
 designer board.
 
 | On screen | Narration |
 |---|---|
 | Pointer on the row Sex at birth in the section You, then on the section Child. | We ask sex at birth in the You section. Each child needs the same question. Don't write it twice: add the one you have. |
 | Click Questions in the drawer. Pointer on the row Sex at birth, then on its badge: in 1 section. | The Questions panel lists every question once, and says how many sections it's in. |
-| Click the ⋮ menu of that row. Click Add to section…. Choose Each child › Child. Click OK. The badge reads in 2 sections. | Open its menu, choose Add to section, and pick Child. It's the same question in a second place, so a change to it reaches both. |
+| Drag the icon of that row onto the board, to the bar at the end of the section Child. Drop it. The badge reads in 2 sections. | Drag it by its icon onto the board, and drop it in the Child section. It's the same question in a second place, so a change to it reaches both. |
 | Click the ⋮ menu of Child name. Click Add rule…. Choose FIELD_EXIST under Operator. | For a child, the question should say the child's name. Add a rule on Child name. The operator is field exist: it holds as soon as the question has been presented. |
 | Choose TEXT under Action. Type `CHILD` in Token and press Enter. | The action is Text. A Text rule needs a token: a short name in capitals. I'll call it child. |
 | Click Question under Target. Choose Each child › Child › Sex at birth. Click Save. A blue arrow labeled Replace. | The target is Sex at birth where it stands in the Child section. A rule aims at one place, not at the question everywhere. Save. On the board, a Text rule is a blue arrow labeled Replace. |

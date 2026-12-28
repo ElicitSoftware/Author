@@ -252,6 +252,29 @@ export class Take {
     await this.settle();
   }
 
+  /**
+   * Drags `source` to `target`: presses on it, carries it there, waits `hold` seconds over the
+   * target, and lets go. `held` runs just before the release, for a dry walk's screenshot.
+   */
+  async drag(source, target, { ms = 1300, at, toAt, hold = 0.6, held } = {}) {
+    await this.glide(source, 700, at);
+    if (this.recording) await this.hold(0.25);
+    await this.page.mouse.down();
+    this.sincePress = 0;
+    if (this.recording) this.put(await this.snap(), 2);
+    // The browser begins a drag only once the pressed pointer has moved a little.
+    for (const step of [3, 6, 9]) await this.page.mouse.move(this.pointer.x + step, this.pointer.y + step);
+    this.pointer = { x: this.pointer.x + 9, y: this.pointer.y + 9 };
+    await this.glide(target, ms, toAt);
+    // A second move over the target, so it is told the drag is over it.
+    await this.page.mouse.move(this.pointer.x + 1, this.pointer.y);
+    await this.page.mouse.move(this.pointer.x, this.pointer.y);
+    if (this.recording) await this.hold(hold); else await this.page.waitForTimeout(250);
+    if (held) await held();
+    await this.page.mouse.up();
+    await this.settle();
+  }
+
   async clickOn(target, ms = 700, at) {
     await this.glide(target, ms, at);
     if (this.recording) await this.hold(0.15);
