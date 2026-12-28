@@ -69,6 +69,9 @@ class DesignerServiceTest {
     @Inject
     EntityManager em;
 
+    @Inject
+    SurveyStructureQuery structure;
+
     private Survey fixture() {
         return Survey.find("name", "AuthorFixture").firstResult();
     }
@@ -157,6 +160,30 @@ class DesignerServiceTest {
         assertEquals(last.sectionsQuestionId, after.get(0).sectionsQuestionId);
         for (int i = 0; i < after.size(); i++) {
             assertEquals(i + 1, after.get(i).displayOrder.intValue(), "UC-016 BR-001: positions 1..n");
+        }
+    }
+
+    /**
+     * UC-016: the designer reads the rules before a move (UC-033) and the tree after it, in one
+     * request and outside a transaction. The tree shows the new order all the same (Author#230).
+     * Not a {@code @TestTransaction}: the fault needs the move to run in a transaction of its own.
+     */
+    @Test
+    void moveQuestionWithinSection_isSeenByTheTreeReadInTheSameRequest() {
+        Survey s = fixture();
+        Section a = section("Fixture Section A");
+        List<SectionsQuestion> rows = ordering.currentQuestions(s.id, a.sectionId);
+        SectionsQuestion last = rows.get(rows.size() - 1);
+        relationships.edges(s.id, false);
+
+        service.moveQuestionWithinSection(s.id, last.sectionsQuestionId, 0);
+        try {
+            StructureNode first = structure.tree(s.id, false).all().stream()
+                    .filter(n -> n.kind() == StructureNode.Kind.QUESTION && a.sectionId.equals(n.parent().durableId()))
+                    .findFirst().orElseThrow();
+            assertEquals(last.sectionsQuestionId, first.assignmentId(), "UC-016: the tree read after the move shows the moved question first");
+        } finally {
+            service.moveQuestionWithinSection(s.id, last.sectionsQuestionId, rows.size() - 1);
         }
     }
 
