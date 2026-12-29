@@ -153,3 +153,10 @@ dimmed, and its tooltip says what to add first.
 Removed elements count for none of these. The tools are re-evaluated whenever the board reloads, so
 each comes back as soon as it has somewhere to go, and goes again when the last such place is
 removed (NFR-028).
+
+### BR-009: The board keeps its place when it reloads
+
+A change that reloads the board (a drop, a move, an edit, a removal, Show removed) leaves it
+scrolled where the author had it. If the change selects an element that is out of view, the board
+then scrolls from there, and only as far as it takes to show that element; it never passes
+through the top of the survey on the way.

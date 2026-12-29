@@ -176,6 +176,19 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         addStep.setText(getTranslation("surveyDesignerView.addStep"));
         breadcrumb.getElement().setAttribute("aria-label", getTranslation("surveyDesignerView.breadcrumb.aria"));
         board.addClassName("designer-board");
+        // UC-006 BR-009: the page remembers how far the board is scrolled, for rebuildBoard().
+        board.addAttachListener(e -> board.getElement().executeJs(
+                "const board = this;"
+                        + "const scroller = () => {"
+                        + "  for (let n = board; n; n = n.assignedSlot || n.parentNode || n.host) {"
+                        + "    if (n.nodeType === 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return n;"
+                        + "  }"
+                        + "  return document.scrollingElement;"
+                        + "};"
+                        + "const from = scroller();"
+                        + "board.__place = {scroller, top: from.scrollTop};"
+                        + "(from === document.scrollingElement ? window : from).addEventListener('scroll',"
+                        + "  () => { board.__place.top = from.scrollTop; }, {passive: true});"));
         showRemoved.addValueChangeListener(e -> load());
         ruleKind("SHOW", "surveyDesignerView.ruleKinds.show");
         ruleKind("REPEAT", "surveyDesignerView.ruleKinds.repeat");
@@ -415,6 +428,10 @@ public class SurveyDesignerView extends Div implements BeforeEnterObserver, HasD
         overlay.setEdges(edgesJson());
         overlay.setSelectedAnchor(anchorOf(selected));
         board.add(overlay);
+        // UC-006 BR-009: the browser lets go of the scroll position while the lanes are out, and the
+        // board would be seen from its top. This runs with the new lanes in, before anything is
+        // painted and before a scroll to the selection (scrollToSelected), which then starts here.
+        board.getElement().executeJs("if (this.__place) this.__place.scroller().scrollTop = this.__place.top;");
         if (roots.isEmpty()) {
             RouterLink guide = new RouterLink(SurveyModelGuideView.class);
             guide.setText(getTranslation("designer.guideLink"));
