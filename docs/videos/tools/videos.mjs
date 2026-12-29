@@ -613,8 +613,6 @@ VIDEOS[8] = async (t) => {
     u.card('Child').locator('.designer-drop-zone-question').last(),
     { ms: 1600, held: () => t.look('dragging') });
   await t.settle(0.8);
-  // The board turns to the question's first place, in You: back to the section it was dropped in.
-  await t.scrollTo(u.card('Child'), 420);
   await t.glide(rowIn(u, 'Child', 'Sex at birth').locator('.designer-row-label'), 700);
   await t.look('dropped');
   await t.until(6.5);
