@@ -55,16 +55,18 @@
 
 1. The system assigns the same question to the target section at the drop position (a second assignment, not a second question).
 2. If the target section already holds the question, the system refuses and explains.
-3. Use case continues at step 4.
+3. The system refreshes the board and tree with the new row selected and brought into view: the row in the target section, not the one the question already had.
+4. Use case ends.
 
 ### A6: Reuse a question from the Questions panel
 
 **Trigger:** The author drags a question from the drawer's Questions panel (narrowed with the panel's own search box if needed) into a card, or chooses Add to section… on it (step 1)  
 **Flow:**
 
-1. The system assigns the existing question to the target section at the drop position, exactly as A4 does for a row dragged across cards.
+1. The system assigns the existing question to the target section at the drop position, exactly as A4 does for a row dragged across cards; Add to section… places it last in the section chosen.
 2. If the target section already holds the question, the system refuses and explains.
-3. Use case continues at step 4.
+3. The system refreshes the board and tree with the new row selected and brought into view, as in A4.
+4. Use case ends.
 
 ### A7: A question that is in no section
 

@@ -527,6 +527,25 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
         List<String> labels = view.childrenOf(view.lanes.get(1).cards.get(0).node()).stream().map(StructureNode::label).toList();
         assertEquals(List.of("FixtureQ2", "FixtureQ5"), labels, "UC-011 A6: the same question, placed first in Section C");
         assertEquals("in 2 sections", view.toolbox().questions.items.stream().filter(r -> r.node().label().equals("FixtureQ2")).findFirst().orElseThrow().uses.getText());
+        StructureNode placed = view.childrenOf(view.lanes.get(1).cards.get(0).node()).get(0);
+        assertNotEquals(q2.node().assignmentId(), placed.assignmentId(), "a second assignment");
+        assertTrue(view.isSelected(placed), "UC-011 A6: the new row is selected, not the one the question already had");
+    }
+
+    @Test
+    @TestTransaction
+    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    void droppingARowIntoAnotherCardSelectsItsNewRow_UC011A4() {
+        Survey s = fixture();
+        SurveyDesignerView view = open(s);
+        StructureNode q2 = node(s, StructureNode.Kind.QUESTION, "FixtureQ2");
+        StructureNode sectionC = view.lanes.get(1).cards.get(0).node();
+        view.onDrop(q2, new DropSpot(sectionC, 1, StructureNode.Kind.QUESTION));
+        List<StructureNode> rows = view.childrenOf(view.lanes.get(1).cards.get(0).node());
+        assertEquals(List.of("FixtureQ5", "FixtureQ2"), rows.stream().map(StructureNode::label).toList());
+        assertNotEquals(q2.assignmentId(), rows.get(1).assignmentId(), "a second assignment");
+        assertTrue(view.isSelected(rows.get(1)), "UC-011 A4: the new row is selected, not the one dragged");
+        assertFalse(view.isSelected(q2));
     }
 
     @Test
