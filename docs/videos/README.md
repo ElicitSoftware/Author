@@ -7,6 +7,7 @@ minutes; they run from 47 to 94 seconds.
 | Path | What it is |
 | --- | --- |
 | `tutorial_scripts.md` | the scripts: for each video, what the screen does and what is said |
+| `youtube.md` | the title and description to paste into YouTube Studio for each video |
 | `tools/videos.mjs` | each video's pointer moves, clicks and keys, line by line of its script |
 | `tools/recorder.mjs`, `tools/record.mjs` | drive a real Chromium against a running Author and photograph every frame |
 | `tools/narrate.py` | speaks a video's narration, a sound file per line |
