@@ -28,7 +28,7 @@
 **Trigger:** Neither the external mount nor the local brand directory exists (step 2)  
 **Flow:**
 
-1. The system falls back to the brand embedded in the application (display name "Elicit Software").
+1. The system falls back to the brand embedded in the application (display name "ElicitSoftware").
 2. Use case continues at step 3 with the embedded brand.
 
 ### A2: Brand configuration is malformed

@@ -48,7 +48,7 @@ class BrandUtilTest {
         BrandUtil.BrandInfo info = util(emptyDir).detectCurrentBrand();
 
         assertEquals("elicitsurvey-default-brand", info.getBrandKey());
-        assertEquals("Elicit Software", info.getDisplayName());
+        assertEquals("ElicitSoftware", info.getDisplayName());
         assertEquals("brand/images/HorizontalLogo.png", info.getLogoPath());
     }
 
