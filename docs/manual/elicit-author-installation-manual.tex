@@ -1,4 +1,4 @@
-%% The Elicit Author installation manual — UC-050, "Install Author from the Installation Manual".
+%% The ElicitSurvey Author installation manual — UC-050, "Install Author from the Installation Manual".
 %%
 %% Build it with MANUAL=installation docs/manual/build-manual.sh, which checks the configuration
 %% reference against the code (UC-051 A3, NFR-021), renders it through a TeX Live container and
@@ -17,16 +17,16 @@
 
 \usepackage[a4paper, margin = 25mm, bottom = 28mm]{geometry}
 
-%% The footer's product name; the brand package is the umbrella's, shared by every Elicit manual (C-028).
-\newcommand{\elicitProduct}{Elicit Author}
+%% The footer's product name; the brand package is the umbrella's, shared by every ElicitSurvey manual (C-028).
+\newcommand{\elicitProduct}{ElicitSurvey Author}
 \usepackage{elicit-brand}
 \usepackage{hyperref}
 \elicitAccent{elicitLedger}
 
 \hypersetup{
-  pdftitle = {Elicit Author — Installing the Authoring Tool},
+  pdftitle = {ElicitSurvey Author — Installing the Authoring Tool},
   pdfauthor = {Elicit Software LLC},
-  pdfsubject = {Installing and configuring Elicit Author and its preview Survey},
+  pdfsubject = {Installing and configuring ElicitSurvey Author and its preview Survey},
   colorlinks = true,
   linkcolor = elicitInkDark,
   urlcolor = elicitInkDark,
@@ -37,7 +37,7 @@
 \begin{document}
 
 %% ------------------------------------------------------------------ title page
-\elicitTitlePage{Installing Author}{The Elicit Author installation manual}%
+\elicitTitlePage{Installing Author}{The ElicitSurvey Author installation manual}%
   {Author \textperiodcentered\ the preview Survey}%
   {This manual describes the Author version named above. It is published beside that release and is read before any Author service is running.\\[0.5em] \textcopyright\ 2025--2026 Elicit Software LLC \textperiodcentered\ PolyForm Noncommercial License 1.0.0}
 
@@ -50,7 +50,7 @@
 
 \begin{elicitnote}[Who this manual is for]
 Someone comfortable with PostgreSQL, a container runtime and an
-OIDC provider, who is adding the authoring tool to an Elicit installation or setting it up on
+OIDC provider, who is adding the authoring tool to an ElicitSurvey installation or setting it up on
 its own. It covers \emph{provisioning} Author. Building a survey is the author's manual, and
 provisioning a site's Survey and Admin is the platform's installation manual.
 \end{elicitnote}
@@ -128,13 +128,13 @@ reporting schema. \\
 \label{sec:before}
 
 \begin{itemize}
-  \item \textbf{PostgreSQL 17}, with the Elicit database roles (\val{dbowner}, \val{dbuser},
+  \item \textbf{PostgreSQL 17}, with the ElicitSurvey database roles (\val{dbowner}, \val{dbuser},
         \val{elicit_owner}, \val{survey_user}, \val{surveyadmin_user} and
         \val{surveyreport_user}; the script below grants to all of them). A site's cluster
         already has them; the platform's installation manual gives the role script for a
         cluster that does not.
   \item \textbf{An OIDC provider} on which you can create a confidential client and two
-        client roles. Keycloak is what Elicit is tested with.
+        client roles. Keycloak is what ElicitSurvey is tested with.
   \item \textbf{A container runtime}. Author and the preview Survey are released as container
         images only; there is no separate Java distribution to install.
   \item \textbf{The Survey image of the same release} as Author, for the preview. Author and
@@ -154,7 +154,7 @@ its own, so that an authoring account, a backup or a restore of authoring work n
 server with respondents' answers.
 
 Run this once, as a superuser, in the cluster. It creates the database, grants it to the
-Elicit roles, and creates the two empty schemas. Every table inside them comes from the
+ElicitSurvey roles, and creates the two empty schemas. Every table inside them comes from the
 preview Survey's migrations on its first start.
 
 \begin{elicitsql}
@@ -467,7 +467,7 @@ containers' internal address, and the link opens \val{http://localhost:8085}.
 \subsection{The service token}
 \label{sec:servicetoken}
 
-Elicit's applications authenticate their calls to each other with one shared secret per
+ElicitSurvey's applications authenticate their calls to each other with one shared secret per
 deployment, the service token. Author makes one such call, the request that drops a reporting
 schema, and sends the token with it as a bearer credential; the preview Survey answers that
 request only when it carries the token the preview was given itself. Both containers therefore
@@ -506,7 +506,7 @@ request Author makes to it, not the preview's pages.
 \section{Evaluating with Docker Compose}
 \label{sec:compose}
 
-The Elicit umbrella repository runs the whole platform from one compose file, Author
+The ElicitSurvey umbrella repository runs the whole platform from one compose file, Author
 included: \val{author} on port 8084 and \val{author-survey}, the preview, on 8085. On a fresh
 data directory it creates the \val{author} database (Chapter~\ref{sec:database}), and its
 realm already carries Author's client and roles.
@@ -835,7 +835,7 @@ language out. \\
 \vspace{1em}
 
 \begin{elicitnote}[Which version is this?]
-This manual describes Elicit Author \textbf{\elicitVersion}, built
+This manual describes ElicitSurvey Author \textbf{\elicitVersion}, built
 \textbf{\elicitBuildDate}. The same pair is printed at the foot of every page, so a printed
 copy can always be matched back to the release it came from.
 \end{elicitnote}
