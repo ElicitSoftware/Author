@@ -1,11 +1,11 @@
-# Elicit Author
+# ElicitSurvey Author
 
 Copyright © 2025-2026 Elicit Software LLC
 
 ## About
 
-Elicit Author is the survey **authoring** module of the
-[Elicit Software](https://github.com/ElicitSoftware/) platform. It lets researchers,
+ElicitSurvey Author is the survey **authoring** module of the
+[ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey) platform. It lets researchers,
 educators, and other survey designers build survey structure (steps, sections, questions),
 branching logic, dynamic tokens, and dimensional/ontology metadata through a visual interface.
 
@@ -42,9 +42,9 @@ for local development and testing, though any OIDC-compliant server works in pro
 ### Prerequisites
 
 - Java 25
-- Docker, and **the Elicit umbrella checkout around this one**
+- Docker, and **the ElicitSurvey umbrella checkout around this one**
   ([ElicitSoftware/ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey)), whose
-  `cloneAllProjects.sh` clones Author to `Elicit/Author/`. The umbrella holds everything Author
+  `cloneAllProjects.sh` clones Author to `ElicitSurvey/Author/`. The umbrella holds everything Author
   shares with the platform: the stack (`docker-compose.yml`, with Postgres carrying a dedicated
   `author` database next to the site's `survey` database, Keycloak with the test user `author` /
   `author`, and the `author-survey` preview instance), the curated translations in
