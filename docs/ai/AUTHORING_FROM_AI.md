@@ -1,9 +1,9 @@
-# Writing an Elicit survey definition
+# Writing an ElicitSurvey survey definition
 
 **Audience: an AI agent.** This document is self-contained. With it and a
 description of the survey someone wants, you can write a complete `.elicit`
-definition file that the Elicit **Author** application will import. You do not
-need access to the Elicit source, a database, or a running server. If you can
+definition file that the ElicitSurvey **Author** application will import. You do not
+need access to the ElicitSurvey source, a database, or a running server. If you can
 browse the web, section 9 says where the public source is; it is further reading,
 not a requirement.
 
@@ -13,9 +13,9 @@ structurally sound, complete first draft — not perfection.
 
 ---
 
-## 1. What an Elicit survey is
+## 1. What an ElicitSurvey survey is
 
-An Elicit survey is a decision tree a respondent walks through. What they answer
+An ElicitSurvey survey is a decision tree a respondent walks through. What they answer
 decides what they see next, so designing a survey means designing that path.
 
 **The containers.** Everything sits inside something else:

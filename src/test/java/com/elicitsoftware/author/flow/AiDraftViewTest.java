@@ -57,7 +57,7 @@ class AiDraftViewTest extends QuarkusBrowserlessTest {
         assertTrue(payload.startsWith(view.getTranslation("aiDraftView.promptPreamble")),
                 "the agent is told what it is being asked for before it is given the specification");
         // Landmarks from each end of the document, so a truncated payload cannot pass.
-        assertTrue(payload.contains("# Writing an Elicit survey definition"), "the specification's own heading");
+        assertTrue(payload.contains("# Writing an ElicitSurvey survey definition"), "the specification's own heading");
         assertTrue(payload.contains("ELICIT_SURVEY_DRAFT_V1"), "the marker the agent has to write (BR-003)");
         assertTrue(payload.contains("## 8. How to work"), "through to the document's last section");
     }

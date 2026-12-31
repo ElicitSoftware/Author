@@ -1,4 +1,4 @@
-# Translation request: Elicit Author
+# Translation request: ElicitSurvey Author
 
 This document is generated from the application's English text file and is meant to be handed,
 as is, to a translator or to an AI translation agent. It contains everything needed to produce a
@@ -9,7 +9,7 @@ against.
 
 ## About the application
 
-Elicit Author is the survey-authoring tool of the Elicit survey platform. Survey authors
+ElicitSurvey Author is the survey-authoring tool of the ElicitSurvey platform. Survey authors
 (researchers, educators, analysts) use it to build questionnaires: they arrange steps, sections
 and questions on a visual designer board, define answer options, draw branching rules between
 questions, tag questions for reporting, and export the finished definition as a file that the
@@ -26,7 +26,7 @@ button and menu labels short.
 
 | Term | Meaning | Rule |
 |------|---------|------|
-| Elicit | Product name | Never translate or transliterate |
+| ElicitSurvey | Product name | Never translate or transliterate; always one word, never "Elicit" alone |
 | survey, step, section, question | The structural levels of a survey (a survey has steps, a step has sections, a section has questions) | Translate consistently; the same word everywhere |
 | element | Any of step, section or question | Translate consistently |
 | rule, relationship | A condition on one answer that shows, hides or repeats a downstream element | Translate consistently |
@@ -73,7 +73,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `common.language` | Language | Header · language selector accessible name | 20 |  |
 | `common.logoAlt` | {0} logo | Header · logo image alternative text | 40 | params: {0} = organization name |
 | `common.appTitle` | {0} {1} | Header · application title | 40 | params: {0} = organization name, {1} = application type; identical in most languages (reorder only) |
-| `common.appTitle.default` | Elicit {0} | Header · application title when no brand is mounted | 40 | params: {0} = application type; identical in most languages, Elicit stays |
+| `common.appTitle.default` | ElicitSurvey {0} | Header · application title when no brand is mounted | 40 | params: {0} = application type; identical in most languages, ElicitSurvey stays one word |
 | `common.appType.author` | Author | Header · the word appended to the organization name | 20 |  |
 | `common.save` | Save | Any dialog · button | 15 |  |
 | `common.cancel` | Cancel | Any dialog · button | 15 |  |
@@ -274,13 +274,13 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `aiDraftView.whatComesBack.p1` | A draft is not a deployable definition. It carries a marker only Author reads, so it cannot be installed at a site until you have reviewed it here and exported it. | AI draft page · paragraph | 220 |  |
 | `aiDraftView.whatComesBack.p2` | Expect to fix things. Open the imported survey, read the validation panel and correct what it reports, or send those messages back to the agent and import a corrected draft. | AI draft page · paragraph | 220 |  |
 | `aiDraftView.goToImport` | Go to Import definition | AI draft page · link to the import page; match the wording of mainLayout.nav.importDefinition | 30 |  |
-| `aiDraftView.promptPreamble` | I want to write a survey definition for the Elicit survey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .elicit draft file. | AI draft page · NOT shown on screen: the sentence copied to the clipboard in front of the specification, addressed by the author to an AI agent. The specification that follows it stays in English. | 300 |  |
+| `aiDraftView.promptPreamble` | I want to write a survey definition for the ElicitSurvey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .elicit draft file. | AI draft page · NOT shown on screen: the sentence copied to the clipboard in front of the specification, addressed by the author to an AI agent. The specification that follows it stays in English. | 300 |  |
 | `guideView.pageTitle` | How a survey is put together | Guide page · browser tab title | 40 |  |
 | `guideView.title` | How a survey is put together | Guide page · heading | 40 |  |
 | `guideView.diagram.alt` | The designer board for a small survey called Family history: two step cards, About you and Each child, each holding section cards (You and Children, then Child) with question rows inside them, and a Show rule drawn from the question 'Has children' to the question 'Child count'. | Guide page · alternative text of the designer screenshot; Family history, About you, Each child, You, Children, Child, Has children and Child count are the names shown in the picture and stay in English | 400 |  |
 | `guideView.surveysLink` | Go to the Surveys list | Guide page · link at the end of the page | 30 |  |
-| `guideView.intro.p1` | An Elicit survey is a decision tree the respondent walks through. This page shows the pieces a survey is made of and how the designer draws them, using the same names and glyphs you will see on the board and in the structure tree. | Guide page · introduction paragraph | 300 |  |
-| `guideView.tree.h` | Elicit is a decision tree | Guide page · section heading | 40 |  |
+| `guideView.intro.p1` | An ElicitSurvey survey is a decision tree the respondent walks through. This page shows the pieces a survey is made of and how the designer draws them, using the same names and glyphs you will see on the board and in the structure tree. | Guide page · introduction paragraph | 300 |  |
+| `guideView.tree.h` | ElicitSurvey is a decision tree | Guide page · section heading | 40 |  |
 | `guideView.tree.p1` | A respondent moves through the survey one page at a time. What they answer decides what they see next: a question can open a section, repeat a group of questions, or change the wording of a later question. Designing a survey means designing that path. | Guide page · paragraph | 350 |  |
 | `guideView.containers.h` | Containers nest | Guide page · section heading | 40 |  |
 | `guideView.containers.p1` | Everything sits inside something else. A survey holds steps, a step holds sections, and a section holds questions. | Guide page · paragraph | 150 |  |
@@ -780,7 +780,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `mainLayout.resizer.title` | Drag to resize the drawer | Drawer resize handle · tooltip | 40 |  |
 | `mainLayout.resizer.aria` | Resize drawer | Drawer resize handle · accessible name | 30 |  |
 | `mainLayout.smallScreen.heading` | A bigger screen is needed | Full-screen notice on narrow screens · heading | 40 |  |
-| `mainLayout.smallScreen.text` | Elicit Author is built for designing surveys on a tablet or larger screen. Please switch to a wider device. | Full-screen notice on narrow screens · paragraph | 160 |  |
+| `mainLayout.smallScreen.text` | ElicitSurvey Author is built for designing surveys on a tablet or larger screen. Please switch to a wider device. | Full-screen notice on narrow screens · paragraph | 160 |  |
 | `common.none` | none | System screens · value shown when nothing is set | 15 |  |
 | `common.unknown` | unknown | System screens · value shown when a brand field is missing | 15 |  |
 | `mainLayout.nav.system` | System | Navigation drawer · section heading for setup and diagnostics pages | 20 |  |
@@ -895,7 +895,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemBrandingView.asset.unreadable` | {0} exists but cannot be read | System branding · asset location when the file cannot be read | 80 | params: {0} = file path |
 | `systemBrandingView.logoPreview` | Logo preview | System branding · section heading | 30 |  |
 | `systemBrandingView.warnings` | Logo warnings | System branding · section heading | 30 |  |
-| `systemBrandingView.warning.iconMissing` | The brand supplies its own favicon but names no header icon (logos.icon in brand-config.json), so the header shows the Elicit mark beside the favicon of the site. Put the mark of the brand under images/ and name it as logos.icon. | System branding · warning; keep logos.icon, brand-config.json and images/ untranslated | 260 |  |
+| `systemBrandingView.warning.iconMissing` | The brand supplies its own favicon but names no header icon (logos.icon in brand-config.json), so the header shows the ElicitSurvey mark beside the favicon of the site. Put the mark of the brand under images/ and name it as logos.icon. | System branding · warning; keep logos.icon, brand-config.json and images/ untranslated | 260 |  |
 | `systemBrandingView.warning.namedFileMissing` | brand-config.json names {0}, which the mounted brand does not hold. The file of the default brand is shown instead. | System branding · warning; {0} is a path such as images/icon.svg; keep brand-config.json untranslated | 160 |  |
 | `systemBrandingView.logoAlt` | Brand logo | System branding · logo image alternative text | 30 |  |
 | `systemConnectionsView.pageTitle` | System Connections | System connections · browser tab title | 40 |  |
@@ -947,9 +947,9 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `translationsView.language` | Language | Translations page · label of the language selector | 15 |  |
 | `translationsView.language.option` | {0} — {1} | Translations page · language picker item: the tag then the language name | 40 | params: {0} = language tag, {1} = language name; identical (punctuation only) |
 | `translationsView.language.option.new` | {0} — {1} · not published yet | Translations page · language picker item for a language the survey does not publish yet | 60 | params: {0} = language tag, {1} = language name |
-| `translationsView.language.option.unsupported` | {0} — {1} · not carried by Elicit | Translations page · language picker item for a language the survey publishes but Elicit has no application text for | 60 | params: {0} = language tag, {1} = language name |
+| `translationsView.language.option.unsupported` | {0} — {1} · not carried by ElicitSurvey | Translations page · language picker item for a language the survey publishes but ElicitSurvey has no application text for | 60 | params: {0} = language tag, {1} = language name |
 | `translationsView.language.placeholder` | Choose a language | Translations page · language picker placeholder | 30 |  |
-| `translationsView.language.helper` | Elicit carries these languages. Need another? Contact ElicitSoftware and it arrives in the next release. | Translations page · helper text under the language picker; "ElicitSoftware" is a company name and stays as it is | 120 |  |
+| `translationsView.language.helper` | ElicitSurvey carries these languages. Need another? Contact ElicitSoftware and it arrives in the next release. | Translations page · helper text under the language picker; "ElicitSoftware" is a company name and stays as it is | 120 |  |
 | `translationsView.language.published` | {0} is now one of this survey''s published languages; {1} string(s) still need translating. | Translations page · notification after a language is added to the published set | 110 | params: {0} = language tag, {1} = how many strings are still untranslated |
 | `translationsView.withdraw` | Withdraw | Translations page · button beside the language picker that removes the selected language from the published set; also the confirm button of its dialog | 15 |  |
 | `translationsView.withdraw.header` | Withdraw {0}? | Translations page · heading of the withdraw confirmation | 50 | params: {0} = language tag and name, e.g. es-419 — Spanish (Latin America) |
@@ -1000,12 +1000,12 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.survey.delete.previewRefused` | The survey was not deleted: the preview Survey did not drop its reporting schema (answered {0}: {1}). | Error message · Delete survey dialog; the preview Survey answered but refused | 160 | params: {0} = HTTP status code, {1} = its answer |
 | `error.survey.delete.serviceTokenMissing` | The survey was not deleted: service token not configured. Set {0} for Author and the preview Survey, then try again. | Error message · Delete survey dialog; Author was started without its service token | 200 | params: {0} = environment variable name |
 | `error.survey.delete.previewUnauthorized` | The survey was not deleted: the preview Survey refused the request. Check that Author and the preview Survey are given the same service token ({0}). | Error message · Delete survey dialog; the preview Survey did not accept Author's service token | 220 | params: {0} = environment variable name |
-| `error.survey.notLanguageTag` | ''{0}'' is not a language tag. Choose one of the languages Elicit carries. | Error message · survey details and Translations page | 160 | params: {0} = what was typed |
+| `error.survey.notLanguageTag` | ''{0}'' is not a language tag. Choose one of the languages ElicitSurvey carries. | Error message · survey details and Translations page | 160 | params: {0} = what was typed |
 | `error.survey.baseLanguage` | {0} is the language this survey is written in; it needs no translation. | Error message · Translations page, publishing the survey own language | 160 | params: {0} = language tag |
 | `error.survey.languagePublished` | {0} is already one of this survey''s published languages. | Error message · Translations page | 140 | params: {0} = language tag |
 | `error.survey.languageNotPublished` | {0} is not one of this survey''s published languages. | Error message · Translations page | 120 | params: {0} = language tag |
 | `error.survey.languagesFull` | This survey already publishes as many languages as it can hold. | Error message · Translations page | 140 |  |
-| `error.survey.languageUnsupported` | {0} is not one of the languages Elicit carries, so no site could show it. Contact ElicitSoftware to have it translated; it becomes available in the next release. | Error message · survey details and Translations page; ElicitSoftware stays | 320 | params: {0} = language tag |
+| `error.survey.languageUnsupported` | {0} is not one of the languages ElicitSurvey carries, so no site could show it. Contact ElicitSoftware to have it translated; it becomes available in the next release. | Error message · survey details and Translations page; ElicitSoftware stays | 320 | params: {0} = language tag |
 | `error.survey.exportNeedsAuthor` | An export must be attributed to a signed-in author | Error message · export dialog | 140 |  |
 | `error.survey.titleRequired` | Title is required | Error message · survey details dialog | 60 |  |
 | `error.survey.titleTooLong` | Title must be 255 characters or fewer | Error message · survey details dialog | 90 |  |
@@ -1378,7 +1378,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 common.language=Language
 common.logoAlt={0} logo
 common.appTitle={0} {1}
-common.appTitle.default=Elicit {0}
+common.appTitle.default=ElicitSurvey {0}
 common.appType.author=Author
 common.save=Save
 common.cancel=Cancel
@@ -1579,13 +1579,13 @@ aiDraftView.whatComesBack.h=What comes back
 aiDraftView.whatComesBack.p1=A draft is not a deployable definition. It carries a marker only Author reads, so it cannot be installed at a site until you have reviewed it here and exported it.
 aiDraftView.whatComesBack.p2=Expect to fix things. Open the imported survey, read the validation panel and correct what it reports, or send those messages back to the agent and import a corrected draft.
 aiDraftView.goToImport=Go to Import definition
-aiDraftView.promptPreamble=I want to write a survey definition for the Elicit survey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .elicit draft file.
+aiDraftView.promptPreamble=I want to write a survey definition for the ElicitSurvey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .elicit draft file.
 guideView.pageTitle=How a survey is put together
 guideView.title=How a survey is put together
 guideView.diagram.alt=The designer board for a small survey called Family history: two step cards, About you and Each child, each holding section cards (You and Children, then Child) with question rows inside them, and a Show rule drawn from the question 'Has children' to the question 'Child count'.
 guideView.surveysLink=Go to the Surveys list
-guideView.intro.p1=An Elicit survey is a decision tree the respondent walks through. This page shows the pieces a survey is made of and how the designer draws them, using the same names and glyphs you will see on the board and in the structure tree.
-guideView.tree.h=Elicit is a decision tree
+guideView.intro.p1=An ElicitSurvey survey is a decision tree the respondent walks through. This page shows the pieces a survey is made of and how the designer draws them, using the same names and glyphs you will see on the board and in the structure tree.
+guideView.tree.h=ElicitSurvey is a decision tree
 guideView.tree.p1=A respondent moves through the survey one page at a time. What they answer decides what they see next: a question can open a section, repeat a group of questions, or change the wording of a later question. Designing a survey means designing that path.
 guideView.containers.h=Containers nest
 guideView.containers.p1=Everything sits inside something else. A survey holds steps, a step holds sections, and a section holds questions.
@@ -2085,7 +2085,7 @@ selectGroupDialog.saved.updated=Updated list ''{0}''
 mainLayout.resizer.title=Drag to resize the drawer
 mainLayout.resizer.aria=Resize drawer
 mainLayout.smallScreen.heading=A bigger screen is needed
-mainLayout.smallScreen.text=Elicit Author is built for designing surveys on a tablet or larger screen. Please switch to a wider device.
+mainLayout.smallScreen.text=ElicitSurvey Author is built for designing surveys on a tablet or larger screen. Please switch to a wider device.
 common.none=none
 common.unknown=unknown
 mainLayout.nav.system=System
@@ -2200,7 +2200,7 @@ systemBrandingView.asset.notFound=not found in any location
 systemBrandingView.asset.unreadable={0} exists but cannot be read
 systemBrandingView.logoPreview=Logo preview
 systemBrandingView.warnings=Logo warnings
-systemBrandingView.warning.iconMissing=The brand supplies its own favicon but names no header icon (logos.icon in brand-config.json), so the header shows the Elicit mark beside the favicon of the site. Put the mark of the brand under images/ and name it as logos.icon.
+systemBrandingView.warning.iconMissing=The brand supplies its own favicon but names no header icon (logos.icon in brand-config.json), so the header shows the ElicitSurvey mark beside the favicon of the site. Put the mark of the brand under images/ and name it as logos.icon.
 systemBrandingView.warning.namedFileMissing=brand-config.json names {0}, which the mounted brand does not hold. The file of the default brand is shown instead.
 systemBrandingView.logoAlt=Brand logo
 systemConnectionsView.pageTitle=System Connections
@@ -2252,9 +2252,9 @@ translationsView.intro=Every string a respondent reads, beside its translation. 
 translationsView.language=Language
 translationsView.language.option={0} — {1}
 translationsView.language.option.new={0} — {1} · not published yet
-translationsView.language.option.unsupported={0} — {1} · not carried by Elicit
+translationsView.language.option.unsupported={0} — {1} · not carried by ElicitSurvey
 translationsView.language.placeholder=Choose a language
-translationsView.language.helper=Elicit carries these languages. Need another? Contact ElicitSoftware and it arrives in the next release.
+translationsView.language.helper=ElicitSurvey carries these languages. Need another? Contact ElicitSoftware and it arrives in the next release.
 translationsView.language.published={0} is now one of this survey''s published languages; {1} string(s) still need translating.
 translationsView.withdraw=Withdraw
 translationsView.withdraw.header=Withdraw {0}?
@@ -2305,12 +2305,12 @@ error.survey.delete.previewUnreachable=The survey was not deleted: its reporting
 error.survey.delete.previewRefused=The survey was not deleted: the preview Survey did not drop its reporting schema (answered {0}: {1}).
 error.survey.delete.serviceTokenMissing=The survey was not deleted: service token not configured. Set {0} for Author and the preview Survey, then try again.
 error.survey.delete.previewUnauthorized=The survey was not deleted: the preview Survey refused the request. Check that Author and the preview Survey are given the same service token ({0}).
-error.survey.notLanguageTag=''{0}'' is not a language tag. Choose one of the languages Elicit carries.
+error.survey.notLanguageTag=''{0}'' is not a language tag. Choose one of the languages ElicitSurvey carries.
 error.survey.baseLanguage={0} is the language this survey is written in; it needs no translation.
 error.survey.languagePublished={0} is already one of this survey''s published languages.
 error.survey.languageNotPublished={0} is not one of this survey''s published languages.
 error.survey.languagesFull=This survey already publishes as many languages as it can hold.
-error.survey.languageUnsupported={0} is not one of the languages Elicit carries, so no site could show it. Contact ElicitSoftware to have it translated; it becomes available in the next release.
+error.survey.languageUnsupported={0} is not one of the languages ElicitSurvey carries, so no site could show it. Contact ElicitSoftware to have it translated; it becomes available in the next release.
 error.survey.exportNeedsAuthor=An export must be attributed to a signed-in author
 error.survey.titleRequired=Title is required
 error.survey.titleTooLong=Title must be 255 characters or fewer
