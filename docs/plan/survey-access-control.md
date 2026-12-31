@@ -155,7 +155,7 @@ Author's System views.
 - `flow/MainLayout.java`: a new "Access" nav section beside the System section.
 - Landing: `/` becomes role-aware, so an author admin without `elicit_author` lands on
   `access/surveys` (today it lands on the access-restricted page).
-- `keycloak/elicit-realm.json`: the `elicit_author_admin` client role exists and is mapped to
+- `keycloak/esurvey-realm.json`: the `elicit_author_admin` client role exists and is mapped to
   `admin` already (renamed from `elicit_admin`); add an
   `authoradmin` user holding only that role to exercise manage-only.
 
@@ -241,7 +241,7 @@ it in the configuration reference and the manual chapter:
   above 200 groups. A site that manages Elicit's roles in such a provider sets
   `quarkus.oidc.roles.role-claim-path` (to `roles` on Entra) on Author and on Admin; the role
   names (`elicit_author`, `elicit_author_admin`) are then app-role values. The
-  `keycloak/elicit-realm.json` step in section 4 is the bundled example only.
+  `keycloak/esurvey-realm.json` step in section 4 is the bundled example only.
 - **DATABASE mode is the expected route on a non-Keycloak provider**, not a corner case. Without
   the claim path every such user arrives roleless and reaches the `author.user_roles` lookup, and
   `ELICIT_AUTHOR_BOOTSTRAP_ADMIN` is then the first-run path rather than a fallback. The manual

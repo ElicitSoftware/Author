@@ -1,4 +1,4 @@
-%% The Elicit Author manual — UC-039, "Consult the Author's Manual".
+%% The ElicitSurvey Author manual — UC-039, "Consult the Author's Manual".
 %%
 %% Build it with docs/manual/build-manual.sh, which renders it through a TeX Live container
 %% and stamps it with the application version and build date (UC-039 BR-003). See README.md.
@@ -6,16 +6,16 @@
 \documentclass[11pt, a4paper]{article}
 
 \usepackage[a4paper, margin = 25mm, bottom = 28mm]{geometry}
-%% The footer's product name; the brand package is the umbrella's, shared by every Elicit manual (C-028).
-\newcommand{\elicitProduct}{Elicit Author}
+%% The footer's product name; the brand package is the umbrella's, shared by every ElicitSurvey manual (C-028).
+\newcommand{\elicitProduct}{ElicitSurvey Author}
 \usepackage{elicit-brand}
 \usepackage{hyperref}
 \elicitAccent{elicitAmber}
 
 \hypersetup{
-  pdftitle = {Elicit Author — Building a Survey},
+  pdftitle = {ElicitSurvey Author — Building a Survey},
   pdfauthor = {Elicit Software LLC},
-  pdfsubject = {Step-by-step instructions for building a survey in Elicit Author},
+  pdfsubject = {Step-by-step instructions for building a survey in ElicitSurvey Author},
   colorlinks = true,
   linkcolor = elicitInkDark,
   urlcolor = elicitInkDark,
@@ -26,7 +26,7 @@
 \begin{document}
 
 %% ------------------------------------------------------------------ title page
-\elicitTitlePage{Building a Survey}{The Elicit Author manual}%
+\elicitTitlePage{Building a Survey}{The ElicitSurvey Author manual}%
   {Surveys \textperiodcentered\ steps, sections and questions \textperiodcentered\ rules \textperiodcentered\ reporting and reports \textperiodcentered\ translations \textperiodcentered\ preview \textperiodcentered\ export}%
   {This manual was produced by the same build as the application it ships inside, and describes that version.\\[0.5em] \textcopyright\ 2025--2026 Elicit Software LLC \textperiodcentered\ PolyForm Noncommercial License 1.0.0}
 
@@ -43,7 +43,7 @@
 \section{What a survey is made of}
 \label{sec:model}
 
-An Elicit survey is a decision tree a respondent walks through. What they answer decides what
+An ElicitSurvey survey is a decision tree a respondent walks through. What they answer decides what
 they see next, so designing a survey means designing that path. Everything in this manual uses
 the same names and the same glyphs the application puts on screen.
 
@@ -591,7 +591,7 @@ action in place, and a site applying the next export updates it.
 
 \subsection{Sending the External ID}
 
-The outside system often knows the person not by Elicit's respondent id but by the subject's
+The outside system often knows the person not by ElicitSurvey's respondent id but by the subject's
 \term{External ID}, such as a medical record number. Tick \ui{Send the subject's External ID}
 and the site sends it, with the department's code, on every call of the action, in the body and
 wherever the address holds \val{{externalId}}:
@@ -623,7 +623,7 @@ including a site service the preview Survey has been told where to find.
 A survey is written in one language, its \ui{Content language}, which you change in
 \ui{Edit details}. Changing it translates nothing, and Author warns you before it saves the
 change. The survey may also be published in other languages, which you add and withdraw on the
-Translations page and nowhere else. The languages offered are the ones Elicit carries; a
+Translations page and nowhere else. The languages offered are the ones ElicitSurvey carries; a
 translation reaches a respondent only where the site also offers that language for its own
 screens.
 
@@ -883,7 +883,7 @@ ships with the application — as does this manual.}
 \vspace{1em}
 
 \begin{elicitnote}[Which version is this?]
-This manual describes Elicit Author \textbf{\elicitVersion}, built \textbf{\elicitBuildDate}.
+This manual describes ElicitSurvey Author \textbf{\elicitVersion}, built \textbf{\elicitBuildDate}.
 The same pair is printed at the foot of every page, so a printed copy can always be matched back
 to the build it came from.
 \end{elicitnote}

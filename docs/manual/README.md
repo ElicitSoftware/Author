@@ -24,7 +24,7 @@ for the behavior this implements, and FR-047 / NFR-016 in
 | --- | --- | --- |
 | `elicit-author-manual.tex` | yes | the author's manual |
 | `elicit-author-installation-manual.tex` | yes | the installation manual |
-| `../../../docs/manual/elicit-brand.sty` | in the umbrella | the Elicit default brand as LaTeX — colors, IBM Plex, the page furniture, the call-out boxes and the settings tables (UC-039 BR-005, C-028). Read in place; there is no copy here |
+| `../../../docs/manual/elicit-brand.sty` | in the umbrella | the ElicitSurvey default brand as LaTeX — colors, IBM Plex, the page furniture, the call-out boxes and the settings tables (UC-039 BR-005, C-028). Read in place; there is no copy here |
 | `images/` | yes | the captured screens, and the step-marker files the capture script writes beside them |
 | `capture/` | yes | `capture-screenshots.mjs`, its own `package.json`, and `fixtures/` — the sample survey the figures walk; regenerates `images/` from a running Author |
 | `build-manual.sh` | yes | typesets either manual: the author's manual where the application packages it, the installation manual beside its source |
@@ -57,7 +57,7 @@ container (`TEXLIVE_IMAGE`, default `texlive/texlive:latest`), which is where
 IBM Plex and the LaTeX packages come from. Docker must be running, and Author
 must sit inside the umbrella checkout: the container reads the brand package
 from the umbrella's `docs/manual/` (mounted read-only, found through `TEXINPUTS`),
-the one copy every Elicit manual is typeset with (C-028).
+the one copy every ElicitSurvey manual is typeset with (C-028).
 
 `SKIP_MANUAL=1` builds the application without the manual. The application then
 simply does not offer the link (UC-039 A1) — nothing else changes.
@@ -76,7 +76,7 @@ The figures are committed. Regenerate them only when the screens they show
 change.
 
 ```bash
-cd …/Elicit && docker compose up -d                  # the umbrella stack
+cd …/ElicitSurvey && docker compose up -d                  # the umbrella stack
 npm --prefix Author/docs/manual/capture install      # playwright
 npm --prefix Author/docs/manual/capture run capture
 ```

@@ -47,7 +47,7 @@ class BrandUtilTest {
     void detectCurrentBrand_noMount_fallsBackToEmbeddedBrand(@TempDir Path emptyDir) {
         BrandUtil.BrandInfo info = util(emptyDir).detectCurrentBrand();
 
-        assertEquals("elicit-default-brand", info.getBrandKey());
+        assertEquals("elicitsurvey-default-brand", info.getBrandKey());
         assertEquals("Elicit Software", info.getDisplayName());
         assertEquals("brand/images/HorizontalLogo.png", info.getLogoPath());
     }
@@ -58,7 +58,7 @@ class BrandUtilTest {
 
         BrandUtil.BrandInfo info = util(brandDir).detectCurrentBrand();
 
-        assertEquals("elicit-default-brand", info.getBrandKey(), "malformed external config falls back to the embedded brand");
+        assertEquals("elicitsurvey-default-brand", info.getBrandKey(), "malformed external config falls back to the embedded brand");
     }
 
     @Test
@@ -255,9 +255,9 @@ class BrandUtilTest {
     }
 
     @Test
-    void getApplicationTitle_defaultBrand_prefixedWithElicit(@TempDir Path brandDir) {
+    void getApplicationTitle_defaultBrand_prefixedWithElicitSurvey(@TempDir Path brandDir) {
         BrandUtil.BrandInfo defaultBrand = new BrandUtil.BrandInfo("default-brand", "Elicit", "logo.png", "default-brand");
-        assertEquals("Elicit Author", util(brandDir).getApplicationTitle(defaultBrand, "Author"));
+        assertEquals("ElicitSurvey Author", util(brandDir).getApplicationTitle(defaultBrand, "Author"));
     }
 
     @Test

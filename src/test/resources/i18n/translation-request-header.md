@@ -1,4 +1,4 @@
-# Translation request: Elicit Author
+# Translation request: ElicitSurvey Author
 
 This document is generated from the application's English text file and is meant to be handed,
 as is, to a translator or to an AI translation agent. It contains everything needed to produce a
@@ -9,7 +9,7 @@ against.
 
 ## About the application
 
-Elicit Author is the survey-authoring tool of the Elicit survey platform. Survey authors
+ElicitSurvey Author is the survey-authoring tool of the ElicitSurvey platform. Survey authors
 (researchers, educators, analysts) use it to build questionnaires: they arrange steps, sections
 and questions on a visual designer board, define answer options, draw branching rules between
 questions, tag questions for reporting, and export the finished definition as a file that the
@@ -26,7 +26,7 @@ button and menu labels short.
 
 | Term | Meaning | Rule |
 |------|---------|------|
-| Elicit | Product name | Never translate or transliterate |
+| ElicitSurvey | Product name | Never translate or transliterate; always one word, never "Elicit" alone |
 | survey, step, section, question | The structural levels of a survey (a survey has steps, a step has sections, a section has questions) | Translate consistently; the same word everywhere |
 | element | Any of step, section or question | Translate consistently |
 | rule, relationship | A condition on one answer that shows, hides or repeats a downstream element | Translate consistently |

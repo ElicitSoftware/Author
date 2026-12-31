@@ -13,7 +13,7 @@
 # UC-051 BR-001); when they are not supplied both read "unknown".
 #
 # Both use the umbrella's brand package, docs/manual/elicit-brand.sty, read in place from
-# the surrounding Elicit checkout (C-028): the container sees that directory read-only and
+# the surrounding ElicitSurvey checkout (C-028): the container sees that directory read-only and
 # finds the package there through TEXINPUTS. There is no copy of it in this repository.
 #
 # Usage: [MANUAL=installation] docs/manual/build-manual.sh [version] [build-date]
@@ -59,8 +59,8 @@ fi
 # (UC-051 A4), and the message says why rather than leaving LaTeX to report a missing file.
 if [[ ! -f "${UMBRELLA_MANUAL_DIR}/elicit-brand.sty" ]]; then
   echo "[manual] ${UMBRELLA_MANUAL_DIR}/elicit-brand.sty is missing." >&2
-  echo "[manual] Author must sit inside an Elicit umbrella checkout (Elicit/Author/), which" >&2
-  echo "[manual] carries the brand package every Elicit manual is typeset with." >&2
+  echo "[manual] Author must sit inside an ElicitSurvey umbrella checkout (ElicitSurvey/Author/), which" >&2
+  echo "[manual] carries the brand package every ElicitSurvey manual is typeset with." >&2
   exit 1
 fi
 
