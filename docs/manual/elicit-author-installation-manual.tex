@@ -330,7 +330,7 @@ authentication behind the \val{header-auth} profile, for trying it on the evalua
 
 \subsection{The bundled example}
 
-The umbrella's Keycloak realm, \file{keycloak/elicit-realm.json}, carries this client, both
+The umbrella's Keycloak realm, \file{keycloak/esurvey-realm.json}, carries this client, both
 roles and two accounts: \val{author}/\val{author} with \val{elicit_author}, and
 \val{admin}/\val{admin} with both Author roles besides Admin's. It is an evaluation provider,
 and it allows a post-logout redirect to any address.
@@ -568,7 +568,7 @@ docker run -d --name author -p 8084:8080 \
   -e QUARKUS_DATASOURCE_JDBC_URL="$JDBC_URL" \
   -e ELICIT_DB_PASSWORD='<survey_user password>' \
   -e ELICIT_OWNER_DB_PASSWORD='<elicit_owner password>' \
-  -e QUARKUS_OIDC_AUTH_SERVER_URL='https://idp.example.org/realms/elicit/' \
+  -e QUARKUS_OIDC_AUTH_SERVER_URL='https://idp.example.org/realms/esurvey/' \
   -e OIDC_CLIENT_SECRET='<elicit-author client secret>' \
   -e ELICIT_SERVICE_TOKEN='<the token the preview was given>' \
   -e AUTHOR_PREVIEW_SURVEY_URL='http://preview.internal:8080' \
@@ -617,7 +617,7 @@ as. \\
 \opt{quarkus.datasource.owner.password} & --- & \chgset & The password of \val{elicit_owner},
 the schema owner Author runs its own migrations as (Section~\ref{sec:authorschema}).
 Environment variable \opt{ELICIT_OWNER_DB_PASSWORD}. A secret. \\
-\opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/elicit/} &
+\opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/esurvey/} &
 \chgset & The identity provider's realm. It must resolve both from Author and from the
 browser, because the browser is redirected to it. \\
 \opt{quarkus.oidc.client-id} & \val{elicit-author} & \chgmay & Author's client. \\
