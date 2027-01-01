@@ -62,16 +62,16 @@ the `quarkus.datasource.owner.*` and `quarkus.flyway.owner.*` lines):
 - `pom.xml`: move `quarkus-flyway` and `quarkus-flyway-postgresql` from test to compile scope;
   rewrite the comment above them; regenerate and commit `Notice.txt`.
 - `src/main/resources/application.properties`: a named `owner` datasource (`elicit_owner`,
-  `${ELICIT_OWNER_DB_PASSWORD}`), `quarkus.flyway.owner.schemas=author`,
+  `${SURVEY_OWNER_DB_PASSWORD}`), `quarkus.flyway.owner.schemas=author`,
   `create-schemas=true`, `table=flyway_author_history`, `locations=db/migration`,
   `migrate-at-start=true`; `%dev` URL and password; add
   `com.elicitsoftware.author.access.model` to `quarkus.hibernate-orm.packages`;
-  `elicit.authorization.mode=${ELICIT_AUTHORIZATION:OIDC}`.
+  `elicit.authorization.mode=${SURVEY_AUTHORIZATION:OIDC}`.
 - Tests keep the schema mirror untouched. The existing `%test.quarkus.flyway.*` block (default
   datasource, `db/schema-mirror,db/test`) stays; `PostgresTestResource.start()` additionally
   supplies the `owner` datasource URL and credentials (`elicit_owner` already exists in
   `db/testcontainers-init.sql`). Hibernate `validate` then covers the new tables at every boot.
-- Deployment: add `ELICIT_OWNER_DB_PASSWORD` and the `owner` JDBC URL to the `author` service
+- Deployment: add `SURVEY_OWNER_DB_PASSWORD` and the `owner` JDBC URL to the `author` service
   in the umbrella's `docker-compose.yml`, `e2e_multisite/site1/docker-compose.yml` and
   `e2e_multisite_multilingual/usa/docker-compose.yml` (Elicit#72 moved all three there); add the password to
   `diagnostics/RequiredConfigCheck.java`.
@@ -244,7 +244,7 @@ it in the configuration reference and the manual chapter:
   `keycloak/esurvey-realm.json` step in section 4 is the bundled example only.
 - **DATABASE mode is the expected route on a non-Keycloak provider**, not a corner case. Without
   the claim path every such user arrives roleless and reaches the `author.user_roles` lookup, and
-  `ELICIT_AUTHOR_BOOTSTRAP_ADMIN` is then the first-run path rather than a fallback. The manual
+  `SURVEY_AUTHOR_BOOTSTRAP_ADMIN` is then the first-run path rather than a fallback. The manual
   chapter leads with it for that audience, with the claim-path setting beside it for sites that
   prefer provider-managed roles. The mechanism is Admin's unchanged: a provider role always
   wins, and the table is consulted only when the provider supplies none.
@@ -275,7 +275,7 @@ it in the configuration reference and the manual chapter:
 ### Defaults chosen
 
 - **First author admin in DATABASE mode:** a property,
-  `elicit.author.bootstrap-admin=${ELICIT_AUTHOR_BOOTSTRAP_ADMIN:}`, applied at startup when no
+  `elicit.author.bootstrap-admin=${SURVEY_AUTHOR_BOOTSTRAP_ADMIN:}`, applied at startup when no
   active user holds the role. Admin instead ships a seeded `admin` account.
 - **Last author admin:** cannot be deactivated or demoted in DATABASE mode.
 - **Only author admins grant access.** A granted author cannot share a survey with others.
@@ -383,7 +383,7 @@ accumulate before they are enforced, so `main` stays usable.
   5. Import a `.elicit` whose key belongs to a hidden survey and confirm the message names
      nothing.
   6. Export a survey and confirm the file carries no access data.
-  7. Restart with `ELICIT_AUTHORIZATION=DATABASE` and `ELICIT_AUTHOR_BOOTSTRAP_ADMIN` set, and
+  7. Restart with `SURVEY_AUTHORIZATION=DATABASE` and `SURVEY_AUTHOR_BOOTSTRAP_ADMIN` set, and
      confirm a roleless Keycloak user gets roles from `author.user_roles`.
 - The realm change only loads into a fresh Keycloak, so `keycloak/db` has to be cleared first.
 

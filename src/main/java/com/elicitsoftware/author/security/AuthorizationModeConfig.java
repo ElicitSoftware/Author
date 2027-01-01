@@ -15,7 +15,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
- * The {@code elicit.authorization.mode} setting ({@code ELICIT_AUTHORIZATION}), the same one the
+ * The {@code elicit.authorization.mode} setting ({@code SURVEY_AUTHORIZATION}), the same one the
  * Admin console reads: whether an identity the provider gave no Author role may take its roles
  * from {@code author.user_roles} (UC-056 BR-002). A role from the provider takes precedence in
  * either mode.

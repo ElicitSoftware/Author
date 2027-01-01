@@ -140,4 +140,4 @@ An action sends the subject's External ID and department code only when its auth
 
 ## Notes / Known Gaps
 
-- The preview Survey Author runs beside it calls a survey's actions too, when a preview respondent finishes. An action whose address the authoring stack can reach is therefore called by a preview; an author previewing a survey whose action files documents elsewhere should expect that. An action naming a site service is called by the preview only when the preview Survey maps that name (`elicit.services.<name>.url` on `author-survey`); otherwise the preview's delivery fails with the setting named, and nothing else is affected.
+- The preview Survey Author runs beside it calls a survey's actions too, when a preview respondent finishes. An action whose address the authoring stack can reach is therefore called by a preview; an author previewing a survey whose action files documents elsewhere should expect that. An action naming a site service is called by the preview only when the preview Survey maps that name (`survey.services.<name>.url` on `author-survey`); otherwise the preview's delivery fails with the setting named, and nothing else is affected.

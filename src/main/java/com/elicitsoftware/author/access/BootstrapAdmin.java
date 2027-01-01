@@ -33,7 +33,7 @@ import java.util.Optional;
 public class BootstrapAdmin {
 
     /** The environment variable the packaged configuration reads the setting from. */
-    static final String VARIABLE = "ELICIT_AUTHOR_BOOTSTRAP_ADMIN";
+    static final String VARIABLE = "SURVEY_AUTHOR_BOOTSTRAP_ADMIN";
 
     @Inject
     EntityManager entityManager;

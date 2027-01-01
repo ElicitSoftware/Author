@@ -88,7 +88,7 @@ class ServiceTokenUseTest {
     void thePackagedConfigurationCarriesNoToken() throws IOException {
         List<String> lines = settings("src/main/resources/application.properties").stream()
                 .filter(l -> l.contains("elicit.service.token")).toList();
-        assertEquals(List.of("elicit.service.token=${ELICIT_SERVICE_TOKEN:}",
+        assertEquals(List.of("elicit.service.token=${SURVEY_SERVICE_TOKEN:}",
                 "%dev.elicit.service.token=" + ServiceToken.DEVELOPMENT_VALUE), lines);
     }
 

@@ -38,7 +38,7 @@ import java.util.Optional;
 public class ServiceToken {
 
     /** The environment variable the packaged configuration reads the token from. */
-    public static final String VARIABLE = "ELICIT_SERVICE_TOKEN";
+    public static final String VARIABLE = "SURVEY_SERVICE_TOKEN";
 
     /** The shortest token accepted. */
     public static final int MINIMUM_LENGTH = 32;

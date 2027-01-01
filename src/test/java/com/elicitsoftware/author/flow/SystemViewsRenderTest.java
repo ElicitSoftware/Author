@@ -102,10 +102,10 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
 
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.password") && s.present()));
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.owner.password")
-                && s.envVar().equals("ELICIT_OWNER_DB_PASSWORD") && s.present()), "the schema owner's password runs Author's migrations");
+                && s.envVar().equals("SURVEY_OWNER_DB_PASSWORD") && s.present()), "the schema owner's password runs Author's migrations");
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.oidc.credentials.secret") && s.present()));
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("elicit.service.token")
-                && s.envVar().equals("ELICIT_SERVICE_TOKEN") && s.present()), "NFR-025: the service token is a required setting");
+                && s.envVar().equals("SURVEY_SERVICE_TOKEN") && s.present()), "NFR-025: the service token is a required setting");
         for (var setting : settings) {
             for (String secret : secrets()) {
                 assertFalse(setting.toString().contains(secret), "a required-setting report carries no value");
@@ -129,7 +129,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
 
         assertTrue(containsId(view, SystemOverviewView.SERVICE_TOKEN_WARNING_ID));
         String text = view.getElement().getTextRecursively();
-        assertTrue(text.contains("ELICIT_SERVICE_TOKEN"), text);
+        assertTrue(text.contains("SURVEY_SERVICE_TOKEN"), text);
         assertFalse(text.contains(ServiceToken.DEVELOPMENT_VALUE), "the development value itself is not rendered");
     }
 

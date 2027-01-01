@@ -39,8 +39,8 @@ series' survey and your own database is left alone. From the umbrella, with the 
 (`./buildDockerImages.sh Author` after a change to Author):
 
 ```bash
-ELICIT_AUTHORIZATION=OIDC docker compose -p elicit-videos down -v      # an Author with no survey
-ELICIT_AUTHORIZATION=OIDC docker compose -p elicit-videos up -d db keycloak author-survey author
+SURVEY_AUTHORIZATION=OIDC docker compose -p elicit-videos down -v      # an Author with no survey
+SURVEY_AUTHORIZATION=OIDC docker compose -p elicit-videos up -d db keycloak author-survey author
 ```
 
 It uses the usual ports, so the everyday stack is stopped meanwhile. Then, once:

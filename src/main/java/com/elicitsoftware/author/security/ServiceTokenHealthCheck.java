@@ -20,7 +20,7 @@ import org.eclipse.microprofile.health.Readiness;
 
 /**
  * Author is not ready without a service token (NFR-025): the readiness probe carries a check
- * named {@code service-token}, down with the reason while {@code ELICIT_SERVICE_TOKEN} is
+ * named {@code service-token}, down with the reason while {@code SURVEY_SERVICE_TOKEN} is
  * unset. It reports presence only (UC-034 BR-001).
  */
 @Readiness

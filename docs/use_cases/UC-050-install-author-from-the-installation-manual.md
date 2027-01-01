@@ -137,7 +137,7 @@ A release publishes Author and Survey as container images and nothing else; no r
 
 ### BR-008: One service token for Author and its preview
 
-Author and the preview Survey receive the same `ELICIT_SERVICE_TOKEN`: Author sends it on its call to the preview, which refuses a request without it (NFR-025). The token is generated for the deployment, at least 32 characters, and supplied like the database passwords. The value the umbrella's compose file carries is a development value (BR-004), and Author warns at startup and on the System overview while it is in use.
+Author and the preview Survey receive the same `SURVEY_SERVICE_TOKEN`: Author sends it on its call to the preview, which refuses a request without it (NFR-025). The token is generated for the deployment, at least 32 characters, and supplied like the database passwords. The value the umbrella's compose file carries is a development value (BR-004), and Author warns at startup and on the System overview while it is in use.
 
 ## Reference
 
