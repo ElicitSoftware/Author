@@ -17,7 +17,7 @@
 
 ## Main Success Scenario
 
-1. The system administrator assigns the `elicit_author` role, on the Author client, to a user in the identity provider. At a site whose provider does not send Elicit's roles, the role is assigned in Author instead (UC-056).
+1. The system administrator assigns the `elicit_author` role, on the Author client, to a user in the identity provider. At a site whose provider does not send ElicitSurvey's roles, the role is assigned in Author instead (UC-056).
 2. The user signs in to Author (UC-001).
 3. The system grants the `elicit_author` role to the session.
 4. The user opens an authoring page.

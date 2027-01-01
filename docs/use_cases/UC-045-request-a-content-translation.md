@@ -78,4 +78,4 @@ An item returned with an empty translation is skipped on import and counted, nev
 
 ### BR-006: The glossary is per survey
 
-The terms the survey's own domain needs are maintained with the survey and exported into the preamble, alongside the platform terms that never change (Elicit, survey, step, section, question, access code).
+The terms the survey's own domain needs are maintained with the survey and exported into the preamble, alongside the platform terms that never change (ElicitSurvey, survey, step, section, question, access code).

@@ -1,4 +1,4 @@
-# Elicit Author — Claude / AIUP Context
+# ElicitSurvey Author — Claude / AIUP Context
 
 This project follows the **AI Unified Process (AIUP)**
 ([unifiedprocess.ai](https://unifiedprocess.ai/)). Treat the artifacts under

@@ -1,4 +1,4 @@
-# Elicit Author as a Desktop Tool
+# ElicitSurvey Author as a Desktop Tool
 
 **Status:** research / proposal, 2026-09-19. Nothing here is implemented.
 
@@ -19,7 +19,7 @@ Yes. Author is the right module for it. It is a single-user working-copy tool
 whose only output the rest of the platform consumes is the `.elicit` export
 file (see `docs/requirements.md`, lifecycle requirements). A desktop edition
 therefore never needs to reach a server database, Keycloak, or any other
-Elicit service. Three things stand in the way, none of which is a redesign:
+ElicitSurvey service. Three things stand in the way, none of which is a redesign:
 
 1. Author has no schema of its own; it maps onto Survey's PostgreSQL-only
    `survey` schema. A desktop edition needs a small portable Flyway set.

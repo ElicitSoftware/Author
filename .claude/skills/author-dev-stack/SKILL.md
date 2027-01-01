@@ -1,11 +1,11 @@
 ---
 name: author-dev-stack
-description: What Author needs from the Elicit umbrella repository (the parent directory) and how to start it for dev mode - the compose services Author calls, the Keycloak realm and test user, the author database script, the brand and translations mount, the e2e suites and platform scripts. Use when starting Author locally, when a sign-in, preview or database connection fails in dev mode, or when a change belongs in the umbrella rather than here.
+description: What Author needs from the ElicitSurvey umbrella repository (the parent directory) and how to start it for dev mode - the compose services Author calls, the Keycloak realm and test user, the author database script, the brand and translations mount, the e2e suites and platform scripts. Use when starting Author locally, when a sign-in, preview or database connection fails in dev mode, or when a change belongs in the umbrella rather than here.
 ---
 
 # Author and the umbrella
 
-Author is the fifth module of the open-source Elicit platform, cloned by the umbrella's
+Author is the fifth module of the open-source ElicitSurvey platform, cloned by the umbrella's
 `cloneAllProjects.sh` into the umbrella checkout as `Author/`. Everything it shares with the
 platform lives in the umbrella, once, and nothing of it is duplicated here:
 

@@ -238,7 +238,7 @@ it in the configuration reference and the manual chapter:
 - **Where roles are in the token.** Nothing sets `quarkus.oidc.roles.role-claim-path`, so
   Quarkus reads Keycloak's `realm_access` and `resource_access` claims and the generic `groups`
   claim. Entra emits app roles in a `roles` claim and fills `groups` with object IDs, omitting it
-  above 200 groups. A site that manages Elicit's roles in such a provider sets
+  above 200 groups. A site that manages ElicitSurvey's roles in such a provider sets
   `quarkus.oidc.roles.role-claim-path` (to `roles` on Entra) on Author and on Admin; the role
   names (`elicit_author`, `elicit_author_admin`) are then app-role values. The
   `keycloak/esurvey-realm.json` step in section 4 is the bundled example only.

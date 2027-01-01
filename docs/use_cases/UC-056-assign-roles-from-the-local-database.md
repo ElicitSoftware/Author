@@ -6,7 +6,7 @@
 **Use Case Name:** Assign Roles from the Local Database  
 **Primary Actor:** Author Administrator  
 **Secondary Actors:** System Administrator, Survey Author, Identity Provider (OIDC)  
-**Goal:** Give a person their Author roles in Author itself, so that a site whose identity provider does not send Elicit's roles can still grant authoring access.  
+**Goal:** Give a person their Author roles in Author itself, so that a site whose identity provider does not send ElicitSurvey's roles can still grant authoring access.  
 **Trigger:** A person who needs an Author role signs in through a provider that supplies none.  
 **Status:** Draft  
 **Requirements:** [FR-083, C-008, C-029](../requirements.md)

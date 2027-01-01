@@ -1,6 +1,6 @@
-# Contributing to Elicit Survey Platform
+# Contributing to ElicitSurvey Platform
 
-Thank you for your interest in contributing to the Elicit Survey Platform! This document provides guidelines and standards for contributing to the project.
+Thank you for your interest in contributing to the ElicitSurvey platform! This document provides guidelines and standards for contributing to the project.
 
 > **Note on versioned entities:** several examples and the Domain Knowledge
 > section below predate the shared schema's Kimball Type 2 versioning of
@@ -617,4 +617,4 @@ file; never paste one from another file.
 
 ---
 
-**Thank you for contributing to the Elicit Survey Platform!** 🎉
+**Thank you for contributing to the ElicitSurvey platform!** 🎉

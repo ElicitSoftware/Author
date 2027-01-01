@@ -1,4 +1,4 @@
-# Elicit Author — Vision
+# ElicitSurvey Author — Vision
 
 > This is the AIUP seed document. `/requirements`, `/entity-model`, and the rest of
 > the AIUP workflow read from here. The planning docs in the repo root
@@ -18,12 +18,12 @@
 
 ## Mission
 
-Elicit Author is the survey **authoring** module of the
-[Elicit Software](https://github.com/ElicitSoftware/) platform. It enables
+ElicitSurvey Author is the survey **authoring** module of the
+[ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey) platform. It enables
 researchers, educators, analysts, and other survey creators to build
 sophisticated surveys through visual interfaces — defining steps, sections,
 questions, branching logic, dynamic tokens, and dimensional metadata — and to
-**export those definitions as `.elicit` files** that any Elicit deployment
+**export those definitions as `.elicit` files** that any ElicitSurvey deployment
 installs or updates through its Admin app.
 
 Author works in its **own** database (a local instance of the shared `survey`
@@ -132,7 +132,7 @@ survey updates the same rows at every site instead of installing a second copy.
   - Maven build, Docker deploy
   - OIDC / Keycloak authorization, matching Admin's setup; Author uses its own
     Keycloak client (`elicit-author`) and role (`elicit_author`). Where the provider
-    sends no Elicit role, roles can come from Author's own `author` schema instead
+    sends no ElicitSurvey role, roles can come from Author's own `author` schema instead
     (`elicit.authorization.mode=DATABASE`, as in Admin).
 - **Definition-file contract:** Author must stay byte-compatible with the
   `ELICIT_SURVEY_EXPORT_V1` format as implemented by Admin's
@@ -174,6 +174,6 @@ survey updates the same rows at every site instead of installing a second copy.
 ## Reference Deployment
 
 The [Family Health History Survey (FHHS)](https://github.com/ElicitSoftware/FHHS)
-is the canonical reference deployment of the Elicit platform and a model for the
+is the canonical reference deployment of the ElicitSurvey platform and a model for the
 kind of survey Author is meant to produce. `samples/ElicitDesigner.elicit` is a
 worked example of the file Author exists to produce.

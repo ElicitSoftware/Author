@@ -1,12 +1,12 @@
 # Survey Authoring Application Development Plan
 
 ## Project Overview
-Development of a comprehensive survey authoring application for the Elicit platform. This application will enable researchers, educators, business analysts, and survey creators across all domains to build sophisticated surveys through visual interfaces, utilizing Elicit's powerful survey infrastructure and advanced capabilities including complex logic, dynamic content, and dimensional analytics.
+Development of a comprehensive survey authoring application for the ElicitSurvey platform. This application will enable researchers, educators, business analysts, and survey creators across all domains to build sophisticated surveys through visual interfaces, utilizing ElicitSurvey's powerful survey infrastructure and advanced capabilities including complex logic, dynamic content, and dimensional analytics.
 
 ## Database Analysis - COMPLETED ✅
 
 ### Current Database Schema Overview
-The Elicit survey platform uses a PostgreSQL database with a comprehensive schema that supports surveys across all domains and industries:
+The ElicitSurvey platform uses a PostgreSQL database with a comprehensive schema that supports surveys across all domains and industries:
 
 #### Step 2: Plan Dimensional Framework
 - **Understand automatic dimension creation**
@@ -590,4 +590,4 @@ The FHHS analysis confirms that our 10-week development plan is comprehensive an
 **Final Assessment**: ✅ **Development plan is validated and capable of creating FHHS-level complexity surveys**
 
 ---
-*This comprehensive analysis, validated against the successful FHHS implementation, provides the foundation for building a powerful survey authoring tool with sophisticated metadata and dimensional modeling capabilities that seamlessly integrates with the existing Elicit platform.*
+*This comprehensive analysis, validated against the successful FHHS implementation, provides the foundation for building a powerful survey authoring tool with sophisticated metadata and dimensional modeling capabilities that seamlessly integrates with the existing ElicitSurvey platform.*

@@ -22,7 +22,7 @@
 2. The system detects that the author is not authenticated and redirects to the identity provider.
 3. The author authenticates with the identity provider.
 4. The identity provider returns the author to Author with an identity.
-5. The system reads the roles the identity carries for the Author client and grants exactly those roles; no role is inferred from roles held for other Elicit applications. A person who holds an Author role is recorded as a user Author knows (UC-055).
+5. The system reads the roles the identity carries for the Author client and grants exactly those roles; no role is inferred from roles held for other ElicitSurvey applications. A person who holds an Author role is recorded as a user Author knows (UC-055).
 6. The system restores the page the author originally requested and displays it inside the branded application shell.
 
 ## Alternative Flows
