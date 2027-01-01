@@ -65,7 +65,7 @@ class ServiceTokenUseTest {
     /** NFR-025: the property is read by ServiceToken; the required-settings check asks only whether it is present. */
     @Test
     void thePropertyIsReadInOnePlace() throws IOException {
-        assertEquals(Set.of("RequiredConfigCheck.java", "ServiceToken.java"), sourcesContaining("elicit.service.token"));
+        assertEquals(Set.of("RequiredConfigCheck.java", "ServiceToken.java"), sourcesContaining("survey.service.token"));
     }
 
     /** UC-047 BR-008: one class asks for the Authorization value and sets the header, the preview Survey client. */
@@ -87,9 +87,9 @@ class ServiceTokenUseTest {
     @Test
     void thePackagedConfigurationCarriesNoToken() throws IOException {
         List<String> lines = settings("src/main/resources/application.properties").stream()
-                .filter(l -> l.contains("elicit.service.token")).toList();
-        assertEquals(List.of("elicit.service.token=${SURVEY_SERVICE_TOKEN:}",
-                "%dev.elicit.service.token=" + ServiceToken.DEVELOPMENT_VALUE), lines);
+                .filter(l -> l.contains("survey.service.token")).toList();
+        assertEquals(List.of("survey.service.token=${SURVEY_SERVICE_TOKEN:}",
+                "%dev.survey.service.token=" + ServiceToken.DEVELOPMENT_VALUE), lines);
     }
 
     /** NFR-025: nothing configured records request headers in a trace, an access log or a client log. */

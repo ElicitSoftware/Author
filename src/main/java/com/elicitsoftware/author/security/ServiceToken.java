@@ -57,10 +57,10 @@ public class ServiceToken {
     /**
      * Reads the configured token, trimmed; a blank value counts as no token.
      *
-     * @param configured the {@code elicit.service.token} property
+     * @param configured the {@code survey.service.token} property
      */
     @Inject
-    public ServiceToken(@ConfigProperty(name = "elicit.service.token") Optional<String> configured) {
+    public ServiceToken(@ConfigProperty(name = "survey.service.token") Optional<String> configured) {
         this.token = configured.map(String::trim).filter(v -> !v.isEmpty()).orElse(null);
     }
 

@@ -60,7 +60,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         var config = ConfigProvider.getConfig();
         return List.of(config.getValue("quarkus.datasource.password", String.class),
                 config.getValue("quarkus.oidc.credentials.secret", String.class),
-                config.getValue("elicit.service.token", String.class));
+                config.getValue("survey.service.token", String.class));
     }
 
     private <T extends Component> T attach(Class<T> type) {
@@ -104,7 +104,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.owner.password")
                 && s.envVar().equals("SURVEY_OWNER_DB_PASSWORD") && s.present()), "the schema owner's password runs Author's migrations");
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.oidc.credentials.secret") && s.present()));
-        assertTrue(settings.stream().anyMatch(s -> s.property().equals("elicit.service.token")
+        assertTrue(settings.stream().anyMatch(s -> s.property().equals("survey.service.token")
                 && s.envVar().equals("SURVEY_SERVICE_TOKEN") && s.present()), "NFR-025: the service token is a required setting");
         for (var setting : settings) {
             for (String secret : secrets()) {

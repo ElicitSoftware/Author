@@ -48,7 +48,7 @@ public class RequiredConfigCheck {
                     "systemOverviewView.setting.ownerPassword"),
             new Required("quarkus.oidc.credentials.secret", "OIDC_CLIENT_SECRET",
                     "systemOverviewView.setting.oidcSecret"),
-            new Required("elicit.service.token", "SURVEY_SERVICE_TOKEN",
+            new Required("survey.service.token", "SURVEY_SERVICE_TOKEN",
                     "systemOverviewView.setting.serviceToken"));
 
     /** Creates the bean; CDI calls this. */
