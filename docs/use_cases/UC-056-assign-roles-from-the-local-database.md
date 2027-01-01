@@ -119,7 +119,7 @@ An assignment names `elicit_author` or `elicit_author_admin`; no other value can
 
 ### BR-007: The first administrator is named only when there is none
 
-The configured first administrator (`elicit.author.bootstrap-admin`) is applied at start in `DATABASE` mode, and only while no active user holds `elicit_author_admin`. Once one does, the setting changes nothing; in `OIDC` mode it is ignored.
+The configured first administrator (`survey.author.bootstrap-admin`) is applied at start in `DATABASE` mode, and only while no active user holds `elicit_author_admin`. Once one does, the setting changes nothing; in `OIDC` mode it is ignored.
 
 ### BR-008: Roles are fixed at sign-in
 

@@ -28,6 +28,6 @@ public class DatabaseAuthorizationTestProfile implements QuarkusTestProfile {
     public Map<String, String> getConfigOverrides() {
         return Map.of(
                 "survey.authorization.mode", "DATABASE",
-                "elicit.author.bootstrap-admin", BOOTSTRAP_ADMIN);
+                "survey.author.bootstrap-admin", BOOTSTRAP_ADMIN);
     }
 }

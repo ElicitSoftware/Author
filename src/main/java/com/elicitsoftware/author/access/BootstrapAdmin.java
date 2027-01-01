@@ -41,7 +41,7 @@ public class BootstrapAdmin {
     @Inject
     AuthorizationModeConfig authorizationMode;
 
-    @ConfigProperty(name = "elicit.author.bootstrap-admin")
+    @ConfigProperty(name = "survey.author.bootstrap-admin")
     Optional<String> configured;
 
     void onStart(@Observes StartupEvent event) {

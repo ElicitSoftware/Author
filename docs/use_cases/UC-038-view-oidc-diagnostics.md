@@ -43,7 +43,7 @@
 
 ### BR-001: Tokens are masked
 
-Tokens show only their last four characters unless `elicit.debug.reveal-tokens=true` is set for a debugging session (NFR-014).
+Tokens show only their last four characters unless `survey.debug.reveal-tokens=true` is set for a debugging session (NFR-014).
 
 ### BR-002: Roles are shown as granted, with their source
 

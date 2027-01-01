@@ -436,10 +436,10 @@ sends the browser to that survey with the respondent's access code. Set to \val{
 preview opens every survey in the \val{author} database to anyone who reaches it and types
 a code, whatever access Author gives them. \\
 \addlinespace
-\optlit{elicit.etl.enabled} & \val{false}: nothing reports on preview answers, so no
+\optlit{survey.etl.enabled} & \val{false}: nothing reports on preview answers, so no
 reporting schema is built for them. \\
 \addlinespace
-\optlit{elicit.etl.drop.enabled} & \val{true}: lets Author drop a survey's reporting schema
+\optlit{survey.etl.drop.enabled} & \val{true}: lets Author drop a survey's reporting schema
 before deleting it, should one exist. \\
 \addlinespace
 \optlit{ELICIT\_SERVICE\_TOKEN} & The same value Author is given
@@ -636,13 +636,13 @@ then \val{sub}. \\
 \val{OIDC}, the provider only, or \val{DATABASE}, Author's own table for a person the provider
 gave no Author role (Section~\ref{sec:localroles}). Environment variable
 \opt{SURVEY_AUTHORIZATION}. \\
-\opt{elicit.author.bootstrap-admin} & --- & \chgmay & The username of the first author
+\opt{survey.author.bootstrap-admin} & --- & \chgmay & The username of the first author
 administrator in \val{DATABASE} mode. Environment variable
 \opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN}. \\
 \opt{survey.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
 signed-in username, such as \val{X-Forwarded-User}; set, the identity provider is not used
 (Section~\ref{sec:proxyheader}). Environment variable \opt{SURVEY_AUTH_HEADER}. \\
-\opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address,
+\opt{survey.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address,
 which \ui{Logout} sends the browser to; unset, Author marks the browser signed out instead.
 Environment variable \opt{SURVEY_AUTH_LOGOUT_URL}. \\
 \end{settings}
@@ -706,7 +706,7 @@ comma-separated. Environment variable \opt{SURVEY_TRUSTED_PROXIES}. \\
 built against. \\
 \opt{build.timestamp} & build & \chgkeep & Stamped by the build and shown on the System
 overview. \\
-\opt{elicit.debug.reveal-tokens} & \val{false} & \chgkeep & Shows raw tokens on the OIDC
+\opt{survey.debug.reveal-tokens} & \val{false} & \chgkeep & Shows raw tokens on the OIDC
 diagnostics screen. Never set it outside a development machine. \\
 \end{settings}
 

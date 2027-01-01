@@ -275,7 +275,7 @@ it in the configuration reference and the manual chapter:
 ### Defaults chosen
 
 - **First author admin in DATABASE mode:** a property,
-  `elicit.author.bootstrap-admin=${SURVEY_AUTHOR_BOOTSTRAP_ADMIN:}`, applied at startup when no
+  `survey.author.bootstrap-admin=${SURVEY_AUTHOR_BOOTSTRAP_ADMIN:}`, applied at startup when no
   active user holds the role. Admin instead ships a seeded `admin` account.
 - **Last author admin:** cannot be deactivated or demoted in DATABASE mode.
 - **Only author admins grant access.** A granted author cannot share a survey with others.
