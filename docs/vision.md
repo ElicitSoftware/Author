@@ -133,7 +133,7 @@ survey updates the same rows at every site instead of installing a second copy.
   - OIDC / Keycloak authorization, matching Admin's setup; Author uses its own
     Keycloak client (`elicit-author`) and role (`elicit_author`). Where the provider
     sends no ElicitSurvey role, roles can come from Author's own `author` schema instead
-    (`elicit.authorization.mode=DATABASE`, as in Admin).
+    (`survey.authorization.mode=DATABASE`, as in Admin).
 - **Definition-file contract:** Author must stay byte-compatible with the
   `ELICIT_SURVEY_EXPORT_V1` format as implemented by Admin's
   `SurveyDefinitionExportService` / `SurveyDefinitionImportService` /

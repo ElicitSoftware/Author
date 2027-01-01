@@ -66,7 +66,7 @@ the `quarkus.datasource.owner.*` and `quarkus.flyway.owner.*` lines):
   `create-schemas=true`, `table=flyway_author_history`, `locations=db/migration`,
   `migrate-at-start=true`; `%dev` URL and password; add
   `com.elicitsoftware.author.access.model` to `quarkus.hibernate-orm.packages`;
-  `elicit.authorization.mode=${SURVEY_AUTHORIZATION:OIDC}`.
+  `survey.authorization.mode=${SURVEY_AUTHORIZATION:OIDC}`.
 - Tests keep the schema mirror untouched. The existing `%test.quarkus.flyway.*` block (default
   datasource, `db/schema-mirror,db/test`) stays; `PostgresTestResource.start()` additionally
   supplies the `owner` datasource URL and credentials (`elicit_owner` already exists in

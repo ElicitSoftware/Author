@@ -99,7 +99,7 @@ The local assignments are read only for an identity that carries neither `elicit
 
 ### BR-002: The fallback is opt-in
 
-The local assignments are read only when `elicit.authorization.mode` is `DATABASE`. In the default `OIDC` mode they are never read, whatever they hold.
+The local assignments are read only when `survey.authorization.mode` is `DATABASE`. In the default `OIDC` mode they are never read, whatever they hold.
 
 ### BR-003: The username is the provider's principal name, matched exactly
 

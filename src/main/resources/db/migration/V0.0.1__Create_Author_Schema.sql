@@ -31,7 +31,7 @@ CREATE TABLE author.users
     CONSTRAINT users_username_uk UNIQUE (username)
 );
 
--- A role assigned locally (UC-056). Read only when elicit.authorization.mode=DATABASE, and
+-- A role assigned locally (UC-056). Read only when survey.authorization.mode=DATABASE, and
 -- only for an identity the provider gave no Author role.
 CREATE TABLE author.user_roles
 (

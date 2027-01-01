@@ -60,7 +60,7 @@ public class BootstrapAdmin {
     public boolean apply(String username) {
         if (!authorizationMode.isDatabaseMode()) {
             if (username != null) {
-                Log.infof("%s is set but elicit.authorization.mode is OIDC; it is ignored", VARIABLE);
+                Log.infof("%s is set but survey.authorization.mode is OIDC; it is ignored", VARIABLE);
             }
             return false;
         }
@@ -75,7 +75,7 @@ public class BootstrapAdmin {
             return false;
         }
         if (username == null) {
-            Log.warnf("elicit.authorization.mode is DATABASE and no active user holds %s: nobody can "
+            Log.warnf("survey.authorization.mode is DATABASE and no active user holds %s: nobody can "
                     + "administer Author. Name the first administrator in %s and restart.",
                     AuthorRoles.AUTHOR_ADMIN, VARIABLE);
             return false;

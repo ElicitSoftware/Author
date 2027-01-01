@@ -632,14 +632,14 @@ then \val{sub}. \\
 \opt{quarkus.oidc.authentication.scopes} & --- & \chgmay & Extra scopes asked for at sign-in;
 \val{offline_access} on a provider, such as Entra ID, that issues a refresh token only when asked
 (Section~\ref{sec:anyoidc}). \\
-\opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & Where Author's roles may come from:
+\opt{survey.authorization.mode} & \val{OIDC} & \chgmay & Where Author's roles may come from:
 \val{OIDC}, the provider only, or \val{DATABASE}, Author's own table for a person the provider
 gave no Author role (Section~\ref{sec:localroles}). Environment variable
 \opt{SURVEY_AUTHORIZATION}. \\
 \opt{elicit.author.bootstrap-admin} & --- & \chgmay & The username of the first author
 administrator in \val{DATABASE} mode. Environment variable
 \opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN}. \\
-\opt{elicit.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
+\opt{survey.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
 signed-in username, such as \val{X-Forwarded-User}; set, the identity provider is not used
 (Section~\ref{sec:proxyheader}). Environment variable \opt{SURVEY_AUTH_HEADER}. \\
 \opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address,
