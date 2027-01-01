@@ -260,7 +260,7 @@ class BrandUtilTest {
         assertEquals("ElicitSurvey Author", util(brandDir).getApplicationTitle(defaultBrand, "Author"));
     }
 
-    // The packaged ElicitSurvey brand names ElicitSoftware, the company, as its organization; the
+    // Umbrella UC-014: the packaged ElicitSurvey brand names ElicitSoftware, the company, as its organization; the
     // header still names the product.
     @Test
     void getApplicationTitle_packagedBrand_namesTheProductNotTheOrganization(@TempDir Path brandDir) {
