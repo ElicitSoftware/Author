@@ -122,7 +122,7 @@ matches what the figure shows — the caption is part of the instruction.
 ## The installation manual
 
 `Installing Author` takes an operator from no Author to a running, verified one:
-the `author` database, the `elicit-author` client and its roles, the preview
+the `author` database, the `survey-author` client and its roles, the preview
 Survey, both installation paths, the configuration reference and verification.
 See [`../use_cases/UC-050-install-author-from-the-installation-manual.md`](../use_cases/UC-050-install-author-from-the-installation-manual.md)
 for what it covers and

@@ -22,7 +22,7 @@ import jakarta.inject.Inject;
 
 /**
  * Settles where an authenticated identity's Author roles come from, as the Admin console's
- * augmentor does. A role the identity provider assigned for the {@code elicit-author} client
+ * augmentor does. A role the identity provider assigned for the {@code survey-author} client
  * always stands (UC-001 BR-001, UC-056 BR-001). Only an identity carrying neither
  * {@code survey_author} nor {@code survey_author_admin}, and only in the {@code DATABASE}
  * authorization mode, takes its roles from {@code author.user_roles} (UC-056 BR-002). Nothing is

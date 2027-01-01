@@ -42,16 +42,16 @@ class ImportDefinitionViewTest extends QuarkusBrowserlessTest {
     @TestSecurity(user = "import.author", roles = {"survey_author"})
     void uploadingTheSampleShowsCountsAndOpenButton() throws IOException {
         ImportDefinitionView view = navigate(ImportDefinitionView.class);
-        byte[] sample = Files.readAllBytes(Path.of("samples", "ElicitDesigner.esurvey"));
+        byte[] sample = Files.readAllBytes(Path.of("src/test/resources/definition/round-trip.esurvey"));
 
-        view.handleUpload(sample, "ElicitDesigner.esurvey");
+        view.handleUpload(sample, "round-trip.esurvey");
 
         String text = find(Paragraph.class, view.result).all().stream().map(Paragraph::getText).reduce("", String::concat);
         int expected = com.elicitsoftware.author.definition.SurveyDefinitionImporterTest.headerCounts().values().stream().mapToInt(Integer::intValue).sum();
-        assertTrue(text.contains(view.getTranslation("importDefinitionView.recordsImported", String.valueOf(expected), "ElicitDesigner.esurvey")), text);
+        assertTrue(text.contains(view.getTranslation("importDefinitionView.recordsImported", String.valueOf(expected), "round-trip.esurvey")), text);
         Button open = find(Button.class, view.result).withText(view.getTranslation("importDefinitionView.openInEditor")).single();
         assertTrue(open.isEnabled());
-        assertEquals(1, Survey.count("name", "ElicitDesigner"));
+        assertEquals(1, Survey.count("name", "ElicitSurveyDesigner"));
     }
 
     /**
@@ -65,7 +65,7 @@ class ImportDefinitionViewTest extends QuarkusBrowserlessTest {
     void uploadedDefinitionIsValidatedInPlace() throws IOException {
         ImportDefinitionView view = navigate(ImportDefinitionView.class);
 
-        view.handleUpload(Files.readAllBytes(Path.of("samples", "ElicitDesigner.esurvey")), "ElicitDesigner.esurvey");
+        view.handleUpload(Files.readAllBytes(Path.of("src/test/resources/definition/round-trip.esurvey")), "round-trip.esurvey");
 
         assertTrue(find(H3.class, view.result).all().stream().map(H3::getText)
                         .anyMatch(view.getTranslation("importDefinitionView.validation")::equals),

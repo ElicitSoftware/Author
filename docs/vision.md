@@ -2,7 +2,7 @@
 
 > This is the AIUP seed document. `/requirements`, `/entity-model`, and the rest of
 > the AIUP workflow read from here. The planning docs in the repo root
-> (`survey-authoring-development-plan.md`, `survey-requirements-collection-system.md`,
+> (`survey-authoring-development-plan.md`,
 > `creating-fhhs-style-surveys.md`) remain useful for *what* authors need to do
 > (question banks, branching, tokens, metadata, requirements collection). They predate
 > two platform changes that this document reflects and they do not: the Kimball Type 2
@@ -73,8 +73,6 @@ survey updates the same rows at every site instead of installing a second copy.
 - Express **removals** so they reach deployed sites: a removed element is
   retired (its validity window closed), exported as retired, and closed at the
   target by Admin's update — never deleted, so recorded answers survive.
-- Generate first-draft survey structures from a guided
-  requirements-collection flow ("survey-to-build-surveys" meta-survey).
 - Present the tool itself in each author's language (browser or on-page choice),
   including right-to-left layout, with translations a deployment can mount
   without rebuilding.
@@ -98,7 +96,6 @@ survey updates the same rows at every site instead of installing a second copy.
   **retroactive** change at deployed sites (see Constraints).
 - Validation, export, and import of `.esurvey` definition files.
 - Removing and restoring structural elements (retire semantics).
-- Requirements collection and first-draft structure generation.
 - The AI-facing specification of the survey model and the `.esurvey` record
   format, and importing the drafts written from it. A draft carries its own format
   marker so it reaches a deployed site only after review and export here.
@@ -131,7 +128,7 @@ survey updates the same rows at every site instead of installing a second copy.
     of those scripts may be replayed into a throwaway test database.)
   - Maven build, Docker deploy
   - OIDC / Keycloak authorization, matching Admin's setup; Author uses its own
-    Keycloak client (`elicit-author`) and role (`survey_author`). Where the provider
+    Keycloak client (`survey-author`) and role (`survey_author`). Where the provider
     sends no ElicitSurvey role, roles can come from Author's own `author` schema instead
     (`survey.authorization.mode=DATABASE`, as in Admin).
 - **Definition-file contract:** Author must stay byte-compatible with the
@@ -175,5 +172,6 @@ survey updates the same rows at every site instead of installing a second copy.
 
 The [Family Health History Survey (FHHS)](https://github.com/ElicitSoftware/FHHS)
 is the canonical reference deployment of the ElicitSurvey platform and a model for the
-kind of survey Author is meant to produce. `samples/ElicitDesigner.esurvey` is a
-worked example of the file Author exists to produce.
+kind of survey Author is meant to produce. Its definition,
+`family-history-survey.esurvey` in the FHHS repository, is a worked example of the file Author
+exists to produce.

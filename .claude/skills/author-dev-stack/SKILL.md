@@ -12,7 +12,7 @@ platform lives in the umbrella, once, and nothing of it is duplicated here:
 | In the umbrella (`..`) | What Author uses it for |
 | --- | --- |
 | `docker-compose.yml` | The stack: `author` (8084), `author-survey` (the preview Survey on the `author` database, 8085), `db`, `keycloak` and the site applications |
-| `keycloak/esurvey-realm.json` | The `elicit-author` client, its roles (`survey_author`, `survey_author_admin`) and the `author` / `author` test user |
+| `keycloak/esurvey-realm.json` | The `survey-author` client, its roles (`survey_author`, `survey_author_admin`) and the `author` / `author` test user |
 | `db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql` | The `author` database, created when the cluster is first initialized |
 | `elicit-brand/`, `elicit-i18n/author/` | The brand and the curated translations, mounted and read by the tests (`../elicit-i18n`) |
 | `samples/`, `../FHHS/family-history-survey.esurvey` | Definitions the tests import |

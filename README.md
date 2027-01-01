@@ -21,8 +21,8 @@ this project's [AIUP](https://unifiedprocess.ai/) artifacts under [`docs/`](docs
 
 Author's local database carries the `survey` schema that Survey's `db/migration` scripts create;
 Author never migrates it. Its own migrations create one small schema beside it, `author`, holding
-the users Author knows and their locally assigned roles. `samples/ElicitDesigner.esurvey` is an example of
-the file Author produces.
+the users Author knows and their locally assigned roles. The Family History Survey's definition,
+`family-history-survey.esurvey` in the FHHS repository, is an example of the file Author produces.
 
 Authentication and authorization are controlled by an OpenID Connect (OIDC) provider — Keycloak
 for local development and testing, though any OIDC-compliant server works in production.
@@ -105,7 +105,7 @@ Key environment variables (see `src/main/resources/application.properties`):
 | Variable | Purpose |
 |---|---|
 | `SURVEY_DB_PASSWORD` | Password for the `survey_db_user` Postgres role |
-| `OIDC_CLIENT_SECRET` | Client secret for the `elicit-author` OIDC client |
+| `OIDC_CLIENT_SECRET` | Client secret for the `survey-author` OIDC client |
 | `SURVEY_SERVICE_TOKEN` | The deployment's service token, at least 32 characters; sent as a bearer credential on Author's call to the preview Survey, which is given the same value |
 | `CORS_ALLOWED_ORIGINS` | Allowed CORS origins, if this app is called cross-origin |
 | `LOG_LEVEL` / `SURVEY_LOG_LEVEL` | Root / `com.elicitsoftware.*` log levels |

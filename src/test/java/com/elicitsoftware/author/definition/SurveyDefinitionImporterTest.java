@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @TestSecurity(user = "test.author", roles = {"survey_author"})
 public class SurveyDefinitionImporterTest {
 
-    static final Path SAMPLE = Path.of("samples", "ElicitDesigner.esurvey");
+    static final Path SAMPLE = Path.of("src/test/resources/definition/round-trip.esurvey");
 
     @Inject
     SurveyDefinitionImporter importer;
@@ -88,7 +88,7 @@ public class SurveyDefinitionImporterTest {
         assertNotNull(r.fileRevision());
 
         Survey s = Survey.findById(r.surveyId());
-        assertEquals("ElicitDesigner", s.name);
+        assertEquals("ElicitSurveyDesigner", s.name);
         String prefix = String.format("%04d", s.id);
         assertTrue(s.initialDisplayKey.startsWith(prefix + "-"), "initial display key rebased: " + s.initialDisplayKey);
         StepsSections ss = StepsSections.find("surveyId", s.id).firstResult();

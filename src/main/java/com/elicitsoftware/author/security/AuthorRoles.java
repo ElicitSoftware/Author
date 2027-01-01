@@ -14,7 +14,7 @@ package com.elicitsoftware.author.security;
 import java.util.Set;
 
 /**
- * Roles Author understands. They are roles of the {@code elicit-author} client at the identity
+ * Roles Author understands. They are roles of the {@code survey-author} client at the identity
  * provider (client roles in Keycloak), or, in the {@code DATABASE} authorization mode, local
  * assignments (UC-056); roles held for other Elicit clients (including Admin's {@code survey_admin})
  * grant nothing here (UC-002 BR-001).

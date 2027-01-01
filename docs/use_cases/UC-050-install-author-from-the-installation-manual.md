@@ -22,7 +22,7 @@
 2. The system's manual explains what Author is and what it needs: a database of its own, an OIDC client, a preview Survey, and the brand and translations directories. It states that Author calls neither Survey, Admin, FHHS nor Pedigree at a site, and that the exported `.esurvey` file is the only thing that travels from Author to a site.
 3. The administrator works through the prerequisites checklist.
 4. The administrator provisions the `author` database following the manual: creating it in the cluster, granting it to the ElicitSurvey roles, and creating the `survey` schema owned by `survey_db_owner`. The tables are left to the preview Survey's migrations (BR-002).
-5. The administrator creates the `elicit-author` client at the identity provider, with its redirect and post-logout URIs and its secret. They create the client's two roles, `survey_author` and `survey_author_admin`, and grant each to the people who need it (BR-003).
+5. The administrator creates the `survey-author` client at the identity provider, with its redirect and post-logout URIs and its secret. They create the client's two roles, `survey_author` and `survey_author_admin`, and grant each to the people who need it (BR-003).
 6. The administrator starts the preview Survey: a Survey instance of the same release, pointed at the `author` database, with the preview settings the manual lists and the deployment's service token (BR-008). They wait for it to report ready. On its first start it builds the `survey` schema there.
 7. The administrator starts Author with its database, its client secret, the same service token as the preview, the identity provider's address, the preview Survey's addresses (the one Author calls and, when it differs, the one a browser opens), and the brand and translations directories. The values are taken from the configuration reference, which marks each setting as one to set, one that may be set, or one to leave alone, and identifies every secret.
 8. The administrator mounts the site's brand directory and the curated translations, so that Author reads its own `author/` sub-directory. They leave `author.content.languages` at the release's value (BR-005).
@@ -55,7 +55,7 @@
 **Trigger:** The administrator runs ElicitSurvey from the umbrella checkout with Docker Compose (step 4)  
 **Flow:**
 
-1. The manual states that the compose file already creates the `author` database on a fresh data directory, starts the preview Survey and Author in the right order, and that the umbrella's realm already carries the `elicit-author` client and its roles.
+1. The manual states that the compose file already creates the `author` database on a fresh data directory, starts the preview Survey and Author in the right order, and that the umbrella's realm already carries the `survey-author` client and its roles.
 2. The administrator replaces the development secrets the manual names. The compose file's passwords and client secret are for development only (BR-004).
 3. Use case continues at step 8.
 
@@ -74,7 +74,7 @@
 **Flow:**
 
 1. The manual sends the administrator to the authorization diagnostics screen, System > Authorization (UC-038), which shows the roles the identity provider actually sent.
-2. The administrator grants `survey_author` on the `elicit-author` client, not on Admin's client.
+2. The administrator grants `survey_author` on the `survey-author` client, not on Admin's client.
 3. Use case continues at step 10.
 
 ### A6: The preview Survey is unreachable
@@ -99,11 +99,11 @@
 
 ### Success Postconditions
 
-- Author is running against its own `author` database and its preview Survey. Authors sign in through the `elicit-author` client. A survey exported from Author has been applied at a site.
+- Author is running against its own `author` database and its preview Survey. Authors sign in through the `survey-author` client. A survey exported from Author has been applied at a site.
 
 ### Failure Postconditions
 
-- Nothing at any site is changed by the installation. The only thing that ever crosses from Author to a site is a definition file an administrator applies. A partly installed Author can be removed by dropping the `author` database and the `elicit-author` client.
+- Nothing at any site is changed by the installation. The only thing that ever crosses from Author to a site is a definition file an administrator applies. A partly installed Author can be removed by dropping the `author` database and the `survey-author` client.
 
 ## Business Rules
 
@@ -117,7 +117,7 @@ Author works in a database of its own, named `author` by convention, which may s
 
 ### BR-003: Two roles, on Author's own client
 
-`survey_author` grants authoring and `survey_author_admin` grants the System section (C-021). Both are roles of the `elicit-author` client. Neither is implied by the other or by Admin's `survey_admin`, so being an administrator of a site grants nothing in Author.
+`survey_author` grants authoring and `survey_author_admin` grants the System section (C-021). Both are roles of the `survey-author` client. Neither is implied by the other or by Admin's `survey_admin`, so being an administrator of a site grants nothing in Author.
 
 ### BR-004: Development secrets are named as such
 

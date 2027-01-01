@@ -25,7 +25,7 @@ and expresses removals as retirements (`effective_to` closed). See
   the `survey` schema beside it is Survey's, mapped and never migrated here.
 - PostgreSQL — Author's **own** database (`author` in the umbrella's `docker-compose.yml`), never
   a deployed site's database.
-- OIDC / Keycloak authorization (matches Admin's setup); client `elicit-author`, role
+- OIDC / Keycloak authorization (matches Admin's setup); client `survey-author`, role
   `survey_author` (not implied by `survey_author_admin` or Admin's `survey_admin`). With
   `survey.authorization.mode=DATABASE` an identity the provider gave no Author role takes its
   roles from `author.user_roles` (UC-056), as in Admin. Dev port **8084**.

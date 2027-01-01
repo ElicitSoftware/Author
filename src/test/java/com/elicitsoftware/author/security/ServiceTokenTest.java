@@ -93,7 +93,7 @@ class ServiceTokenTest {
     /** UC-050 BR-008, UC-034 A4: the development value starts, with a warning that does not print it. */
     @Test
     void theDevelopmentValueIsWarnedAbout() {
-        assertEquals("elicit-dev-service-token-not-for-a-real-site", ServiceToken.DEVELOPMENT_VALUE);
+        assertEquals("survey-dev-service-token-not-for-a-real-site", ServiceToken.DEVELOPMENT_VALUE);
         ServiceToken serviceToken = token(ServiceToken.DEVELOPMENT_VALUE);
         try (CapturedLog log = CapturedLog.of(LOGGER)) {
             assertDoesNotThrow(serviceToken::validate);

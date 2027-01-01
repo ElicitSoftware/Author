@@ -4,8 +4,12 @@ Source: `docs/vision.md`, `docs/scd-contract.md`, Admin's definition-file
 implementation (`SurveyDefinitionExportService`, `SurveyDefinitionImportService`,
 `SurveyDefinitionUpdateService`, `SurveyDefinitionApplyService`; Admin UC-013,
 UC-014, UC-017, UC-018), and the repo-root planning docs
-(`survey-authoring-development-plan.md`, `survey-requirements-collection-system.md`,
+(`survey-authoring-development-plan.md`,
 `creating-fhhs-style-surveys.md`) for authoring capabilities.
+
+> **Revision note (2027-01-01):** FR-027..FR-029 (a requirements-collection meta-survey whose
+> answers generate a first draft) are withdrawn, never implemented. Drafting with an AI agent from
+> the definition-format specification (FR-048, FR-063) replaced them.
 
 > **Revision note (2026-09-17):** the previous catalog framed every structural
 > edit as a draft → publish transition in a shared production database
@@ -85,20 +89,6 @@ Roles referenced below:
 | FR-025 | Create Analysis Tags & Dimensions   | As a survey author, I want to define new analysis tags and their target dimension so that questions I'm authoring can be linked to the analysis structure they need.                                               | Medium   | Implemented |
 | FR-026 | Preview Dimensional Impact          | As a survey author, I want to preview which dimension table and column an analysis tag maps to (existing or newly created) so that I understand the consequence of a tag assignment for the site's analysis schema before exporting. | Low      | Implemented |
 
-### Requirements Collection & First-Draft Generation
-
-The requirements-collection "meta-survey" (`samples/ElicitDesigner.esurvey`) is
-itself an ordinary survey — authored in Author, exported, applied through
-Admin, and answered in the Survey app. Author's role is (a) authoring and
-maintaining that meta-survey's definition and (b) consuming its completed
-answers to generate a first-draft structure for a *different*, new survey.
-
-| ID     | Title                                                    | User Story                                                                                                                                                                                                                       | Priority | Status |
-|--------|----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|--------|
-| FR-027 | Author the Requirements-Collection Meta-Survey           | As a survey author, I want to author and maintain the requirements-collection meta-survey using Author's own tools so that other authors are guided, through a normal ElicitSurvey, to provide the information needed to generate a first draft. | Medium   | Open   |
-| FR-028 | Generate First-Draft Structure from Meta-Survey Answers  | As a survey author, I want the system to read a completed requirements-collection response and generate a first-draft structure (steps, sections, questions, relationships) as a new survey in Author, with stable UUIDv5 element keys, so that I start from a working draft instead of a blank survey. | Medium   | Open   |
-| FR-029 | Refine Generated Structure                               | As a survey author, I want to edit the generated structure with the same tools as any other survey so that I can customize the auto-generated starting point before exporting.                                                    | Medium   | Open   |
-
 ### Preview & Navigation
 
 | ID     | Title                        | User Story                                                                                                                                                                                                        | Priority | Status |
@@ -152,7 +142,7 @@ from the platform's installation manual (umbrella C-004), which names this one a
 | FR-070 | Consult the Author Installation Manual | As a platform operator, I want a printable manual that takes me from a machine with no Author to a running, verified Author — beside an existing ElicitSurvey site or on its own — readable before any Author service exists, so that I can install the authoring tool without reading its source or the platform's compose file. | Medium   | Open   |
 | FR-071 | Build the Author Installation Manual | As a release engineer, I want one script that typesets the installation manual and stamps it with Author's version and a build date, and a release that publishes it beside every tagged image, so that each release has an installation manual that matches it. | Medium   | Open   |
 | FR-072 | Provision the Author Database | As a platform operator, I want the manual to give the `author` database Author works in — its creation, its grants to the roles the ElicitSurvey database image creates, and the `survey` schema the preview Survey's migrations build in it — and to say that it is never a site's survey database, so that authoring never touches respondent data. | Medium   | Open   |
-| FR-073 | Configure Author's Identity-Provider Client | As a platform operator, I want the manual to name Author's OIDC client (`elicit-author`), its redirect and post-logout URIs, its secret, and its two roles — `survey_author` to author and `survey_author_admin` for the System section — and to state that neither is implied by Admin's `survey_admin`, so that each person is granted exactly the access they need. | Medium   | Open   |
+| FR-073 | Configure Author's Identity-Provider Client | As a platform operator, I want the manual to name Author's OIDC client (`survey-author`), its redirect and post-logout URIs, its secret, and its two roles — `survey_author` to author and `survey_author_admin` for the System section — and to state that neither is implied by Admin's `survey_admin`, so that each person is granted exactly the access they need. | Medium   | Open   |
 | FR-074 | Run the Preview Survey | As a platform operator, I want the manual to explain the preview Survey — a second Survey instance on the `author` database that builds its schema and renders drafts — with the settings it needs, the service token it shares with Author, the address Author calls it at and the address an author's browser opens it at, so that previews and survey deletion work. | Medium   | Open   |
 | FR-075 | Install Author | As a platform operator, I want a procedure that runs Author and its preview with the umbrella's `docker-compose.yml`, and one that runs the same released images under my own container platform against my own database and identity provider, each giving the start order, so that I can install Author whichever way my site runs containers. | Medium   | Open   |
 | FR-076 | Look Up an Author Setting | As a platform operator, I want every setting Author reads listed with its default, its environment-variable form and whether I must set it, may set it or should leave it, and every secret identified, so that I can configure Author from the manual alone. | Medium   | Open   |
@@ -220,7 +210,7 @@ from the platform's installation manual (umbrella C-004), which names this one a
 | C-005 | No Migrations of the Survey Schema | Author must not create or own Flyway migrations of the `survey` schema, which is created by Survey's `db/migration`; a verbatim, test-only mirror of those scripts may be replayed into a throwaway test database. Author's own migrations create and change only the `author` schema (C-029), in the authoring database, with a history table of their own (`author.flyway_author_history`). | Technical  | High     | Open        |
 | C-006 | Database Platform                  | Author runs against its own PostgreSQL database instance carrying the shared `survey` schema (the local authoring stack), never against a deployed site's production database.                                            | Technical  | High     | Open        |
 | C-007 | Build & Deployment                 | System must build with Maven and deploy via Docker. `buildDockerImage.sh` fails when Vaadin's development tooling (`vaadin-dev`) is among the libraries it packaged. The release workflow builds the published image with the same Maven profile (`-Dquarkus.profile=docker`) and fails on the same check.                                                                                                                                                                       | Technical  | Medium   | Open        |
-| C-008 | Identity Provider                  | Authentication must use OIDC matching the Admin app's setup, with Author's own client `elicit-author` and the roles `survey_author` and `survey_author_admin`; Keycloak is the bundled example, not a requirement. Authorization comes from the provider's roles, with the same optional fallback Admin has: in `DATABASE` authorization mode an identity the provider gave no Author role takes its roles from Author's own table (UC-056). Author must not implement a custom authentication mechanism; the one exception is taking the username from a trusted proxy's header (FR-084, UC-058), off unless `SURVEY_AUTH_HEADER` is set. | Technical  | High     | Open        |
+| C-008 | Identity Provider                  | Authentication must use OIDC matching the Admin app's setup, with Author's own client `survey-author` and the roles `survey_author` and `survey_author_admin`; Keycloak is the bundled example, not a requirement. Authorization comes from the provider's roles, with the same optional fallback Admin has: in `DATABASE` authorization mode an identity the provider gave no Author role takes its roles from Author's own table (UC-056). Author must not implement a custom authentication mechanism; the one exception is taking the username from a trusted proxy's header (FR-084, UC-058), off unless `SURVEY_AUTH_HEADER` is set. | Technical  | High     | Open        |
 | C-009 | License                            | The codebase is governed by the PolyForm Noncommercial 1.0.0 license, copyright Elicit Software LLC.                                                                                                                                                     | Regulatory | High     | Open        |
 | C-010 | Versioning Vocabulary              | Author must exclusively use durable key / element key / version / current / retired / revision terminology and must not introduce a competing `active`/`is_current` flag.                                                  | Technical  | High     | Open        |
 | C-011 | Non-Retroactive Default            | All structural edits except step/section renaming and ontology/metadata tag reassignment are non-retroactive at deployed sites — respondents keep seeing the version current when they started.                            | Technical  | High     | Open        |
@@ -258,7 +248,5 @@ from the platform's installation manual (umbrella C-004), which names this one a
 - **Retire semantics in Admin.** Admin's update currently "never deletes" and does not close rows that
   the file marks retired; that change is tracked as an Admin-repo task and is required for FR-007 to
   take effect at deployed sites.
-- **FR-028** assumes the meta-survey's questions map predictably onto target-survey structure; the
-  mapping is not designed yet and is the riskiest FR in the catalog.
 - No constraint sets a survey-size ceiling beyond NFR-001/NFR-002's 200 questions; FHHS scale is
   15 steps, 48+ questions, 82+ relationships, 67+ metadata mappings, 16 select groups.

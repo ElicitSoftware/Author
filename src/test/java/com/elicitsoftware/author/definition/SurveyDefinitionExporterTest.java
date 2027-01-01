@@ -96,7 +96,7 @@ class SurveyDefinitionExporterTest {
     @Test
     @TestTransaction
     void roundTripOfTheDesignerSampleIsFieldForFieldEqual() throws IOException {
-        String original = Files.readString(Path.of("samples", "ElicitDesigner.esurvey"));
+        String original = Files.readString(Path.of("src/test/resources/definition/round-trip.esurvey"));
         ImportResult imported = importer.importFile(new java.io.ByteArrayInputStream(original.getBytes(StandardCharsets.UTF_8)));
         Survey survey = Survey.findById(imported.surveyId());
 
@@ -120,7 +120,7 @@ class SurveyDefinitionExporterTest {
         actualRows.keySet().stream().filter(k -> !expectedRows.containsKey(k)).forEach(k -> differences.add("unexpected " + k));
         assertTrue(differences.isEmpty(), () -> "NFR-011 round trip, " + differences.size() + " difference(s):\n"
                 + String.join("\n", differences.subList(0, Math.min(8, differences.size()))));
-        assertTrue(result.fileName().startsWith("ElicitDesigner_") && result.fileName().endsWith(".esurvey"));
+        assertTrue(result.fileName().startsWith("ElicitSurveyDesigner_") && result.fileName().endsWith(".esurvey"));
         assertFalse(exported.contains("|false\n"), "no trailing is_draft field after V015");
     }
 

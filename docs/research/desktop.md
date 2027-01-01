@@ -97,7 +97,7 @@ Suggested datasource settings for the desktop profile:
 
 ```
 quarkus.datasource.db-kind=h2
-quarkus.datasource.jdbc.url=jdbc:h2:file:${user.home}/.elicit-author/author;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+quarkus.datasource.jdbc.url=jdbc:h2:file:${user.home}/.survey-author/author;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
 quarkus.flyway.locations=db/desktop
 quarkus.flyway.schemas=survey
 quarkus.flyway.migrate-at-start=true

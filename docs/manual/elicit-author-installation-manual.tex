@@ -92,7 +92,7 @@ The preview Survey & A second instance of the Survey application, image
 \val{survey} schema there on its first start, and authors walk through a survey as a
 respondent would (Chapter~\ref{sec:preview}). \\
 \addlinespace
-An OIDC client & Author's client at the identity provider, \val{elicit-author}, with two
+An OIDC client & Author's client at the identity provider, \val{survey-author}, with two
 roles (Chapter~\ref{sec:oidc}). \\
 \addlinespace
 Brand and translations & The same brand directory and curated translations the site
@@ -227,7 +227,7 @@ client, and a role on Admin's client grants nothing in Author.
 \subsection{The client}
 
 \begin{plaintable}{tab:client}{Author's OIDC client}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.52\linewidth}@{}}{\thead{Client} & \thead{Type} & \thead{Redirect}}
-\val{elicit-author} & confidential & The address a browser reaches Author at, for example
+\val{survey-author} & confidential & The address a browser reaches Author at, for example
 \val{http://localhost:8084/*}. Allow post-logout redirects to the same address only. \\
 \end{plaintable}
 
@@ -240,7 +240,7 @@ the post-logout redirect \val{https://<author host>/} (Section~\ref{sec:anyoidc}
 
 \subsection{The roles}
 
-\begin{plaintable}{tab:roles}{The roles Author checks, both on the elicit-author client}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{\thead{Role} & \thead{What it permits}}
+\begin{plaintable}{tab:roles}{The roles Author checks, both on the survey-author client}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{\thead{Role} & \thead{What it permits}}
 \val{survey_author} & Authoring: every survey screen, import and export, the author's manual
 and the AI drafting page. Without it a signed-in user sees only a page saying access was not
 granted. \\
@@ -535,7 +535,7 @@ RELEASE_TAG=3.0.0-beta.1 docker compose up -d author keycloak jaeger
 
 \begin{elicitsecurity}
 The compose file's database passwords (\val{SURVEYPW}), client secret (\val{secret}) and
-service token (\val{elicit-dev-service-token-not-for-a-real-site}, used when
+service token (\val{survey-dev-service-token-not-for-a-real-site}, used when
 \opt{SURVEY_SERVICE_TOKEN} is unset) are development values. Author logs a warning at startup
 and shows one on the \ui{System} overview while that token is in use. Replace them, and the
 bundled realm, before Author reaches anyone
@@ -569,14 +569,14 @@ docker run -d --name author -p 8084:8080 \
   -e SURVEY_DB_PASSWORD='<survey_db_user password>' \
   -e SURVEY_OWNER_DB_PASSWORD='<survey_db_owner password>' \
   -e QUARKUS_OIDC_AUTH_SERVER_URL='https://idp.example.org/realms/esurvey/' \
-  -e OIDC_CLIENT_SECRET='<elicit-author client secret>' \
+  -e OIDC_CLIENT_SECRET='<survey-author client secret>' \
   -e SURVEY_SERVICE_TOKEN='<the token the preview was given>' \
   -e AUTHOR_PREVIEW_SURVEY_URL='http://preview.internal:8080' \
   -e AUTHOR_PREVIEW_SURVEY_PUBLIC_URL='https://preview.example.org' \
   -e BRAND_FILE_SYSTEM_PATH=/opt/brand \
   -e I18N_FILE_SYSTEM_PATH=/opt/i18n \
-  -v /srv/elicit/brand:/opt/brand:ro \
-  -v /srv/elicit/i18n:/opt/i18n:ro \
+  -v /srv/esurvey/brand:/opt/brand:ro \
+  -v /srv/esurvey/i18n:/opt/i18n:ro \
   elicitsoftware/author:<version>
 \end{elicitcmd}
 
@@ -620,7 +620,7 @@ Environment variable \opt{SURVEY_OWNER_DB_PASSWORD}. A secret. \\
 \opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/esurvey/} &
 \chgset & The identity provider's realm. It must resolve both from Author and from the
 browser, because the browser is redirected to it. \\
-\opt{quarkus.oidc.client-id} & \val{elicit-author} & \chgmay & Author's client. \\
+\opt{quarkus.oidc.client-id} & \val{survey-author} & \chgmay & Author's client. \\
 \opt{quarkus.oidc.credentials.secret} & --- & \chgset & The client's secret. Environment
 variable \opt{OIDC_CLIENT_SECRET}. A secret. \\
 \opt{quarkus.oidc.roles.role-claim-path} & --- & \chgmay & The claim that carries Author's roles,
@@ -691,7 +691,7 @@ every text's key. \\
 \opt{quarkus.http.cors.origins} & --- & \chgmay & Origins allowed to call Author from another
 site's pages. Environment variable \opt{CORS_ALLOWED_ORIGINS}. None by default, and none is
 needed: Author's pages call only Author. \\
-\opt{quarkus.application.name} & \val{elicit-author} & \chgmay & The service name in metrics
+\opt{quarkus.application.name} & \val{survey-author} & \chgmay & The service name in metrics
 and traces. The umbrella's compose file sets \val{author}. \\
 \opt{quarkus.application.version} & build & \chgkeep & The release, stamped by the build and
 shown on the System overview. \\
@@ -723,7 +723,7 @@ looks like the rest of the installation. A mounted brand may be partial; whateve
 comes from the default brand.
 
 The image carries English only. Every other language is a file in the curated translations
-Elicit Software publishes beside each release, the umbrella's \file{elicit-i18n/}, mounted
+ElicitSoftware publishes beside each release, the umbrella's \file{elicit-i18n/}, mounted
 read-only. Author reads its own \val{author/} sub-directory of it, as Survey reads
 \val{survey/} and Admin \val{admin/}. The platform's installation manual explains both
 mechanisms, fallback and right-to-left layout included.
@@ -795,7 +795,7 @@ Author does not start, naming a migration or \val{permission denied for database
 \val{CREATE} on it, as the script in Chapter~\ref{sec:database} does. \\
 \addlinespace
 Sign-in loops, or the provider rejects the redirect. & The redirect URI on
-\val{elicit-author} does not cover the address the browser used, or
+\val{survey-author} does not cover the address the browser used, or
 \opt{quarkus.oidc.auth-server-url} is not reachable from the browser. \\
 \addlinespace
 Deleting a survey is refused, naming a connection failure. & Author cannot reach the preview

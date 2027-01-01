@@ -69,7 +69,7 @@ class ReportsRoundTripTest {
     SurveyStructureQuery structure;
 
     private static String sample() throws IOException {
-        return Files.readString(Path.of("samples", "ElicitDesigner.esurvey"));
+        return Files.readString(Path.of("src/test/resources/definition/round-trip.esurvey"));
     }
 
     /** A file rewritten with fresh element keys and a fresh survey name, so it imports beside its source. */
@@ -92,7 +92,7 @@ class ReportsRoundTripTest {
         Matcher name = NAME_HEADER.matcher(rewritten);
         if (name.find()) {
             String oldName = name.group(1);
-            String newName = "ElicitDesigner " + UUID.randomUUID().toString().substring(0, 8);
+            String newName = "ElicitSurveyDesigner " + UUID.randomUUID().toString().substring(0, 8);
             rewritten = rewritten.replace("# survey_name: " + oldName, "# survey_name: " + newName)
                     .replace("|" + oldName + "|", "|" + newName + "|");
         }

@@ -86,7 +86,7 @@ Author working DB ──export──▶ survey.esurvey ──apply (Admin)──
 
 Element keys are `uuid NOT NULL` with `UNIQUE({entity}_key, version)` and an
 index on `({entity}_key, effective_from, effective_to)`. Admin's import/update
-carry them verbatim; a generated definition (e.g. the meta-survey sample) uses
+carry them verbatim; a generated definition uses
 UUIDv5 from stable names so regeneration yields identical keys.
 
 `translations` (Survey `V019`) is the ninth versioned table and the only one
