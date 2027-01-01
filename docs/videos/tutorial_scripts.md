@@ -1,4 +1,4 @@
-# Elicit Author video tutorials: narration scripts
+# ElicitSurvey Author video tutorials: narration scripts
 
 Seventeen screencasts with voice-over, one playlist, from signing in to an exported survey.
 Draft of 2026-12-26, written from the author's manual (`docs/manual/elicit-author-manual.tex`).
@@ -50,7 +50,7 @@ reads the child's name.
 
 | On screen | Narration |
 |---|---|
-| The page How surveys work. Pointer on its title. | An Elicit survey is a path a respondent walks. What they answer decides what they see next. The page How surveys work shows the pieces. |
+| The page How surveys work. Pointer on its title. | A survey in ElicitSurvey is a path a respondent walks. What they answer decides what they see next. The page How surveys work shows the pieces. |
 | Scroll to Containers nest. Pointer on Step, Section, Question. | Everything sits inside something else. A survey holds steps: the pages in the respondent's progress bar. A step holds sections. And a section holds questions. |
 | Scroll to Rules are the arrows. Pointer on the rule sentence. | Rules connect them. A rule reads the answer to one question, compares it with a value, and acts on something later in the survey. |
 | Pointer on Show, Repeat, Text. | There are three actions. Show makes its target appear. Repeat asks it again, once for each child, say. Text writes an answer into later wording. |
@@ -66,7 +66,7 @@ at Author's address and not signed in.
 
 | On screen | Narration |
 |---|---|
-| The identity provider's sign-in page. Type `author` and the password. Click Sign In. | Author signs you in through the same identity provider as the rest of Elicit. Author itself never asks for a password. |
+| The identity provider's sign-in page. Type `author` and the password. Click Sign In. | Author signs you in through the same identity provider as the rest of ElicitSurvey. Author itself never asks for a password. |
 | The Surveys list, empty. Pointer on the grid, then on New survey. Click it. | You land on the Surveys list. It holds the surveys you are an author of. Ours is empty, so choose New survey. |
 | Type `FamilyHistory` in Name. | A survey needs two things. A name: the machine name, with no spaces. |
 | Type `Family Health History` in Title. | And a title, which is what a respondent sees. |
@@ -298,7 +298,7 @@ recording:** the umbrella's `samples/census-household-survey.template.elicit` on
 | On screen | Narration |
 |---|---|
 | Click Import definition. | Import definition reads a dot elicit file into Author. That's how you pick up a survey a colleague exported. |
-| Click Upload File… and pick the census sample. The page reports what it imported. | Choose Upload File, and pick the file. Here it's the census household sample that comes with Elicit. Author reports what it read. |
+| Click Upload File… and pick the census sample. The page reports what it imported. | Choose Upload File, and pick the file. Here it's the census household sample that comes with ElicitSurvey. Author reports what it read. |
 | Click Open in editor. Pointer on Validation. | Open in editor, and it's an ordinary working copy, with its own validation panel. |
 | Click Surveys. Click Draft with AI. | There's a third way to start a survey: Draft with AI, on the Surveys list. |
 | Pointer down the four steps. | Author does none of the drafting, and sends nothing anywhere. It gives you the specification: one document that teaches an AI agent the survey model and the file format. |
