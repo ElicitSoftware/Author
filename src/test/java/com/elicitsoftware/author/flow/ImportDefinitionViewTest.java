@@ -39,19 +39,19 @@ class ImportDefinitionViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "import.author", roles = {"elicit_author"})
+    @TestSecurity(user = "import.author", roles = {"survey_author"})
     void uploadingTheSampleShowsCountsAndOpenButton() throws IOException {
         ImportDefinitionView view = navigate(ImportDefinitionView.class);
-        byte[] sample = Files.readAllBytes(Path.of("samples", "ElicitDesigner.elicit"));
+        byte[] sample = Files.readAllBytes(Path.of("src/test/resources/definition/round-trip.esurvey"));
 
-        view.handleUpload(sample, "ElicitDesigner.elicit");
+        view.handleUpload(sample, "round-trip.esurvey");
 
         String text = find(Paragraph.class, view.result).all().stream().map(Paragraph::getText).reduce("", String::concat);
         int expected = com.elicitsoftware.author.definition.SurveyDefinitionImporterTest.headerCounts().values().stream().mapToInt(Integer::intValue).sum();
-        assertTrue(text.contains(view.getTranslation("importDefinitionView.recordsImported", String.valueOf(expected), "ElicitDesigner.elicit")), text);
+        assertTrue(text.contains(view.getTranslation("importDefinitionView.recordsImported", String.valueOf(expected), "round-trip.esurvey")), text);
         Button open = find(Button.class, view.result).withText(view.getTranslation("importDefinitionView.openInEditor")).single();
         assertTrue(open.isEnabled());
-        assertEquals(1, Survey.count("name", "ElicitDesigner"));
+        assertEquals(1, Survey.count("name", "ElicitSurveyDesigner"));
     }
 
     /**
@@ -61,11 +61,11 @@ class ImportDefinitionViewTest extends QuarkusBrowserlessTest {
      */
     @Test
     @TestTransaction
-    @TestSecurity(user = "import.author", roles = {"elicit_author"})
+    @TestSecurity(user = "import.author", roles = {"survey_author"})
     void uploadedDefinitionIsValidatedInPlace() throws IOException {
         ImportDefinitionView view = navigate(ImportDefinitionView.class);
 
-        view.handleUpload(Files.readAllBytes(Path.of("samples", "ElicitDesigner.elicit")), "ElicitDesigner.elicit");
+        view.handleUpload(Files.readAllBytes(Path.of("src/test/resources/definition/round-trip.esurvey")), "round-trip.esurvey");
 
         assertTrue(find(H3.class, view.result).all().stream().map(H3::getText)
                         .anyMatch(view.getTranslation("importDefinitionView.validation")::equals),
@@ -73,10 +73,10 @@ class ImportDefinitionViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "import.author", roles = {"elicit_author"})
+    @TestSecurity(user = "import.author", roles = {"survey_author"})
     void rejectedFileShowsTheReason() {
         ImportDefinitionView view = navigate(ImportDefinitionView.class);
-        view.handleUpload("not a definition".getBytes(StandardCharsets.UTF_8), "junk.elicit");
+        view.handleUpload("not a definition".getBytes(StandardCharsets.UTF_8), "junk.esurvey");
         String text = find(Paragraph.class, view.result).single().getText();
         assertTrue(text.startsWith(view.getTranslation("importDefinitionView.importFailed", "")), text);
     }
@@ -84,11 +84,11 @@ class ImportDefinitionViewTest extends QuarkusBrowserlessTest {
     /** UC-005 A6, NFR-023: the 5 MB limit holds for what reaches the server, whatever the browser allowed. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "import.author", roles = {"elicit_author"})
+    @TestSecurity(user = "import.author", roles = {"survey_author"})
     void aFileOverTheLimitIsRefusedOnTheServerAndNothingIsImported() {
         long before = Survey.count();
         ImportDefinitionView view = navigate(ImportDefinitionView.class);
-        view.handleUpload(new byte[ElicitFormat.MAX_FILE_BYTES + 1], "large.elicit");
+        view.handleUpload(new byte[ElicitFormat.MAX_FILE_BYTES + 1], "large.esurvey");
         assertEquals(view.getTranslation("error.handoff.tooLarge", "5"),
                 find(Paragraph.class, view.result).single().getText());
         assertTrue(find(Button.class, view.result).all().isEmpty(), "nothing to open");

@@ -65,7 +65,7 @@ provisioning a site's Survey and Admin is the platform's installation manual.
 
 \term{Author} is the tool in which surveys are designed. An author lays out steps, sections and
 questions, connects them with rules, and \emph{exports} the result as a survey definition
-file (\file{.elicit}). An administrator applies that file at a site through Admin's
+file (\file{.esurvey}). An administrator applies that file at a site through Admin's
 \ui{Apply Survey Definition}. The file is the only thing that ever travels from Author to a
 site: Author calls neither Survey, Admin, FHHS nor Pedigree at any site, and no site calls
 Author.
@@ -92,7 +92,7 @@ The preview Survey & A second instance of the Survey application, image
 \val{survey} schema there on its first start, and authors walk through a survey as a
 respondent would (Chapter~\ref{sec:preview}). \\
 \addlinespace
-An OIDC client & Author's client at the identity provider, \val{elicit-author}, with two
+An OIDC client & Author's client at the identity provider, \val{survey-author}, with two
 roles (Chapter~\ref{sec:oidc}). \\
 \addlinespace
 Brand and translations & The same brand directory and curated translations the site
@@ -129,8 +129,8 @@ reporting schema. \\
 
 \begin{itemize}
   \item \textbf{PostgreSQL 17}, with the ElicitSurvey database roles (\val{dbowner}, \val{dbuser},
-        \val{elicit_owner}, \val{survey_user}, \val{surveyadmin_user} and
-        \val{surveyreport_user}; the script below grants to all of them). A site's cluster
+        \val{survey_db_owner}, \val{survey_db_user}, \val{survey_db_admin} and
+        \val{survey_db_report}; the script below grants to all of them). A site's cluster
         already has them; the platform's installation manual gives the role script for a
         cluster that does not.
   \item \textbf{An OIDC provider} on which you can create a confidential client and two
@@ -167,15 +167,15 @@ GRANT CONNECT ON DATABASE author TO dbuser;
 GRANT USAGE, CREATE ON SCHEMA public TO dbowner;
 GRANT USAGE ON SCHEMA public TO dbuser;
 
-CREATE SCHEMA survey AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA survey TO survey_user;
-GRANT USAGE ON SCHEMA survey TO surveyadmin_user;
-GRANT USAGE ON SCHEMA survey TO surveyreport_user;
+CREATE SCHEMA survey AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA survey TO survey_db_user;
+GRANT USAGE ON SCHEMA survey TO survey_db_admin;
+GRANT USAGE ON SCHEMA survey TO survey_db_report;
 
-CREATE SCHEMA surveyreport AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA surveyreport TO surveyreport_user;
-GRANT USAGE ON SCHEMA surveyreport TO surveyadmin_user;
-GRANT USAGE ON SCHEMA surveyreport TO survey_user;
+CREATE SCHEMA surveyreport AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_report;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_admin;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_user;
 
 GRANT USAGE, CREATE ON SCHEMA surveyreport TO dbowner;
 GRANT SELECT, INSERT, UPDATE, DELETE
@@ -187,7 +187,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA surveyreport
   GRANT USAGE ON SEQUENCES TO dbowner;
 \end{elicitsql}
 
-Author connects as \val{survey_user}, the role the preview's migrations grant full access to
+Author connects as \val{survey_db_user}, the role the preview's migrations grant full access to
 every definition table. Author never creates or alters the \val{survey} schema.
 
 \subsection{Author's own schema}
@@ -197,8 +197,8 @@ Author keeps one schema of its own in the same database, \val{author}: the peopl
 Author (\val{author.users}), the roles assigned to them locally (\val{author.user_roles},
 Section~\ref{sec:localroles}) and their grants on surveys (\val{author.user_surveys}, not used
 by this version). Author creates and upgrades it at every start, with migrations it runs as
-the schema owner, \val{elicit_owner}, so it needs that role's password as
-\opt{ELICIT_OWNER_DB_PASSWORD} and does not start without it. The script above already gives
+the schema owner, \val{survey_db_owner}, so it needs that role's password as
+\opt{SURVEY_OWNER_DB_PASSWORD} and does not start without it. The script above already gives
 the owner what it needs, the right to create a schema in the database. The migrations record
 themselves in \val{author.flyway_author_history} and touch nothing in \val{survey}.
 
@@ -227,7 +227,7 @@ client, and a role on Admin's client grants nothing in Author.
 \subsection{The client}
 
 \begin{plaintable}{tab:client}{Author's OIDC client}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.52\linewidth}@{}}{\thead{Client} & \thead{Type} & \thead{Redirect}}
-\val{elicit-author} & confidential & The address a browser reaches Author at, for example
+\val{survey-author} & confidential & The address a browser reaches Author at, for example
 \val{http://localhost:8084/*}. Allow post-logout redirects to the same address only. \\
 \end{plaintable}
 
@@ -240,17 +240,17 @@ the post-logout redirect \val{https://<author host>/} (Section~\ref{sec:anyoidc}
 
 \subsection{The roles}
 
-\begin{plaintable}{tab:roles}{The roles Author checks, both on the elicit-author client}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{\thead{Role} & \thead{What it permits}}
-\val{elicit_author} & Authoring: every survey screen, import and export, the author's manual
+\begin{plaintable}{tab:roles}{The roles Author checks, both on the survey-author client}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{\thead{Role} & \thead{What it permits}}
+\val{survey_author} & Authoring: every survey screen, import and export, the author's manual
 and the AI drafting page. Without it a signed-in user sees only a page saying access was not
 granted. \\
 \addlinespace
-\val{elicit_author_admin} & The \ui{Access} section, the users Author knows and their roles
+\val{survey_author_admin} & The \ui{Access} section, the users Author knows and their roles
 (Section~\ref{sec:localroles}), and the \ui{System} section, setup and diagnostics. It grants
 no authoring; give a person both roles if they need both. \\
 \end{plaintable}
 
-Neither role implies the other, and neither is implied by Admin's \val{elicit_admin}. Being an
+Neither role implies the other, and neither is implied by Admin's \val{survey_admin}. Being an
 administrator of a site grants nothing in Author.
 
 \subsection{Roles from Author's own database}
@@ -263,11 +263,11 @@ the roles kept in Author instead. That second way is the same one the Admin cons
 under the same setting:
 
 \begin{elicitcmd}
-ELICIT_AUTHORIZATION=DATABASE
-ELICIT_AUTHOR_BOOTSTRAP_ADMIN=<the first administrator's username>
+SURVEY_AUTHORIZATION=DATABASE
+SURVEY_AUTHOR_BOOTSTRAP_ADMIN=<the first administrator's username>
 \end{elicitcmd}
 
-With \opt{ELICIT_AUTHORIZATION} set to \val{DATABASE}, a person who signs in with neither
+With \opt{SURVEY_AUTHORIZATION} set to \val{DATABASE}, a person who signs in with neither
 Author role from the provider is given the roles assigned to their user in
 \val{author.user_roles}. A role from the provider always takes precedence: such a person's
 local roles are not read at all. An inactive user is given none. The username is the name the
@@ -275,7 +275,7 @@ provider signs the person in with, compared exactly, capitals included; \ui{Syst
 shows it as \ui{User}, names the authorization mode, and shows \val{database} as the role
 source when the roles came from Author.
 
-\opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN} names the first holder of \val{elicit_author_admin}. It is
+\opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN} names the first holder of \val{survey_author_admin}. It is
 applied at start, and only while no active user holds that role, so it can stay set. In the
 default mode, \val{OIDC}, both the table and this setting are ignored.
 
@@ -284,7 +284,7 @@ site does in the Admin console: \ui{Access}, then \ui{Users}, lists the people A
 \ui{Add user} takes the username a person will sign in with, before they ever have; opening a
 user offers the two roles, either, both or neither, and whether the user is active. An
 inactive user keeps the assignment but is given no role, and a change takes effect at the
-person's next sign-in. Author refuses to take \val{elicit_author_admin} from, or deactivate,
+person's next sign-in. Author refuses to take \val{survey_author_admin} from, or deactivate,
 the only active user who holds it.
 
 The same page exists in \val{OIDC} mode, without the roles: it shows who has signed in to
@@ -296,24 +296,24 @@ Author holding one of its roles and when they were last seen.
 Many sites already put something in front of every application: an identity-aware proxy, an
 htaccess or LDAP check, an OIDC proxy such as oauth2-proxy. Author can rely on it instead of an
 identity provider of its own. The gatekeeper signs people in and passes the username on in a
-header; name that header in \opt{ELICIT_AUTH_HEADER}, with \opt{ELICIT_AUTHORIZATION} set to
+header; name that header in \opt{SURVEY_AUTH_HEADER}, with \opt{SURVEY_AUTHORIZATION} set to
 \val{DATABASE}:
 
 \begin{elicitcmd}
-ELICIT_AUTH_HEADER=X-Forwarded-User
-ELICIT_AUTHORIZATION=DATABASE
-ELICIT_TRUSTED_PROXIES=<the gatekeeper's address>
+SURVEY_AUTH_HEADER=X-Forwarded-User
+SURVEY_AUTHORIZATION=DATABASE
+SURVEY_TRUSTED_PROXIES=<the gatekeeper's address>
 \end{elicitcmd}
 
 Author then sends nobody to the identity provider. It believes the header only on a connection
-from an address in \opt{ELICIT_TRUSTED_PROXIES}, judged by the connection itself, and the person
+from an address in \opt{SURVEY_TRUSTED_PROXIES}, judged by the connection itself, and the person
 gets exactly the roles assigned under \ui{Access} > \ui{Users}; the header never carries a role.
 \ui{System} > \ui{Authorization} reads \ui{Signed In Through: trusted proxy header
 X-Forwarded-User}. Have the gatekeeper replace any copy of the header a browser sends, and name
-the first author administrator in \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}.
+the first author administrator in \opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN}.
 
 A gatekeeper keeps sending the header after Author's session ends. If it has a sign-out address
-of its own (\val{/oauth2/sign_out} for oauth2-proxy), name it in \opt{ELICIT_AUTH_LOGOUT_URL} and
+of its own (\val{/oauth2/sign_out} for oauth2-proxy), name it in \opt{SURVEY_AUTH_LOGOUT_URL} and
 \ui{Logout} goes there. Otherwise \ui{Logout} marks the browser signed out: Author ignores the
 header there and shows a page with \ui{Sign in again} until the person chooses it or closes the
 browser. Neither ends a basic-authentication gatekeeper's own sign-in, which stays the site's
@@ -321,7 +321,7 @@ protection.
 
 \begin{elicitsecurity}
 The trusted proxies default to loopback and every private range, so any machine there could name
-a user. Narrow \opt{ELICIT_TRUSTED_PROXIES} to the gatekeeper; Author warns at start and on the
+a user. Narrow \opt{SURVEY_TRUSTED_PROXIES} to the gatekeeper; Author warns at start and on the
 \ui{System} overview until it is.
 \end{elicitsecurity}
 
@@ -331,7 +331,7 @@ authentication behind the \val{header-auth} profile, for trying it on the evalua
 \subsection{The bundled example}
 
 The umbrella's Keycloak realm, \file{keycloak/esurvey-realm.json}, carries this client, both
-roles and two accounts: \val{author}/\val{author} with \val{elicit_author}, and
+roles and two accounts: \val{author}/\val{author} with \val{survey_author}, and
 \val{admin}/\val{admin} with both Author roles besides Admin's. It is an evaluation provider,
 and it allows a post-logout redirect to any address.
 
@@ -351,12 +351,12 @@ because it differs from Keycloak in every one of them.
 
 \paragraph{Roles: keep them in Author first.} A provider that does not put Author's roles in
 its tokens the way Keycloak does sends every person in with none. The expected route is then
-Author's own roles (Section~\ref{sec:localroles}): set \opt{ELICIT_AUTHORIZATION} to
-\val{DATABASE}, name the first author administrator in \opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}, and
+Author's own roles (Section~\ref{sec:localroles}): set \opt{SURVEY_AUTHORIZATION} to
+\val{DATABASE}, name the first author administrator in \opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN}, and
 assign everyone else under \ui{Access} > \ui{Users}. Nothing more is needed at the provider.
 
 \paragraph{Roles: or keep them at the provider.} A site that would rather manage
-\val{elicit_author} and \val{elicit_author_admin} at its provider defines them there and tells
+\val{survey_author} and \val{survey_author_admin} at its provider defines them there and tells
 Author which claim carries them in \opt{quarkus.oidc.roles.role-claim-path}. Left unset, Author
 reads Keycloak's role claims and the generic \val{groups} claim. On Entra, define the two as app
 roles of Author's app registration and set the claim path to \val{roles}; Entra's \val{groups}
@@ -397,12 +397,12 @@ QUARKUS_OIDC_CLIENT_ID=<application (client) id>
 OIDC_CLIENT_SECRET=<client secret>
 QUARKUS_OIDC_TOKEN_PRINCIPAL_CLAIM=preferred_username
 QUARKUS_OIDC_AUTHENTICATION_SCOPES=offline_access
-ELICIT_AUTHORIZATION=DATABASE
-ELICIT_AUTHOR_BOOTSTRAP_ADMIN=<the first administrator's username>
+SURVEY_AUTHORIZATION=DATABASE
+SURVEY_AUTHOR_BOOTSTRAP_ADMIN=<the first administrator's username>
 \end{elicitcmd}
 
 To keep the roles in Entra instead, define the two app roles, add
-\val{QUARKUS_OIDC_ROLES_ROLE_CLAIM_PATH=roles}, and leave \opt{ELICIT_AUTHORIZATION} at
+\val{QUARKUS_OIDC_ROLES_ROLE_CLAIM_PATH=roles}, and leave \opt{SURVEY_AUTHORIZATION} at
 \val{OIDC}.
 
 %% ================================================================== 5
@@ -436,23 +436,23 @@ sends the browser to that survey with the respondent's access code. Set to \val{
 preview opens every survey in the \val{author} database to anyone who reaches it and types
 a code, whatever access Author gives them. \\
 \addlinespace
-\optlit{elicit.etl.enabled} & \val{false}: nothing reports on preview answers, so no
+\optlit{survey.etl.enabled} & \val{false}: nothing reports on preview answers, so no
 reporting schema is built for them. \\
 \addlinespace
-\optlit{elicit.etl.drop.enabled} & \val{true}: lets Author drop a survey's reporting schema
+\optlit{survey.etl.drop.enabled} & \val{true}: lets Author drop a survey's reporting schema
 before deleting it, should one exist. \\
 \addlinespace
 \optlit{ELICIT\_SERVICE\_TOKEN} & The same value Author is given
 (Section~\ref{sec:servicetoken}). \\
 \addlinespace
-\optlit{elicit.services.\textless{}name\textgreater{}.url} & Optional. A survey's report and
+\optlit{survey.services.\textless{}name\textgreater{}.url} & Optional. A survey's report and
 post-survey action addresses may name a site service, \val{{service:<name>}/...}, which each
 site maps to where it runs the service. The preview calls a survey's post-survey actions when a
 preview respondent finishes, so map here each service the preview should reach; an unmapped one
 is not called, and that preview's delivery fails naming this setting. \\
 \end{plaintable}
 
-The preview connects as \val{survey_user} and migrates as \val{elicit_owner}, with the same
+The preview connects as \val{survey_db_user} and migrates as \val{survey_db_owner}, with the same
 passwords those roles have in the cluster (\optlit{ELICIT\_DB\_PASSWORD} and
 \optlit{ELICIT\_OWNER\_DB\_PASSWORD}).
 
@@ -471,7 +471,7 @@ ElicitSurvey's applications authenticate their calls to each other with one shar
 deployment, the service token. Author makes one such call, the request that drops a reporting
 schema, and sends the token with it as a bearer credential; the preview Survey answers that
 request only when it carries the token the preview was given itself. Both containers therefore
-receive the same environment variable, \opt{ELICIT_SERVICE_TOKEN}. An Author installed apart
+receive the same environment variable, \opt{SURVEY_SERVICE_TOKEN}. An Author installed apart
 from a site has a token of its own, not the site's.
 
 Generate it once, and supply it the way the database passwords are supplied (the platform's
@@ -526,17 +526,17 @@ docker compose up -d author keycloak jaeger
 
 \val{author} waits for the database and for the preview to report ready, so the start order
 of Section~\ref{sec:startorder} is kept for you. Every application image is pulled at one tag,
-\opt{ELICIT_TAG} (default \val{latest}), so Author and its preview are always the same
+\opt{RELEASE_TAG} (default \val{latest}), so Author and its preview are always the same
 release:
 
 \begin{elicitcmd}
-ELICIT_TAG=3.0.0-beta.1 docker compose up -d author keycloak jaeger
+RELEASE_TAG=3.0.0-beta.1 docker compose up -d author keycloak jaeger
 \end{elicitcmd}
 
 \begin{elicitsecurity}
 The compose file's database passwords (\val{SURVEYPW}), client secret (\val{secret}) and
-service token (\val{elicit-dev-service-token-not-for-a-real-site}, used when
-\opt{ELICIT_SERVICE_TOKEN} is unset) are development values. Author logs a warning at startup
+service token (\val{survey-dev-service-token-not-for-a-real-site}, used when
+\opt{SURVEY_SERVICE_TOKEN} is unset) are development values. Author logs a warning at startup
 and shows one on the \ui{System} overview while that token is in use. Replace them, and the
 bundled realm, before Author reaches anyone
 (Chapter~\ref{sec:oidc}).
@@ -566,17 +566,17 @@ JDBC_URL='jdbc:postgresql://db.example.org:5432/author'\
 '?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60'
 docker run -d --name author -p 8084:8080 \
   -e QUARKUS_DATASOURCE_JDBC_URL="$JDBC_URL" \
-  -e ELICIT_DB_PASSWORD='<survey_user password>' \
-  -e ELICIT_OWNER_DB_PASSWORD='<elicit_owner password>' \
+  -e SURVEY_DB_PASSWORD='<survey_db_user password>' \
+  -e SURVEY_OWNER_DB_PASSWORD='<survey_db_owner password>' \
   -e QUARKUS_OIDC_AUTH_SERVER_URL='https://idp.example.org/realms/esurvey/' \
-  -e OIDC_CLIENT_SECRET='<elicit-author client secret>' \
-  -e ELICIT_SERVICE_TOKEN='<the token the preview was given>' \
+  -e OIDC_CLIENT_SECRET='<survey-author client secret>' \
+  -e SURVEY_SERVICE_TOKEN='<the token the preview was given>' \
   -e AUTHOR_PREVIEW_SURVEY_URL='http://preview.internal:8080' \
   -e AUTHOR_PREVIEW_SURVEY_PUBLIC_URL='https://preview.example.org' \
   -e BRAND_FILE_SYSTEM_PATH=/opt/brand \
   -e I18N_FILE_SYSTEM_PATH=/opt/i18n \
-  -v /srv/elicit/brand:/opt/brand:ro \
-  -v /srv/elicit/i18n:/opt/i18n:ro \
+  -v /srv/esurvey/brand:/opt/brand:ro \
+  -v /srv/esurvey/i18n:/opt/i18n:ro \
   elicitsoftware/author:<version>
 \end{elicitcmd}
 
@@ -586,7 +586,7 @@ otherwise.
 
 Author trusts the forwarded host, prefix and protocol headers, so that behind a reverse proxy
 the OIDC redirect is built from the address the browser used. It honors them only from the
-addresses in \opt{ELICIT_TRUSTED_PROXIES}, which by default are loopback and the private ranges
+addresses in \opt{SURVEY_TRUSTED_PROXIES}, which by default are loopback and the private ranges
 (Table~\ref{tab:cfg-ops}). Set it to your reverse proxy's address or network, so that no other
 machine on the private network can choose the address Author builds its sign-in redirect with.
 Publish Author's port to the proxy alone, and have the proxy replace any forwarded headers a
@@ -610,17 +610,17 @@ site must set the value (\chgset), may (\chgmay), or should leave it alone (\chg
 The database Author works in. The shipped default names a database called \val{survey};
 point it at \val{author}, keeping the default's connection options, which
 Chapter~\ref{sec:images} shows in full. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgkeep & The role Author connects
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgkeep & The role Author connects
 as. \\
 \opt{quarkus.datasource.password} & --- & \chgset & Its password. Environment variable
-\opt{ELICIT_DB_PASSWORD}. A secret. \\
-\opt{quarkus.datasource.owner.password} & --- & \chgset & The password of \val{elicit_owner},
+\opt{SURVEY_DB_PASSWORD}. A secret. \\
+\opt{quarkus.datasource.owner.password} & --- & \chgset & The password of \val{survey_db_owner},
 the schema owner Author runs its own migrations as (Section~\ref{sec:authorschema}).
-Environment variable \opt{ELICIT_OWNER_DB_PASSWORD}. A secret. \\
+Environment variable \opt{SURVEY_OWNER_DB_PASSWORD}. A secret. \\
 \opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/esurvey/} &
 \chgset & The identity provider's realm. It must resolve both from Author and from the
 browser, because the browser is redirected to it. \\
-\opt{quarkus.oidc.client-id} & \val{elicit-author} & \chgmay & Author's client. \\
+\opt{quarkus.oidc.client-id} & \val{survey-author} & \chgmay & Author's client. \\
 \opt{quarkus.oidc.credentials.secret} & --- & \chgset & The client's secret. Environment
 variable \opt{OIDC_CLIENT_SECRET}. A secret. \\
 \opt{quarkus.oidc.roles.role-claim-path} & --- & \chgmay & The claim that carries Author's roles,
@@ -632,19 +632,19 @@ then \val{sub}. \\
 \opt{quarkus.oidc.authentication.scopes} & --- & \chgmay & Extra scopes asked for at sign-in;
 \val{offline_access} on a provider, such as Entra ID, that issues a refresh token only when asked
 (Section~\ref{sec:anyoidc}). \\
-\opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & Where Author's roles may come from:
+\opt{survey.authorization.mode} & \val{OIDC} & \chgmay & Where Author's roles may come from:
 \val{OIDC}, the provider only, or \val{DATABASE}, Author's own table for a person the provider
 gave no Author role (Section~\ref{sec:localroles}). Environment variable
-\opt{ELICIT_AUTHORIZATION}. \\
-\opt{elicit.author.bootstrap-admin} & --- & \chgmay & The username of the first author
+\opt{SURVEY_AUTHORIZATION}. \\
+\opt{survey.author.bootstrap-admin} & --- & \chgmay & The username of the first author
 administrator in \val{DATABASE} mode. Environment variable
-\opt{ELICIT_AUTHOR_BOOTSTRAP_ADMIN}. \\
-\opt{elicit.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
+\opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN}. \\
+\opt{survey.auth.header} & --- & \chgmay & The header a gatekeeper in front of Author sets to the
 signed-in username, such as \val{X-Forwarded-User}; set, the identity provider is not used
-(Section~\ref{sec:proxyheader}). Environment variable \opt{ELICIT_AUTH_HEADER}. \\
-\opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address,
+(Section~\ref{sec:proxyheader}). Environment variable \opt{SURVEY_AUTH_HEADER}. \\
+\opt{survey.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address,
 which \ui{Logout} sends the browser to; unset, Author marks the browser signed out instead.
-Environment variable \opt{ELICIT_AUTH_LOGOUT_URL}. \\
+Environment variable \opt{SURVEY_AUTH_LOGOUT_URL}. \\
 \end{settings}
 
 \subsection{Authoring}
@@ -655,9 +655,9 @@ Survey, at an address Author can reach (Chapter~\ref{sec:preview}). \\
 \opt{author.preview.survey.public-url} & --- & \chgmay & The preview Survey, at the address
 an author's browser opens from \ui{Preview in Survey}. Unset or blank, the address above is
 used. Set it when Author reaches the preview by an internal name (Chapter~\ref{sec:preview}). \\
-\opt{elicit.service.token} & --- & \chgset & The service token Author sends to the preview
+\opt{survey.service.token} & --- & \chgset & The service token Author sends to the preview
 Survey, the same value the preview is given (Section~\ref{sec:servicetoken}). At least 32
-characters. Environment variable \opt{ELICIT_SERVICE_TOKEN}. A secret. \\
+characters. Environment variable \opt{SURVEY_SERVICE_TOKEN}. A secret. \\
 \opt{author.content.languages} & \val{en,ar,es-419} & \chgkeep & The languages a survey's
 content may be published in. Set by the release to the curated translations and checked
 against them when the release is built; see Chapter~\ref{sec:brand}. \\
@@ -687,11 +687,11 @@ every text's key. \\
 
 \begin{settings}{tab:cfg-ops}{Operational settings}
 \opt{quarkus.log.level} & \val{WARN} & \chgmay & The root log level. Environment variable
-\opt{LOG_LEVEL}; Author's own classes follow \opt{ELICIT_LOG_LEVEL} (default \val{INFO}). \\
+\opt{LOG_LEVEL}; Author's own classes follow \opt{SURVEY_LOG_LEVEL} (default \val{INFO}). \\
 \opt{quarkus.http.cors.origins} & --- & \chgmay & Origins allowed to call Author from another
 site's pages. Environment variable \opt{CORS_ALLOWED_ORIGINS}. None by default, and none is
 needed: Author's pages call only Author. \\
-\opt{quarkus.application.name} & \val{elicit-author} & \chgmay & The service name in metrics
+\opt{quarkus.application.name} & \val{survey-author} & \chgmay & The service name in metrics
 and traces. The umbrella's compose file sets \val{author}. \\
 \opt{quarkus.application.version} & build & \chgkeep & The release, stamped by the build and
 shown on the System overview. \\
@@ -701,12 +701,12 @@ accepts, which bounds a definition file an author can import. \\
 addresses whose forwarded headers Author honors; from any other address they are ignored. The
 default is \val{127.0.0.1}, \val{::1}, \val{10.0.0.0/8}, \val{172.16.0.0/12},
 \val{192.168.0.0/16} and \val{fc00::/7}. Narrow it to your reverse proxy's address or network,
-comma-separated. Environment variable \opt{ELICIT_TRUSTED_PROXIES}. \\
+comma-separated. Environment variable \opt{SURVEY_TRUSTED_PROXIES}. \\
 \opt{quarkus.datasource.db-version} & \val{17} & \chgkeep & The PostgreSQL version Author is
 built against. \\
 \opt{build.timestamp} & build & \chgkeep & Stamped by the build and shown on the System
 overview. \\
-\opt{elicit.debug.reveal-tokens} & \val{false} & \chgkeep & Shows raw tokens on the OIDC
+\opt{survey.debug.reveal-tokens} & \val{false} & \chgkeep & Shows raw tokens on the OIDC
 diagnostics screen. Never set it outside a development machine. \\
 \end{settings}
 
@@ -723,7 +723,7 @@ looks like the rest of the installation. A mounted brand may be partial; whateve
 comes from the default brand.
 
 The image carries English only. Every other language is a file in the curated translations
-Elicit Software publishes beside each release, the umbrella's \file{elicit-i18n/}, mounted
+ElicitSoftware publishes beside each release, the umbrella's \file{elicit-i18n/}, mounted
 read-only. Author reads its own \val{author/} sub-directory of it, as Survey reads
 \val{survey/} and Admin \val{admin/}. The platform's installation manual explains both
 mechanisms, fallback and right-to-left layout included.
@@ -758,9 +758,9 @@ curl -fsS http://localhost:8084/q/health/ready
 
 \begin{enumerate}
   \setcounter{enumi}{2}
-  \item A user holding \val{elicit_author} signs in at Author's address and reaches the
+  \item A user holding \val{survey_author} signs in at Author's address and reaches the
         \ui{Surveys} list.
-  \item A user holding \val{elicit_author_admin} opens \ui{System}. The overview reports every
+  \item A user holding \val{survey_author_admin} opens \ui{System}. The overview reports every
         required setting as present and the database check passes; the database screen
         reports the \val{survey} schema and the preview's migration level.
   \item An author creates a survey, adds a question, and exports it. An administrator applies
@@ -775,7 +775,7 @@ from its own \ui{Manual} link.
 \label{sec:trouble}
 
 \begin{plaintable}{tab:trouble}{Failures actually seen, and their cures}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}p{0.58\linewidth}@{}}{\thead{Symptom} & \thead{Cause and cure}}
-Author does not start, naming \opt{ELICIT_DB_PASSWORD}, \opt{ELICIT_OWNER_DB_PASSWORD} or
+Author does not start, naming \opt{SURVEY_DB_PASSWORD}, \opt{SURVEY_OWNER_DB_PASSWORD} or
 \opt{OIDC_CLIENT_SECRET}. & A required secret is unset. Supply it; the System overview lists every required setting. \\
 \addlinespace
 Author starts, but every screen fails and the database screen reports the \val{survey}
@@ -786,26 +786,26 @@ The database \val{author} does not exist. & The cluster was initialized before t
 script was mounted. Run it once by hand (Chapter~\ref{sec:database}). \\
 \addlinespace
 Sign-in works, then a page says access was not granted. & The user lacks
-\val{elicit_author}, or holds it on another client. \ui{System} > \ui{Authorization}
+\val{survey_author}, or holds it on another client. \ui{System} > \ui{Authorization}
 shows the roles the session holds and where they came from. A provider that sends none needs
 \val{DATABASE} mode (Section~\ref{sec:localroles}). \\
 \addlinespace
 Author does not start, naming a migration or \val{permission denied for database}. &
-\val{elicit_owner} may not create a schema in the \val{author} database. Grant \val{dbowner}
+\val{survey_db_owner} may not create a schema in the \val{author} database. Grant \val{dbowner}
 \val{CREATE} on it, as the script in Chapter~\ref{sec:database} does. \\
 \addlinespace
 Sign-in loops, or the provider rejects the redirect. & The redirect URI on
-\val{elicit-author} does not cover the address the browser used, or
+\val{survey-author} does not cover the address the browser used, or
 \opt{quarkus.oidc.auth-server-url} is not reachable from the browser. \\
 \addlinespace
 Deleting a survey is refused, naming a connection failure. & Author cannot reach the preview
 at \opt{author.preview.survey.url}. Check the address from Author's host. \\
 \addlinespace
 Author or the preview is not ready, and \val{/q/health/ready} names \val{service-token}. &
-\opt{ELICIT_SERVICE_TOKEN} is unset for that container. Supply it
+\opt{SURVEY_SERVICE_TOKEN} is unset for that container. Supply it
 (Section~\ref{sec:servicetoken}). \\
 \addlinespace
-Author or the preview does not start, naming \opt{ELICIT_SERVICE_TOKEN}. & The token is
+Author or the preview does not start, naming \opt{SURVEY_SERVICE_TOKEN}. & The token is
 shorter than 32 characters. Generate a longer one. \\
 \addlinespace
 Deleting a survey is refused, naming the service token. & Author has no token, or Author and

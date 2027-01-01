@@ -60,7 +60,7 @@ class DisplayedStringsSweepTest extends QuarkusBrowserlessTest {
             "label", "placeholder", "helperText", "errorMessage", "innerHTML", "textContent");
 
     @Test
-    @TestSecurity(user = "sweep.author", roles = {"elicit_author"})
+    @TestSecurity(user = "sweep.author", roles = {"survey_author"})
     void authorRoutes_haveNoUntranslatedText() {
         UI.getCurrent().setLocale(ElicitI18NProvider.PSEUDO_LOCALE);
         List<String> problems = new ArrayList<>();
@@ -97,9 +97,9 @@ class DisplayedStringsSweepTest extends QuarkusBrowserlessTest {
         assertTrue(problems.isEmpty(), report(problems));
     }
 
-    /** UC-034..UC-038: the System pages are gated on elicit_author_admin, so they are swept as that role. */
+    /** UC-034..UC-038: the System pages are gated on survey_author_admin, so they are swept as that role. */
     @Test
-    @TestSecurity(user = "sweep.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "sweep.admin", roles = {"survey_author_admin"})
     void systemRoutes_haveNoUntranslatedText() {
         UI.getCurrent().setLocale(ElicitI18NProvider.PSEUDO_LOCALE);
         List<String> problems = new ArrayList<>();

@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The element was removed (UC-009) and still exists as a retired row.
 
 ## Main Success Scenario

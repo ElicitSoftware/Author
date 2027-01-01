@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-048 Manage Report Services. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class ReportServiceTest {
 
     @Inject
@@ -57,7 +57,7 @@ class ReportServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "report.author", roles = {"elicit_author"})
+    @TestSecurity(user = "report.author", roles = {"survey_author"})
     void create_seedsTheBuiltInRespondentReport() {
         Survey draft = new Survey();
         draft.name = "ReportSeed " + UUID.randomUUID();

@@ -422,7 +422,7 @@ One field of one element in one language: the ninth Type 2 table and the first t
 
 The `author` schema exists only in the authoring database and is created by Author's own Flyway
 migrations (`src/main/resources/db/migration`, history in `author.flyway_author_history`; C-005).
-It holds who uses Author and what they may do. None of it is written to a `.elicit` file and none
+It holds who uses Author and what they may do. None of it is written to a `.esurvey` file and none
 of it reaches a site (C-029). These rows are plain: no element key, no version, no validity
 interval.
 
@@ -459,7 +459,7 @@ authorization mode, and only for an identity the provider gave no Author role.
 | Attribute | Description                    | Data Type | Length/Precision | Validation Rules                                              |
 |-----------|--------------------------------|-----------|------------------|---------------------------------------------------------------|
 | user_id   | The user                       | Long      | 19               | Primary Key (with role_name), Foreign Key to AUTHOR_USER      |
-| role_name | The role assigned              | String    | 100              | Primary Key (with user_id), one of `elicit_author`, `elicit_author_admin` |
+| role_name | The role assigned              | String    | 100              | Primary Key (with user_id), one of `survey_author`, `survey_author_admin` |
 
 ### AUTHOR_USER_SURVEY
 
@@ -482,6 +482,6 @@ grant on a survey that no longer exists is inert, and the survey's deletion remo
 
 `respondents`, `answers`, and `dependents` (respondent session and response data) and `respondent_psa` exist in the same `survey` schema but are out of Author's scope per `docs/vision.md` — Author neither creates nor edits them. In Author's local preview stack the Survey app may create them; Author's removal semantics (retire, never delete) keep them valid.
 
-`post_survey_actions` is part of the `.elicit` format (`post_survey_action_key`, Survey `V015`) and is not modeled yet; Author exports it with zero records. `reports` is modeled as REPORT (UC-048).
+`post_survey_actions` is part of the `.esurvey` format (`post_survey_action_key`, Survey `V015`) and is not modeled yet; Author exports it with zero records. `reports` is modeled as REPORT (UC-048).
 
 `survey.survey_log` (Admin-owned; one row per apply attempt with `survey_key`, `action`, `outcome`, `performed_by`, `file_name`, `revision`) is the per-site audit trail of applied definitions. It does not exist in Author's database.

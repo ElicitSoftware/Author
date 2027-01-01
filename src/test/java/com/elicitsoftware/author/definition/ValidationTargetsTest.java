@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-007 BR-008, BR-009 / FR-061: where a finding points, and the path it shows. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class ValidationTargetsTest {
 
     @Inject

@@ -8,7 +8,7 @@ around them.
 
 ## How Author fits the platform (read this first)
 
-Author's "publish" is **exporting a `.elicit` file** (`ELICIT_SURVEY_EXPORT_V1`,
+Author's "publish" is **exporting a `.esurvey` file** (`ELICIT_SURVEY_EXPORT_V1`,
 defined by Admin's `SurveyDefinitionExportService`). Admin's *Apply Survey
 Definition* installs it at a site or updates in place, matched by the UUID
 element keys (`survey_key`, `question_key`, …) and versioned Kimball Type 2
@@ -25,9 +25,9 @@ and expresses removals as retirements (`effective_to` closed). See
   the `survey` schema beside it is Survey's, mapped and never migrated here.
 - PostgreSQL — Author's **own** database (`author` in the umbrella's `docker-compose.yml`), never
   a deployed site's database.
-- OIDC / Keycloak authorization (matches Admin's setup); client `elicit-author`, role
-  `elicit_author` (not implied by `elicit_author_admin` or Admin's `elicit_admin`). With
-  `elicit.authorization.mode=DATABASE` an identity the provider gave no Author role takes its
+- OIDC / Keycloak authorization (matches Admin's setup); client `survey-author`, role
+  `survey_author` (not implied by `survey_author_admin` or Admin's `survey_admin`). With
+  `survey.authorization.mode=DATABASE` an identity the provider gave no Author role takes its
   roles from `author.user_roles` (UC-056), as in Admin. Dev port **8084**.
 - Everything shared with the platform (the stack, the realm, the `author` database script, the
   brand, the translations, the e2e suites) lives in the umbrella repository (`..`), once. A change
@@ -53,7 +53,7 @@ over grep-and-edit.
 ## Git
 
 - `main` changes only through a pull request whose CI check passed. Branch from `main` as
-  `<type>/<issue>-<slug>`; never set the hook's `ELICIT_ALLOW_PROTECTED` override yourself.
+  `<type>/<issue>-<slug>`; never set the hook's `SURVEY_ALLOW_PROTECTED` override yourself.
 - Never append a `Co-Authored-By: Claude` (or similar AI co-author) trailer to
   commit messages.
 

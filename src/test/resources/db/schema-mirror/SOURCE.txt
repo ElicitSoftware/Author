@@ -1,3 +1,3 @@
 Mirror of /Users/m.demerath/Dev/Source/ElicitSurvey/Survey/src/main/resources/db/migration
-Survey commit: 5df5c1001a539aeb907ab7a77779276fbd223998
-Synced: 2026-12-17T15:31:18Z
+Survey commit: b342e45c3391ad2967a89cad6f6f2017d913b782
+Synced: 2027-01-01T14:47:21Z

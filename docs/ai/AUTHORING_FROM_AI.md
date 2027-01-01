@@ -1,7 +1,7 @@
 # Writing an ElicitSurvey survey definition
 
 **Audience: an AI agent.** This document is self-contained. With it and a
-description of the survey someone wants, you can write a complete `.elicit`
+description of the survey someone wants, you can write a complete `.esurvey`
 definition file that the ElicitSurvey **Author** application will import. You do not
 need access to the ElicitSurvey source, a database, or a running server. If you can
 browse the web, section 9 says where the public source is; it is further reading,
@@ -119,7 +119,7 @@ the spelling matches.
 
 ## 2. The file format
 
-A `.elicit` file is UTF-8 plain text, at most 5 MB. It has a comment header, a
+A `.esurvey` file is UTF-8 plain text, at most 5 MB. It has a comment header, a
 blank line, then one record per line:
 
 ```
@@ -594,9 +594,9 @@ builds, what a token is filled with, how a record is parsed.
 | --- | --- | --- |
 | <https://github.com/ElicitSoftware/Survey> | The application respondents answer in. It evaluates every rule. | `src/main/java/com/elicitsoftware/QuestionManager.java` (builds a respondent's answers and applies the rules), `RepeatSource.java` beside it (what a REPEAT builds from a number and from a selection), `TokenSource.java` (what fills a token), `model/Relationship.java` (`evaluateOperator`: what each operator compares), `src/main/resources/db/migration/V001__Create_Survey_Schema.sql` and `V003__Populate_Schema.sql` (the tables and the lookup rows of section 6), `docs/use_cases/UC-002-answer-survey-questions.md` (the behavior, stated as rules) |
 | <https://github.com/ElicitSoftware/Admin> | The application that installs a definition at a site. | `src/main/java/com/elicitsoftware/service/SurveyDefinitionExportService.java` (the file format of section 2, as written), `SurveyDefinitionImportService.java` and `SurveyDefinitionFileFields.java` beside it (as read) |
-| <https://github.com/ElicitSoftware/FHHS> | The Family History Survey, a deployed survey. | `family-history-survey.elicit`: a complete definition, with tokens filled across steps and one step shown per repeated name |
+| <https://github.com/ElicitSoftware/FHHS> | The Family History Survey, a deployed survey. | `family-history-survey.esurvey`: a complete definition, with tokens filled across steps and one step shown per repeated name |
 | <https://github.com/ElicitSoftware/Author> | The authoring tool that reads a draft. | `src/main/java/com/elicitsoftware/author/definition/ExportValidation.java` (the checks of section 5, as run), `SurveyDefinitionImporter.java` and `ElicitFormat.java` beside it (how a draft and an export are read) |
-| <https://github.com/ElicitSoftware/ElicitSurvey> | The project that assembles the applications. | `samples/census-household-survey.template.elicit`: a small survey that uses every question type, operator and action, as a draft with no keys, and `samples/generate-census-household-survey.py`, the script that writes its keyed form |
+| <https://github.com/ElicitSoftware/ElicitSurvey> | The project that assembles the applications. | `samples/census-household-survey.template.esurvey`: a small survey that uses every question type, operator and action, as a draft with no keys, and `samples/generate-census-household-survey.py`, the script that writes its keyed form |
 
 Current work lands on each repository's `main` branch; read that branch.
 

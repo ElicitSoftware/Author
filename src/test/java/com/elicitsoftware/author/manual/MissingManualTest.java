@@ -59,7 +59,7 @@ class MissingManualTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "manual.author", roles = {"elicit_author"})
+    @TestSecurity(user = "manual.author", roles = {"survey_author"})
     void theHeaderLeavesTheLinkOut() {
         MainLayout layout = CDI.current().select(MainLayout.class).get();
         UI.getCurrent().add(layout);
@@ -72,7 +72,7 @@ class MissingManualTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "manual.author", roles = {"elicit_author"})
+    @TestSecurity(user = "manual.author", roles = {"survey_author"})
     void theInAppGuideRemains() {
         MainLayout layout = CDI.current().select(MainLayout.class).get();
         UI.getCurrent().add(layout);

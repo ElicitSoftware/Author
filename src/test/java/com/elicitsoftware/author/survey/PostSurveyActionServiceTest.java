@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-052 Manage Post-Survey Actions. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class PostSurveyActionServiceTest {
 
     @Inject
@@ -50,7 +50,7 @@ class PostSurveyActionServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "psa.author", roles = {"elicit_author"})
+    @TestSecurity(user = "psa.author", roles = {"survey_author"})
     void create_seedsNoAction() {
         Survey draft = new Survey();
         draft.name = "PsaSeed " + UUID.randomUUID();

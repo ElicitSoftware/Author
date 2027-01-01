@@ -37,7 +37,7 @@ import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Export a survey as a {@code .elicit} file (UC-008), after validation (UC-007). */
+/** Export a survey as a {@code .esurvey} file (UC-008), after validation (UC-007). */
 public class ExportDialog extends Dialog {
 
     final TextArea releaseNote = new TextArea();

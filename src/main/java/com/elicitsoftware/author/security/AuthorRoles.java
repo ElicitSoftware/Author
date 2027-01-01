@@ -14,22 +14,22 @@ package com.elicitsoftware.author.security;
 import java.util.Set;
 
 /**
- * Roles Author understands. They are roles of the {@code elicit-author} client at the identity
+ * Roles Author understands. They are roles of the {@code survey-author} client at the identity
  * provider (client roles in Keycloak), or, in the {@code DATABASE} authorization mode, local
- * assignments (UC-056); roles held for other Elicit clients (including Admin's {@code elicit_admin})
+ * assignments (UC-056); roles held for other Elicit clients (including Admin's {@code survey_admin})
  * grant nothing here (UC-002 BR-001).
  */
 public final class AuthorRoles {
 
     /** The only role that grants authoring access. */
-    public static final String AUTHOR = "elicit_author";
+    public static final String AUTHOR = "survey_author";
 
     /**
      * Author administrator: sees the System setup and diagnostics section (UC-034 to UC-038)
      * but gains no authoring access from this role alone (UC-002 BR-001). Named apart from
-     * Admin's {@code elicit_admin} so the two are not confused.
+     * Admin's {@code survey_admin} so the two are not confused.
      */
-    public static final String AUTHOR_ADMIN = "elicit_author_admin";
+    public static final String AUTHOR_ADMIN = "survey_author_admin";
 
     /**
      * Every role Author understands. An identity carrying one of them from the identity provider

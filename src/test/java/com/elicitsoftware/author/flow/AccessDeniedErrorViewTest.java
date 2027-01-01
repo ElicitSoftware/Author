@@ -59,18 +59,18 @@ class AccessDeniedErrorViewTest extends QuarkusBrowserlessTest {
         assertEquals(UI.getCurrent().getTranslation("unauthorizedView.title"), heading.getText());
     }
 
-    /** UC-002 A4: an author administrator without elicit_author is taken to the user list. */
+    /** UC-002 A4: an author administrator without survey_author is taken to the user list. */
     @Test
-    @TestSecurity(user = "denied.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "denied.admin", roles = {"survey_author_admin"})
     void anAuthorAdministratorIsTakenToTheUserList() {
-        // The root route is the survey list, which needs elicit_author.
+        // The root route is the survey list, which needs survey_author.
         navigate("", AccessUsersView.class);
         assertFalse(find(AccessDeniedErrorView.class).exists(), "not the access-restricted page");
     }
 
-    /** UC-002 A1: anyone else without elicit_author still sees the access-restricted page. */
+    /** UC-002 A1: anyone else without survey_author still sees the access-restricted page. */
     @Test
-    @TestSecurity(user = "denied.nobody", roles = {"elicit_admin"})
+    @TestSecurity(user = "denied.nobody", roles = {"survey_admin"})
     void anyoneElseSeesTheAccessRestrictedPage() {
         navigate("", AccessDeniedErrorView.class);
     }

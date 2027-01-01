@@ -5,18 +5,18 @@
 **Use Case ID:** UC-005  
 **Use Case Name:** Import Survey Definition  
 **Primary Actor:** Survey Author  
-**Goal:** Load an existing `.elicit` definition file into Author as a new working copy, preserving every element's identity, so that a survey authored elsewhere can be edited and re-exported.  
+**Goal:** Load an existing `.esurvey` definition file into Author as a new working copy, preserving every element's identity, so that a survey authored elsewhere can be edited and re-exported.  
 **Status:** Draft  
 **Requirements:** [FR-003, FR-009, C-015, C-017, NFR-011](../requirements.md)
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The author has a definition file in the `ELICIT_SURVEY_EXPORT_V1` format (exported by Author or by an Admin app).
 
 ## Main Success Scenario
 
-1. The author opens Import definition and selects a `.elicit` file of at most 5 MB.
+1. The author opens Import definition and selects a `.esurvey` file of at most 5 MB.
 2. The system reads the file header and confirms the format marker, the survey key and the record counts.
 3. The system checks that no survey with the same survey key exists in Author.
 4. The system creates the survey and every structural element from the file in dependency order, allocating fresh local identifiers, keeping every survey key and element key exactly as in the file, and rewriting the leading survey component of every display key to the new local survey. Report services (UC-048) and report marks (UC-049) are created from the file's `reports` and `report_items` records, the marks' element references remapped like analysis-tag assignments; a file without `report_items` records imports with no marks, and a definition import never seeds the built-in report (UC-048 BR-001). The importing author is granted on the new survey (BR-007).
@@ -68,7 +68,7 @@
 
 ### A6: File too large or wrong extension
 
-**Trigger:** The selected file exceeds 5 MB or is not a `.elicit` file (step 1)  
+**Trigger:** The selected file exceeds 5 MB or is not a `.esurvey` file (step 1)  
 **Flow:**
 
 1. The system refuses the selection before uploading.

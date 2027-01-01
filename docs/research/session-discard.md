@@ -168,7 +168,7 @@ Not added to `requirements.md` or `use_cases.puml`; for the maintainer to paste.
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The survey has a checkpoint (every export takes one; the author may set one explicitly).
 
 ## Main Success Scenario
@@ -237,7 +237,7 @@ Restore writes the one working row in place; it never creates a version row (C-0
 - **An export between checkpoint and discard.** Handled by making export
   take a checkpoint, but that means a mid-session checkpoint is discarded by
   an export; the export dialog should say so.
-- **Size.** The samples are 10–18 KB (`samples/*.elicit`); the importer's
+- **Size.** The samples are 10–18 KB (`samples/*.esurvey`); the importer's
   5 MB limit (UC-005) is a sensible cap and a snapshot is one row per
   checkpoint, replaced rather than accumulated.
 - **Tests.** A restore test is the NFR-011 round trip with edits in between:

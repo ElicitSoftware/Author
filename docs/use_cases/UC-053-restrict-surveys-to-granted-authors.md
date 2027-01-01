@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role (UC-001, UC-002).
+- The author is signed in with the `survey_author` role (UC-001, UC-002).
 
 ## Main Success Scenario
 
@@ -80,7 +80,7 @@
 
 ### BR-001: A grant and the authoring role are both required
 
-A survey is open to a person who holds `elicit_author` and is an active user with a grant on it (UC-054). Neither is enough alone: `elicit_author_admin` opens no survey, and an author administrator who also authors gives themselves a grant first (UC-054 BR-003).
+A survey is open to a person who holds `survey_author` and is an active user with a grant on it (UC-054). Neither is enough alone: `survey_author_admin` opens no survey, and an author administrator who also authors gives themselves a grant first (UC-054 BR-003).
 
 ### BR-002: A survey that is not granted is hidden, not locked
 

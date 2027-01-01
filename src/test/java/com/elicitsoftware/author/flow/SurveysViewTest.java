@@ -46,7 +46,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
     SurveyService surveys;
 
     @Test
-    @TestSecurity(user = "view.author", roles = {"elicit_author"})
+    @TestSecurity(user = "view.author", roles = {"survey_author"})
     void listsFixtureSurveys() {
         SurveysView view = navigate(SurveysView.class);
         var names = view.grid.getGenericDataView().getItems().map(s -> s.name).toList();
@@ -56,7 +56,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "view.author", roles = {"elicit_author"})
+    @TestSecurity(user = "view.author", roles = {"survey_author"})
     void newSurveyDialogValidatesAndCreates() {
         SurveysView view = navigate(SurveysView.class);
         test(view.newSurvey).click();
@@ -97,7 +97,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "view.author", roles = {"elicit_author"})
+    @TestSecurity(user = "view.author", roles = {"survey_author"})
     void editShowsTheBaseLanguageAndKeepsThePublishedSet() {
         Survey s = publishing("UC004 keeps set", "ar");
         SurveyMetadataDialog dialog = editDialog(s);
@@ -116,7 +116,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "view.author", roles = {"elicit_author"})
+    @TestSecurity(user = "view.author", roles = {"survey_author"})
     void changingTheBaseLanguageWarnsBeforeSaving() {
         Survey s = publishing("UC004 A4", null);
         SurveyMetadataDialog dialog = editDialog(s);
@@ -145,7 +145,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "view.author", roles = {"elicit_author"})
+    @TestSecurity(user = "view.author", roles = {"survey_author"})
     void duplicateNameIsShownOnTheNameField() {
         SurveysView view = navigate(SurveysView.class);
         test(view.newSurvey).click();
@@ -160,7 +160,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "view.author", roles = {"elicit_author"})
+    @TestSecurity(user = "view.author", roles = {"survey_author"})
     void deleteIsGuardedByTypingTheNameAndOffersABackup() {
         SurveysView view = navigate(SurveysView.class);
         Survey empty = Survey.find("name", "AuthorFixtureEmpty").firstResult();
@@ -186,7 +186,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "view.author", roles = {"elicit_author"})
+    @TestSecurity(user = "view.author", roles = {"survey_author"})
     void deleteSaysHowManyPreviewRespondentsGoAndRemovesThem() {
         SurveysView view = navigate(SurveysView.class);
         Survey empty = Survey.find("name", "AuthorFixtureEmpty").firstResult();
@@ -212,7 +212,7 @@ class SurveysViewTest extends QuarkusBrowserlessTest {
     @Test
     @TestSecurity(user = "view.nobody", roles = {})
     void requiresAuthorRole() {
-        // UC-002 A1: without elicit_author the route is not reachable; the access checker
+        // UC-002 A1: without survey_author the route is not reachable; the access checker
         // reroutes to the access-denied error view instead of rendering SurveysView.
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> navigate(SurveysView.class));
     }

@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-054: an author administrator sees every survey's authors and gives and removes grants. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "grantsvc.admin", roles = {"elicit_author_admin", "elicit_author"})
+@TestSecurity(user = "grantsvc.admin", roles = {"survey_author_admin", "survey_author"})
 class AccessAdminServiceGrantsTest {
 
     @Inject

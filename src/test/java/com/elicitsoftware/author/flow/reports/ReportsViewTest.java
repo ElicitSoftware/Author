@@ -53,7 +53,7 @@ class ReportsViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "reports.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reports.author", roles = {"survey_author"})
     void showsTheBuiltInReportAndEachReportsMarks() {
         ReportsView view = open();
         List<Report> rows = services(view);
@@ -81,7 +81,7 @@ class ReportsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "reports.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reports.author", roles = {"survey_author"})
     void addServiceDialogAddsARowAndTheRowsCanBeReorderedAndRemoved() {
         ReportsView view = open();
         test(view.addService).click();
@@ -113,7 +113,7 @@ class ReportsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "reports.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reports.author", roles = {"survey_author"})
     void markElementDialogMarksAndTheLabelCanBeEdited() {
         ReportsView view = open();
         test(view.markElement).click();
@@ -155,7 +155,7 @@ class ReportsViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "reports.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "reports.admin", roles = {"survey_author_admin"})
     void adminRoleAloneCannotOpenTheReportsPage() {
         assertThrows(RuntimeException.class, this::open, "UC-002 BR-001");
     }

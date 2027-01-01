@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The survey has at least one current section or question.
 
 ## Main Success Scenario

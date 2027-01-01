@@ -64,7 +64,7 @@ class SurveyGrantsTest {
     /** UC-003 BR-007, UC-054 A2: the creator is granted, in their own name, and becomes a known user. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "grants.creator", roles = {"elicit_author"})
+    @TestSecurity(user = "grants.creator", roles = {"survey_author"})
     void creatingASurveyGrantsItsCreator() {
         Survey draft = new Survey();
         draft.name = "Granted " + UUID.randomUUID();
@@ -80,7 +80,7 @@ class SurveyGrantsTest {
     /** UC-005 BR-007, UC-054 A3: the importer is granted on the imported survey. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "grants.importer", roles = {"elicit_author"})
+    @TestSecurity(user = "grants.importer", roles = {"survey_author"})
     void importingASurveyGrantsItsImporter() {
         UUID key = UUID.randomUUID();
         ImportResult imported = importer.importFile(definition(key, "Imported " + key));
@@ -92,7 +92,7 @@ class SurveyGrantsTest {
 
     /** UC-054 BR-002, UC-005 BR-004: an import that fails leaves no grant, and no user either. */
     @Test
-    @TestSecurity(user = "grants.failed", roles = {"elicit_author"})
+    @TestSecurity(user = "grants.failed", roles = {"survey_author"})
     void aFailedImportLeavesNoGrant() {
         AuthorUsers.remove("grants.failed");
         UUID key = UUID.randomUUID();
@@ -107,7 +107,7 @@ class SurveyGrantsTest {
     /** UC-054 BR-007: a grant already held is left as it was given. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "grants.twice", roles = {"elicit_author"})
+    @TestSecurity(user = "grants.twice", roles = {"survey_author"})
     void aGrantAlreadyHeldIsKept() {
         UUID key = UUID.randomUUID();
         grants.grantCreator(key);

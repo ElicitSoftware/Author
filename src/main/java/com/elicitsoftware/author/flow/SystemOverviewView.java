@@ -123,7 +123,7 @@ public class SystemOverviewView extends VerticalLayout implements HasDynamicTitl
         if (proxyHeader.isTrustTooBroad()) {
             // UC-058 BR-005: with the shipped trust list, any machine in the private ranges can name a user.
             Component warning = SystemBadges.badge(getTranslation("systemOverviewView.proxyHeader.broadTrust",
-                    ProxyHeader.VARIABLE, "ELICIT_TRUSTED_PROXIES"), "warning");
+                    ProxyHeader.VARIABLE, "SURVEY_TRUSTED_PROXIES"), "warning");
             warning.setId(PROXY_TRUST_WARNING_ID);
             add(warning);
         }

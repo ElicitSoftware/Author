@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-008 BR-006 and UC-005 step 4: report services and report marks travel in the file. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class ReportsRoundTripTest {
 
     @Inject
@@ -69,7 +69,7 @@ class ReportsRoundTripTest {
     SurveyStructureQuery structure;
 
     private static String sample() throws IOException {
-        return Files.readString(Path.of("samples", "ElicitDesigner.elicit"));
+        return Files.readString(Path.of("src/test/resources/definition/round-trip.esurvey"));
     }
 
     /** A file rewritten with fresh element keys and a fresh survey name, so it imports beside its source. */
@@ -92,7 +92,7 @@ class ReportsRoundTripTest {
         Matcher name = NAME_HEADER.matcher(rewritten);
         if (name.find()) {
             String oldName = name.group(1);
-            String newName = "ElicitDesigner " + UUID.randomUUID().toString().substring(0, 8);
+            String newName = "ElicitSurveyDesigner " + UUID.randomUUID().toString().substring(0, 8);
             rewritten = rewritten.replace("# survey_name: " + oldName, "# survey_name: " + newName)
                     .replace("|" + oldName + "|", "|" + newName + "|");
         }

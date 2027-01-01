@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The designer board is open for a survey with at least two elements in the container being reordered.
 
 ## Main Success Scenario

@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ElementViewTest extends QuarkusBrowserlessTest {
 
     @Test
-    @TestSecurity(user = "element.author", roles = {"elicit_author"})
+    @TestSecurity(user = "element.author", roles = {"survey_author"})
     void showsQuestionDetailAndHighlightsItInTheDrawerTree() {
         Survey s = Survey.find("name", "AuthorFixture").firstResult();
         Question q = Question.find("shortText", "FixtureQ3").firstResult();
@@ -63,7 +63,7 @@ class ElementViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "element.author", roles = {"elicit_author"})
+    @TestSecurity(user = "element.author", roles = {"survey_author"})
     void removeOffersUndoAndRestoreAsksForConfirmation() {
         Survey s = Survey.find("name", "AuthorFixture").firstResult();
         Question q = Question.find("shortText", "FixtureQ5").firstResult();
@@ -106,7 +106,7 @@ class ElementViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "element.author", roles = {"elicit_author"})
+    @TestSecurity(user = "element.author", roles = {"survey_author"})
     void leavingTheSurveyRestoresApplicationNavigation() {
         Survey s = Survey.find("name", "AuthorFixture").firstResult();
         navigate(SurveyEditorView.class, Map.of(SurveyEditorView.SURVEY_ID, String.valueOf(s.id)));

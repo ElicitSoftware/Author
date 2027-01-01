@@ -44,7 +44,7 @@ class AccessUserViewDatabaseModeTest extends QuarkusBrowserlessTest {
 
     /** UC-056 step 1: both roles are offered and the user's current ones are ticked. */
     @Test
-    @TestSecurity(user = "dbview.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "dbview.admin", roles = {"survey_author_admin"})
     void theRolesAreOfferedAndShowTheCurrentAssignment() {
         AuthorUsers.put("dbview.current", true, AuthorRoles.AUTHOR);
         AccessUserView form = open("dbview.current");
@@ -55,7 +55,7 @@ class AccessUserViewDatabaseModeTest extends QuarkusBrowserlessTest {
 
     /** UC-056 step 2: saving stores the choice; a user may hold both roles (BR-005). */
     @Test
-    @TestSecurity(user = "dbview.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "dbview.admin", roles = {"survey_author_admin"})
     void savingStoresTheChosenRoles() {
         AuthorUsers.put("dbview.assign", true);
         AccessUserView form = open("dbview.assign");
@@ -68,7 +68,7 @@ class AccessUserViewDatabaseModeTest extends QuarkusBrowserlessTest {
 
     /** UC-056 steps 1 and 2 on a new user: added and given a role in one save. */
     @Test
-    @TestSecurity(user = "dbview.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "dbview.admin", roles = {"survey_author_admin"})
     void aNewUserCanBeGivenARoleAtOnce() {
         AuthorUsers.remove("dbview.new");
         AccessUserView form = navigate(AccessUserView.class);
@@ -80,7 +80,7 @@ class AccessUserViewDatabaseModeTest extends QuarkusBrowserlessTest {
 
     /** UC-056 A6 / BR-009: the last administrator's role cannot be unticked away. */
     @Test
-    @TestSecurity(user = "dbview.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "dbview.admin", roles = {"survey_author_admin"})
     void theLastAdministratorKeepsTheRole() {
         AuthorUsers.removeEveryAdministrator();
         AuthorUsers.put("dbview.last", true, AuthorRoles.AUTHOR_ADMIN);
@@ -93,7 +93,7 @@ class AccessUserViewDatabaseModeTest extends QuarkusBrowserlessTest {
 
     /** UC-055 step 2: in this mode the list shows the roles assigned in Author. */
     @Test
-    @TestSecurity(user = "dbview.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "dbview.admin", roles = {"survey_author_admin"})
     void theListShowsTheRolesColumn() {
         assertEquals(7, navigate(AccessUsersView.class).grid.getColumns().size());
     }

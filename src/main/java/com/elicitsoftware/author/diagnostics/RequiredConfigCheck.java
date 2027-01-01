@@ -42,13 +42,13 @@ public class RequiredConfigCheck {
     }
 
     private static final List<Required> REQUIRED = List.of(
-            new Required("quarkus.datasource.password", "ELICIT_DB_PASSWORD",
+            new Required("quarkus.datasource.password", "SURVEY_DB_PASSWORD",
                     "systemOverviewView.setting.datasourcePassword"),
-            new Required("quarkus.datasource.owner.password", "ELICIT_OWNER_DB_PASSWORD",
+            new Required("quarkus.datasource.owner.password", "SURVEY_OWNER_DB_PASSWORD",
                     "systemOverviewView.setting.ownerPassword"),
             new Required("quarkus.oidc.credentials.secret", "OIDC_CLIENT_SECRET",
                     "systemOverviewView.setting.oidcSecret"),
-            new Required("elicit.service.token", "ELICIT_SERVICE_TOKEN",
+            new Required("survey.service.token", "SURVEY_SERVICE_TOKEN",
                     "systemOverviewView.setting.serviceToken"));
 
     /** Creates the bean; CDI calls this. */

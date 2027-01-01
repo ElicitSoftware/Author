@@ -4,14 +4,14 @@
 
 **Use Case ID:** UC-041  
 **Use Case Name:** Manage Languages  
-**Primary Actor:** Survey Author (with the `elicit_author` role)  
+**Primary Actor:** Survey Author (with the `survey_author` role)  
 **Goal:** Add, replace or remove a language for the authoring tool by uploading a translation file through the tool, so that a site can offer a new language without anyone touching the server.  
 **Status:** Draft  
 **Requirements:** [FR-055, C-025](../requirements.md)
 
 ## Preconditions
 
-- The author is authenticated (UC-001) and holds the `elicit_author` role; users without that role do not see the Languages page.
+- The author is authenticated (UC-001) and holds the `survey_author` role; users without that role do not see the Languages page.
 - The tool reads its translations from the deployment's translations directory (UC-040), which is writable by the tool. Deployments mount that directory read-only (C-025): until one can be mounted writable, this use case stays planned.
 - The tool ships English only; every other language is a file in that directory.
 
@@ -67,7 +67,7 @@
 
 ### A5: The user lacks the role
 
-**Trigger:** A user without the `elicit_author` role opens the Languages address directly (step 1)  
+**Trigger:** A user without the `survey_author` role opens the Languages address directly (step 1)  
 **Flow:**
 
 1. The system shows the unauthorized page; nothing is listed.
@@ -88,7 +88,7 @@
 
 ### BR-001: Only the author role manages languages
 
-The Languages page, its navigation entry and every upload or removal require the `elicit_author` role.
+The Languages page, its navigation entry and every upload or removal require the `survey_author` role.
 
 ### BR-002: English is built in and cannot be removed
 

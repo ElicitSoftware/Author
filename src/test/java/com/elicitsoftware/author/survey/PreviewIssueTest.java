@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = PreviewIssueTest.ME, roles = {"elicit_author"})
+@TestSecurity(user = PreviewIssueTest.ME, roles = {"survey_author"})
 class PreviewIssueTest {
 
     static final String ME = "previewissue.me";

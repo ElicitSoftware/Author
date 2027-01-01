@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SurveyModelGuideViewTest extends QuarkusBrowserlessTest {
 
     @Test
-    @TestSecurity(user = "guide.author", roles = {"elicit_author"})
+    @TestSecurity(user = "guide.author", roles = {"survey_author"})
     void explainsTheSixIdeasInOrderWithTheDesignerGlyphs() {
         SurveyModelGuideView view = navigate(SurveyModelGuideView.class);
 
@@ -65,7 +65,7 @@ class SurveyModelGuideViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "guide.author", roles = {"elicit_author"})
+    @TestSecurity(user = "guide.author", roles = {"survey_author"})
     void isReachableFromTheApplicationNavigation() {
         navigate(SurveyModelGuideView.class);
         MainLayout layout = (MainLayout) UI.getCurrent().getChildren().filter(MainLayout.class::isInstance).findFirst().orElseThrow();

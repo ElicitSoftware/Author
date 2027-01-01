@@ -15,7 +15,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
- * The {@code elicit.authorization.mode} setting ({@code ELICIT_AUTHORIZATION}), the same one the
+ * The {@code survey.authorization.mode} setting ({@code SURVEY_AUTHORIZATION}), the same one the
  * Admin console reads: whether an identity the provider gave no Author role may take its roles
  * from {@code author.user_roles} (UC-056 BR-002). A role from the provider takes precedence in
  * either mode.
@@ -31,13 +31,13 @@ public class AuthorizationModeConfig {
         DATABASE
     }
 
-    @ConfigProperty(name = "elicit.authorization.mode", defaultValue = "OIDC")
+    @ConfigProperty(name = "survey.authorization.mode", defaultValue = "OIDC")
     AuthorizationMode mode;
 
     /**
      * The configured mode.
      *
-     * @return {@code elicit.authorization.mode}, {@link AuthorizationMode#OIDC} by default
+     * @return {@code survey.authorization.mode}, {@link AuthorizationMode#OIDC} by default
      */
     public AuthorizationMode getMode() {
         return mode;

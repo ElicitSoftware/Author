@@ -8,7 +8,7 @@ paths:
 
 # The AI authoring spec (`docs/ai/AUTHORING_FROM_AI.md`)
 
-The survey model and the `.elicit` record format written for an AI agent, so an author can get a
+The survey model and the `.esurvey` record format written for an AI agent, so an author can get a
 draft definition out of an AI session without Author running (UC-042, FR-048). Drafts carry
 `ELICIT_SURVEY_DRAFT_V1`, which only Author reads; `AuthoringFromAiDocTest` gates the document
 against the code (NFR-017), so change the document whenever the format, the lookup ids or

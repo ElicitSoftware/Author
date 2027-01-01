@@ -45,7 +45,7 @@ class PostSurveyActionsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "actions.author", roles = {"elicit_author"})
+    @TestSecurity(user = "actions.author", roles = {"survey_author"})
     void addDialogAddsActionsThatCanBeReorderedEditedAndRemoved() {
         PostSurveyActionsView view = open();
         int before = rows(view).size();

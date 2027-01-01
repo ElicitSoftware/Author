@@ -53,7 +53,7 @@ class ReportingViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "reporting.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reporting.author", roles = {"survey_author"})
     void showsTagsAssignmentsAndTheImpactPreview() {
         ReportingView view = open();
         assertEquals(3, view.tags.getGenericDataView().getItems().count(), "UC-023: the fixture's three tags");
@@ -67,7 +67,7 @@ class ReportingViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "reporting.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reporting.author", roles = {"survey_author"})
     void selectingATagFiltersTheAssignments() {
         ReportingView view = open();
         view.tags.select(view.tags.getGenericDataView().getItems().filter(o -> o.tag.equals("Gender")).findFirst().orElseThrow());
@@ -80,7 +80,7 @@ class ReportingViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "reporting.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reporting.author", roles = {"survey_author"})
     void newTagDialogPreviewsNamesAndRefusesAHyphenWithoutADimension() {
         ReportingView view = open();
         test(view.newTag).click();
@@ -101,7 +101,7 @@ class ReportingViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "reporting.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reporting.author", roles = {"survey_author"})
     void editingAnAssignmentGatesSaveBehindTheRetroactiveWarning() {
         ReportingView view = open();
         Assignment gender = view.allAssignments.stream().filter(a -> a.metadata().ontology.tag.equals("Gender")).findFirst().orElseThrow();
@@ -120,7 +120,7 @@ class ReportingViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "reporting.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "reporting.admin", roles = {"survey_author_admin"})
     void adminRoleAloneCannotOpenTheReportingPage() {
         assertThrows(RuntimeException.class, this::open, "UC-002 BR-001");
     }

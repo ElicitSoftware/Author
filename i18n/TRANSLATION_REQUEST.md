@@ -39,7 +39,7 @@ button and menu labels short.
 | content language | A language a survey's own questions and options are published in, as opposed to the language of the tool itself | Translate consistently; keep it distinct from the tool's language |
 | base language | The language a survey's content is written in, and the one every untranslated string falls back to | Translate consistently |
 | out of date (translation) | A translation whose original wording has changed since it was made, so it is no longer shown | Translate consistently; not "expired" or "invalid" |
-| PDF, CSV, JSON, HTTP, OIDC, ID, URL, `.elicit` | Technical names | Keep as written |
+| PDF, CSV, JSON, HTTP, OIDC, ID, URL, `.esurvey` | Technical names | Keep as written |
 
 ## Rules for the translation
 
@@ -92,7 +92,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `loginView.redirecting` | Redirecting to sign-in… | Sign-in redirect page (rarely visible) · paragraph | 40 |  |
 | `logoutView.signingOut` | Signing out… | Sign-out redirect page (rarely visible) · paragraph | 40 |  |
 | `unauthorizedView.title` | Access Restricted | Access restricted page · heading | 30 |  |
-| `unauthorizedView.message` | You are authenticated but do not have the required permissions to access this application. Please contact your administrator to request the 'elicit_author' role for the Author application. | Access restricted page · paragraph; 'elicit_author' is a technical role name, keep it | 250 |  |
+| `unauthorizedView.message` | You are authenticated but do not have the required permissions to access this application. Please contact your administrator to request the 'survey_author' role for the Author application. | Access restricted page · paragraph; 'survey_author' is a technical role name, keep it | 250 |  |
 | `unauthorizedView.logout` | Logout | Access restricted page · button | 15 |  |
 | `structureNavigationTree.showRemoved` | Show removed | Drawer structure tree · checkbox label | 20 |  |
 | `structureNavigationTree.header` | Survey structure | Drawer structure tree · tree column header | 25 |  |
@@ -243,7 +243,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `exportDialog.revisionSummary` | Revision {0}: {1} | Export dialog · paragraph after export | 80 | params: {0} = revision number, {1} = list of table names with counts |
 | `importDefinitionView.pageTitle` | Import definition | Import page · browser tab title | 25 |  |
 | `importDefinitionView.title` | Import definition | Import page · heading | 25 |  |
-| `importDefinitionView.intro` | Upload an ELICIT_SURVEY_EXPORT_V1 (.elicit) file to open it in Author as a working copy. Every survey and element key in the file is kept exactly as it is, so a later export updates the same rows at every site that already applied it. A survey whose key is already open here is refused. | Import page · paragraph; ELICIT_SURVEY_EXPORT_V1 and .elicit are technical names | 400 |  |
+| `importDefinitionView.intro` | Upload an ELICIT_SURVEY_EXPORT_V1 (.esurvey) file to open it in Author as a working copy. Every survey and element key in the file is kept exactly as it is, so a later export updates the same rows at every site that already applied it. A survey whose key is already open here is refused. | Import page · paragraph; ELICIT_SURVEY_EXPORT_V1 and .esurvey are technical names | 400 |  |
 | `importDefinitionView.introDraft` | An ELICIT_SURVEY_DRAFT_V1 file is accepted too -- a definition drafted outside Author, which leaves its keys blank for Author to mint. Only Author reads that marker, so a draft cannot be installed at a site until it passes validation here and is exported. | Import page · second intro paragraph; ELICIT_SURVEY_DRAFT_V1 is a technical name | 300 |  |
 | `importDefinitionView.aiDraftLink` | No draft yet? Have an AI agent write one | Import page · link to the page that hands out the AI specification | 60 |  |
 | `importDefinitionView.imported` | Imported {0} | Import page · heading after import | 40 | params: {0} = survey name |
@@ -263,7 +263,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `aiDraftView.intro` | A survey can start from a draft written somewhere else. Take the specification to any AI session, describe the survey you want, and bring back the file it writes. Nothing leaves this installation on its own: you carry the specification out, and you carry the draft back. | AI draft page · intro paragraph | 350 |  |
 | `aiDraftView.step1` | Copy the prompt into an AI session, or download the specification and attach the file. | AI draft page · numbered step 1 of 4 | 110 |  |
 | `aiDraftView.step2` | Describe the survey you want. The agent asks about whatever decides structure: the topics to cover, what repeats per person or item, what has to be conditional. | AI draft page · numbered step 2 of 4 | 200 |  |
-| `aiDraftView.step3` | Save the .elicit file the agent writes. | AI draft page · numbered step 3 of 4; .elicit is a file extension, keep it | 60 |  |
+| `aiDraftView.step3` | Save the .esurvey file the agent writes. | AI draft page · numbered step 3 of 4; .esurvey is a file extension, keep it | 60 |  |
 | `aiDraftView.step4` | Import it here. Author mints every key on import, so the draft arrives as an ordinary working copy. | AI draft page · numbered step 4 of 4 | 130 |  |
 | `aiDraftView.copy` | Copy prompt to clipboard | AI draft page · primary button; copies the instruction plus the specification | 30 |  |
 | `aiDraftView.download` | Download the specification | AI draft page · link that downloads the specification file | 30 |  |
@@ -274,7 +274,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `aiDraftView.whatComesBack.p1` | A draft is not a deployable definition. It carries a marker only Author reads, so it cannot be installed at a site until you have reviewed it here and exported it. | AI draft page · paragraph | 220 |  |
 | `aiDraftView.whatComesBack.p2` | Expect to fix things. Open the imported survey, read the validation panel and correct what it reports, or send those messages back to the agent and import a corrected draft. | AI draft page · paragraph | 220 |  |
 | `aiDraftView.goToImport` | Go to Import definition | AI draft page · link to the import page; match the wording of mainLayout.nav.importDefinition | 30 |  |
-| `aiDraftView.promptPreamble` | I want to write a survey definition for the ElicitSurvey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .elicit draft file. | AI draft page · NOT shown on screen: the sentence copied to the clipboard in front of the specification, addressed by the author to an AI agent. The specification that follows it stays in English. | 300 |  |
+| `aiDraftView.promptPreamble` | I want to write a survey definition for the ElicitSurvey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .esurvey draft file. | AI draft page · NOT shown on screen: the sentence copied to the clipboard in front of the specification, addressed by the author to an AI agent. The specification that follows it stays in English. | 300 |  |
 | `guideView.pageTitle` | How a survey is put together | Guide page · browser tab title | 40 |  |
 | `guideView.title` | How a survey is put together | Guide page · heading | 40 |  |
 | `guideView.diagram.alt` | The designer board for a small survey called Family history: two step cards, About you and Each child, each holding section cards (You and Children, then Child) with question rows inside them, and a Show rule drawn from the question 'Has children' to the question 'Child count'. | Guide page · alternative text of the designer screenshot; Family history, About you, Each child, You, Children, Child, Has children and Child count are the names shown in the picture and stay in English | 400 |  |
@@ -326,11 +326,11 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `guideView.designing.reportingTags.desc` | — the ⋮ menu of a question or section offers Analysis tags…; the survey's Analysis… page lists them all with the tables and columns they produce. Tagged elements show a tag badge on the board, one entry per tag. | Guide page · rest of the bullet (keep the leading dash) | 300 |  |
 | `guideView.designing.structure.term` | Survey structure | Guide page · bold panel name starting a bullet | 20 |  |
 | `guideView.designing.structure.desc` | — the tree at the bottom of the drawer; click an element to select it on the board. Show removed reveals retired elements so they can be restored. | Guide page · rest of the bullet (keep the leading dash) | 200 |  |
-| `guideView.designing.p2` | When the structure is in place, add rules for anything conditional, tag what the site's analysis schema needs, mark what the reports show, check the validation panel on the survey overview, and Export… the .elicit file for the Admin app to install. | Guide page · paragraph; Export… must match the toolbar button | 250 |  |
+| `guideView.designing.p2` | When the structure is in place, add rules for anything conditional, tag what the site's analysis schema needs, mark what the reports show, check the validation panel on the survey overview, and Export… the .esurvey file for the Admin app to install. | Guide page · paragraph; Export… must match the toolbar button | 250 |  |
 | `guideView.reportingTags.h` | Analysis tags | Guide page · section heading | 40 |  |
 | `guideView.reportingTags.p1` | An analysis tag names a column of the star schema a site builds from the answers for analysis. Tag a question and its answers fill that column; tag a section as it appears in a step with a fixed value, and every respondent who reaches it is classified by that value. Tags that share a dimension share one table of values. Open a survey's Analysis page, or the 'Analysis tags…' item on a question or section, to manage them. Changing or removing an assigned tag is retroactive: answers already recorded at deployed sites are reclassified. Tags are not reports: what a respondent or an administrator reads is decided by the report marks on the survey's Reports page. | Guide page · paragraph | 500 |  |
 | `guideView.identity.h` | Identity and exporting | Guide page · section heading | 40 |  |
-| `guideView.identity.p1` | Every element gets a key the moment it is created and keeps it for life. Removing an element retires it rather than deleting it, so answers already recorded at a site keep their meaning. When the survey is ready you export a .elicit file; the Admin app installs it at a site the first time and updates it in place after that, matching elements by key. | Guide page · paragraph | 400 |  |
+| `guideView.identity.p1` | Every element gets a key the moment it is created and keeps it for life. Removing an element retires it rather than deleting it, so answers already recorded at a site keep their meaning. When the survey is ready you export a .esurvey file; the Admin app installs it at a site the first time and updates it in place after that, matching elements by key. | Guide page · paragraph | 400 |  |
 | `guideView.identity.p2` | Deleting a whole survey, from the Surveys list, is the one thing that does remove rows, and it cannot be undone. Download the backup it offers first: importing that file brings the survey back with every key. Sites that applied an export are not touched; to change them later, import the backup, edit and export again. | Guide page · paragraph on deleting a whole survey | 420 |  |
 | `guideView.legend.h` | Glyph legend | Guide page · heading of the glyph legend | 20 |  |
 | `guideView.legend.step` | Step, numbered by its display order | Guide page · legend entry | 50 |  |
@@ -1333,7 +1333,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `accessUserView.active` | Active | User page · checkbox label | 15 |  |
 | `accessUserView.active.helper` | An inactive user receives no role assigned here. | User page · helper text under the Active checkbox | 80 |  |
 | `accessUserView.roles.heading` | Roles assigned here | User page · section heading | 30 |  |
-| `accessUserView.roles.info` | Used only when the identity provider sends this person neither role. elicit_author opens the authoring pages; elicit_author_admin opens Access and System. Neither includes the other. | User page · explanation above the role checkboxes; elicit_author and elicit_author_admin are role names and stay as they are | 260 |  |
+| `accessUserView.roles.info` | Used only when the identity provider sends this person neither role. survey_author opens the authoring pages; survey_author_admin opens Access and System. Neither includes the other. | User page · explanation above the role checkboxes; survey_author and survey_author_admin are role names and stay as they are | 260 |  |
 | `accessUserView.roles` | Roles | User page · checkbox group label | 15 | identical |
 | `accessUserView.roles.oidc` | Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode. | User page · shown instead of the role checkboxes; DATABASE is a setting value and stays as it is | 180 |  |
 | `accessUserView.saved` | User saved | User page · notification after saving | 30 |  |
@@ -1359,11 +1359,11 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `error.access.detailTooLong` | A name or an email address has at most {0} characters. | User page · error | 80 | params: {0} = number |
 | `error.access.userGone` | That user no longer exists. | User page · error | 50 |  |
 | `error.access.surveyGone` | That survey no longer exists. | Survey access page and User page · error | 50 |  |
-| `error.access.notAuthor` | Authoring requires the elicit_author role. | Error message · an authoring action was tried without the authoring role; elicit_author is a role name and stays as it is | 80 |  |
+| `error.access.notAuthor` | Authoring requires the survey_author role. | Error message · an authoring action was tried without the authoring role; survey_author is a role name and stays as it is | 80 |  |
 | `error.import.alreadyPresentHidden` | A survey with this survey key is already in Author, and you have no access to it. Ask an author administrator to give it to you. | Import page, why a definition file was refused · Author is the product name; the survey must not be named | 220 |  |
 | `error.tag.usedBeyondAccess` | This tag is also used by {0} survey(s) you have no access to, so it cannot be changed here. | Error message · Analysis tags page, a tag shared with surveys of other authors | 160 | params: {0} = number of surveys |
-| `error.access.unknownRole` | Only elicit_author and elicit_author_admin can be assigned. | User page · error; the two role names stay as they are | 80 |  |
-| `error.access.lastAdministrator` | This is the only active author administrator. Give another user elicit_author_admin first. | User page · error; elicit_author_admin is a role name and stays as it is | 130 |  |
+| `error.access.unknownRole` | Only survey_author and survey_author_admin can be assigned. | User page · error; the two role names stay as they are | 80 |  |
+| `error.access.lastAdministrator` | This is the only active author administrator. Give another user survey_author_admin first. | User page · error; survey_author_admin is a role name and stays as it is | 130 |  |
 | `oidcDiagnosticsView.signIn` | Signed In Through: {0} | Authorization page · label in a monospace block | 40 | params: {0} = one of the two oidcDiagnosticsView.signIn.* values |
 | `oidcDiagnosticsView.signIn.provider` | identity provider | Authorization page · value of Signed In Through | 30 |  |
 | `oidcDiagnosticsView.signIn.header` | trusted proxy header {0} | Authorization page · value of Signed In Through (a proxy in front of Author signed the person in) | 40 | params: {0} = a header name such as X-Forwarded-User, stays as it is |
@@ -1397,7 +1397,7 @@ mainLayout.nav.logout=Logout
 loginView.redirecting=Redirecting to sign-in…
 logoutView.signingOut=Signing out…
 unauthorizedView.title=Access Restricted
-unauthorizedView.message=You are authenticated but do not have the required permissions to access this application. Please contact your administrator to request the 'elicit_author' role for the Author application.
+unauthorizedView.message=You are authenticated but do not have the required permissions to access this application. Please contact your administrator to request the 'survey_author' role for the Author application.
 unauthorizedView.logout=Logout
 structureNavigationTree.showRemoved=Show removed
 structureNavigationTree.header=Survey structure
@@ -1548,7 +1548,7 @@ exportDialog.download=Download {0}
 exportDialog.revisionSummary=Revision {0}: {1}
 importDefinitionView.pageTitle=Import definition
 importDefinitionView.title=Import definition
-importDefinitionView.intro=Upload an ELICIT_SURVEY_EXPORT_V1 (.elicit) file to open it in Author as a working copy. Every survey and element key in the file is kept exactly as it is, so a later export updates the same rows at every site that already applied it. A survey whose key is already open here is refused.
+importDefinitionView.intro=Upload an ELICIT_SURVEY_EXPORT_V1 (.esurvey) file to open it in Author as a working copy. Every survey and element key in the file is kept exactly as it is, so a later export updates the same rows at every site that already applied it. A survey whose key is already open here is refused.
 importDefinitionView.introDraft=An ELICIT_SURVEY_DRAFT_V1 file is accepted too -- a definition drafted outside Author, which leaves its keys blank for Author to mint. Only Author reads that marker, so a draft cannot be installed at a site until it passes validation here and is exported.
 importDefinitionView.aiDraftLink=No draft yet? Have an AI agent write one
 importDefinitionView.imported=Imported {0}
@@ -1568,7 +1568,7 @@ aiDraftView.title=Draft a survey with an AI agent
 aiDraftView.intro=A survey can start from a draft written somewhere else. Take the specification to any AI session, describe the survey you want, and bring back the file it writes. Nothing leaves this installation on its own: you carry the specification out, and you carry the draft back.
 aiDraftView.step1=Copy the prompt into an AI session, or download the specification and attach the file.
 aiDraftView.step2=Describe the survey you want. The agent asks about whatever decides structure: the topics to cover, what repeats per person or item, what has to be conditional.
-aiDraftView.step3=Save the .elicit file the agent writes.
+aiDraftView.step3=Save the .esurvey file the agent writes.
 aiDraftView.step4=Import it here. Author mints every key on import, so the draft arrives as an ordinary working copy.
 aiDraftView.copy=Copy prompt to clipboard
 aiDraftView.download=Download the specification
@@ -1579,7 +1579,7 @@ aiDraftView.whatComesBack.h=What comes back
 aiDraftView.whatComesBack.p1=A draft is not a deployable definition. It carries a marker only Author reads, so it cannot be installed at a site until you have reviewed it here and exported it.
 aiDraftView.whatComesBack.p2=Expect to fix things. Open the imported survey, read the validation panel and correct what it reports, or send those messages back to the agent and import a corrected draft.
 aiDraftView.goToImport=Go to Import definition
-aiDraftView.promptPreamble=I want to write a survey definition for the ElicitSurvey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .elicit draft file.
+aiDraftView.promptPreamble=I want to write a survey definition for the ElicitSurvey platform. The specification below tells you the survey model and the exact file format. Read it, ask me whatever you need to know about the survey I want, and then write me a complete .esurvey draft file.
 guideView.pageTitle=How a survey is put together
 guideView.title=How a survey is put together
 guideView.diagram.alt=The designer board for a small survey called Family history: two step cards, About you and Each child, each holding section cards (You and Children, then Child) with question rows inside them, and a Show rule drawn from the question 'Has children' to the question 'Child count'.
@@ -1631,11 +1631,11 @@ guideView.designing.reportingTags.term=Analysis tags
 guideView.designing.reportingTags.desc=— the ⋮ menu of a question or section offers Analysis tags…; the survey's Analysis… page lists them all with the tables and columns they produce. Tagged elements show a tag badge on the board, one entry per tag.
 guideView.designing.structure.term=Survey structure
 guideView.designing.structure.desc=— the tree at the bottom of the drawer; click an element to select it on the board. Show removed reveals retired elements so they can be restored.
-guideView.designing.p2=When the structure is in place, add rules for anything conditional, tag what the site's analysis schema needs, mark what the reports show, check the validation panel on the survey overview, and Export… the .elicit file for the Admin app to install.
+guideView.designing.p2=When the structure is in place, add rules for anything conditional, tag what the site's analysis schema needs, mark what the reports show, check the validation panel on the survey overview, and Export… the .esurvey file for the Admin app to install.
 guideView.reportingTags.h=Analysis tags
 guideView.reportingTags.p1=An analysis tag names a column of the star schema a site builds from the answers for analysis. Tag a question and its answers fill that column; tag a section as it appears in a step with a fixed value, and every respondent who reaches it is classified by that value. Tags that share a dimension share one table of values. Open a survey's Analysis page, or the 'Analysis tags…' item on a question or section, to manage them. Changing or removing an assigned tag is retroactive: answers already recorded at deployed sites are reclassified. Tags are not reports: what a respondent or an administrator reads is decided by the report marks on the survey's Reports page.
 guideView.identity.h=Identity and exporting
-guideView.identity.p1=Every element gets a key the moment it is created and keeps it for life. Removing an element retires it rather than deleting it, so answers already recorded at a site keep their meaning. When the survey is ready you export a .elicit file; the Admin app installs it at a site the first time and updates it in place after that, matching elements by key.
+guideView.identity.p1=Every element gets a key the moment it is created and keeps it for life. Removing an element retires it rather than deleting it, so answers already recorded at a site keep their meaning. When the survey is ready you export a .esurvey file; the Admin app installs it at a site the first time and updates it in place after that, matching elements by key.
 guideView.identity.p2=Deleting a whole survey, from the Surveys list, is the one thing that does remove rows, and it cannot be undone. Download the backup it offers first: importing that file brings the survey back with every key. Sites that applied an export are not touched; to change them later, import the backup, edit and export again.
 guideView.legend.h=Glyph legend
 guideView.legend.step=Step, numbered by its display order
@@ -2638,7 +2638,7 @@ accessUserView.email.invalid=Enter an email address, or leave this empty.
 accessUserView.active=Active
 accessUserView.active.helper=An inactive user receives no role assigned here.
 accessUserView.roles.heading=Roles assigned here
-accessUserView.roles.info=Used only when the identity provider sends this person neither role. elicit_author opens the authoring pages; elicit_author_admin opens Access and System. Neither includes the other.
+accessUserView.roles.info=Used only when the identity provider sends this person neither role. survey_author opens the authoring pages; survey_author_admin opens Access and System. Neither includes the other.
 accessUserView.roles=Roles
 accessUserView.roles.oidc=Roles are assigned in the identity provider. Author can keep them itself when it is started in the DATABASE authorization mode.
 accessUserView.saved=User saved
@@ -2664,11 +2664,11 @@ error.access.usernameTaken=A user named {0} already exists.
 error.access.detailTooLong=A name or an email address has at most {0} characters.
 error.access.userGone=That user no longer exists.
 error.access.surveyGone=That survey no longer exists.
-error.access.notAuthor=Authoring requires the elicit_author role.
+error.access.notAuthor=Authoring requires the survey_author role.
 error.import.alreadyPresentHidden=A survey with this survey key is already in Author, and you have no access to it. Ask an author administrator to give it to you.
 error.tag.usedBeyondAccess=This tag is also used by {0} survey(s) you have no access to, so it cannot be changed here.
-error.access.unknownRole=Only elicit_author and elicit_author_admin can be assigned.
-error.access.lastAdministrator=This is the only active author administrator. Give another user elicit_author_admin first.
+error.access.unknownRole=Only survey_author and survey_author_admin can be assigned.
+error.access.lastAdministrator=This is the only active author administrator. Give another user survey_author_admin first.
 oidcDiagnosticsView.signIn=Signed In Through: {0}
 oidcDiagnosticsView.signIn.provider=identity provider
 oidcDiagnosticsView.signIn.header=trusted proxy header {0}

@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ManualResourceTest {
 
     @Test
-    @TestSecurity(user = "manual.author", roles = {"elicit_author"})
+    @TestSecurity(user = "manual.author", roles = {"survey_author"})
     void anAuthorGetsTheManual() {
         Response response = given().when().get("/api/manual").then()
                 .statusCode(200)
@@ -46,9 +46,9 @@ class ManualResourceTest {
     }
 
     @Test
-    @TestSecurity(user = "manual.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "manual.admin", roles = {"survey_author_admin"})
     void theAdminRoleAloneIsRefused() {
-        // UC-002 BR-001: elicit_author_admin does not imply elicit_author, and the manual follows the
+        // UC-002 BR-001: survey_author_admin does not imply survey_author, and the manual follows the
         // authoring views rather than the System pages.
         given().when().get("/api/manual").then().statusCode(403);
     }

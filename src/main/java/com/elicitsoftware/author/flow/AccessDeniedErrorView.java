@@ -33,7 +33,7 @@ import jakarta.annotation.security.PermitAll;
  * {@link UnauthorizedView} - correct either way today, but an explicit annotation keeps
  * this view reachable even if {@code UnauthorizedView}'s own annotation ever changes.
  * <p>
- * Someone holding only {@code elicit_author_admin} is forwarded to the user list instead
+ * Someone holding only {@code survey_author_admin} is forwarded to the user list instead
  * (UC-002 A4).
  */
 @PermitAll

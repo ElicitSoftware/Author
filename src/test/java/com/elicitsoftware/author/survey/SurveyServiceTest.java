@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-003 Create Survey, UC-004 Edit Survey Metadata, UC-008 step 4 (export attribution). */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class SurveyServiceTest {
 
     @Inject
@@ -52,7 +52,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_mintsKeyAppendsOrderAndRecordsAuthor() {
         int before = service.nextDisplayOrder();
         Survey created = service.create(draft("UC003 created"));
@@ -67,7 +67,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_keepsASuppliedKeyVerbatim() {
         UUID key = UUID.randomUUID();
         Survey d = draft("UC003 keyed");
@@ -77,7 +77,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_rejectsMissingNameWithFieldMessage() {
         Survey d = draft("x");
         d.name = "   ";
@@ -87,7 +87,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_rejectsANameOrTitleThatIsNotOneLine() {
         for (String control : new String[]{"\n", "\r", "\t", "\u0000"}) {
             Survey named = draft("UC003 two" + control + "lines");
@@ -106,7 +106,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.two", roles = {"elicit_author"})
+    @TestSecurity(user = "author.two", roles = {"survey_author"})
     void updateMetadata_rejectsANameOrTitleThatIsNotOneLine() {
         Survey created = service.create(draft("UC004 single line"));
 
@@ -122,7 +122,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_rejectsDuplicateNameAsFieldError() {
         AuthoringException ex = assertThrows(AuthoringException.class, () -> service.create(draft("AuthorFixture")));
         assertEquals("name", ex.field(), "UC-003 A2 / BR-002: name unique within Author");
@@ -131,7 +131,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.two", roles = {"elicit_author"})
+    @TestSecurity(user = "author.two", roles = {"survey_author"})
     void updateMetadata_editsInPlaceAndKeepsKeyAndOrder() {
         Survey created = service.create(draft("UC004 before"));
         UUID key = created.surveyKey;
@@ -151,14 +151,14 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void updateMetadata_unknownSurveyIsReported() {
         assertThrows(AuthoringException.class, () -> service.updateMetadata(-1, draft("nope")));
     }
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "exporter", roles = {"elicit_author"})
+    @TestSecurity(user = "exporter", roles = {"survey_author"})
     void stampExport_recordsAuthorAndReleaseNote() {
         Survey created = service.create(draft("UC008 stamp"));
         Survey stamped = service.stampExport(created.id, "  first release  ");
@@ -184,7 +184,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_addsTheTagAndLeavesTheRestOfTheSetAlone() {
         // The curated set (author.content.languages=en,ar,es-419) has only two non-base tags, so
         // this can no longer show a third tag arriving alongside two untouched ones -- one
@@ -199,7 +199,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_isTheFirstLanguageOfASurveyThatPublishedNone() {
         Survey s = withLanguages("UC044 first", "en", null);
         assertEquals("ar", service.publishLanguage(s.id, "ar").contentLanguages);
@@ -207,7 +207,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_storesTheTagCanonically() {
         Survey s = withLanguages("UC044 canon", "en", null);
         // Underscore form on purpose: translations_es_419.properties is how the bundle spells it,
@@ -218,7 +218,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_refusesTheBaseLanguage() {
         Survey s = withLanguages("UC044 base", "en", null);
         AuthoringException e = assertThrows(AuthoringException.class,
@@ -229,7 +229,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_refusesTheBaseLanguageHoweverItWasStored() {
         // copyMetadata only trims the base language, so "EN" is storable; the comparison
         // canonicalizes both sides rather than assuming a form.
@@ -239,7 +239,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_refusesATagItAlreadyPublishes() {
         Survey s = withLanguages("UC044 dupe", "en", "ar");
         AuthoringException e = assertThrows(AuthoringException.class,
@@ -250,7 +250,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_refusesATagElicitDoesNotCarry() {
         // UC-044 BR-004: only the curated set (author.content.languages) may be published -- a
         // language the shipped chrome does not carry is one Survey's ContentTranslator silently
@@ -267,7 +267,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_refusesWhatIsNotALanguage() {
         Survey s = withLanguages("UC044 junk", "en", null);
         // Not fr_CA any more: the underscore spelling is now read rather than refused, so it
@@ -283,7 +283,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_refusesASetThatWouldNotFitTheColumn() {
         // content_languages is varchar(255). Forty-two five-character tags store as 251 characters
         // (5 each plus 41 commas), so one more tag would not fit and must be refused rather than
@@ -311,7 +311,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void publishLanguage_unknownSurveyIsReported() {
         AuthoringException e = assertThrows(AuthoringException.class,
                 () -> service.publishLanguage(-1, "fr"));
@@ -322,7 +322,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_refusesAContentLanguageElicitDoesNotCarry() {
         // UC-044 BR-004: a set handed to create() -- the tests' way of seeding one -- passes the
         // same curated check as publishLanguage.
@@ -337,7 +337,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void updateMetadata_leavesThePublishedSetAsStored() {
         // UC-004 BR-005: the details form no longer carries the set, so whatever the edited bean
         // holds -- nothing, or a stale copy -- must not overwrite what the Translations page set.
@@ -356,7 +356,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.two", roles = {"elicit_author"})
+    @TestSecurity(user = "author.two", roles = {"survey_author"})
     void withdrawLanguage_removesTheTagAndKeepsTheRest() {
         Survey s = withLanguages("UC044 withdraw", "en", "ar,es-419");
 
@@ -369,7 +369,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void withdrawLanguage_takesOutATagElicitDoesNotCarry() {
         // UC-044 BR-004: the one thing an author may do with an uncurated tag is remove it. Seeded
         // on the column, standing in for an import; publishLanguage would refuse "fr".
@@ -381,7 +381,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void withdrawLanguage_refusesALanguageTheSurveyDoesNotPublish() {
         Survey s = withLanguages("UC044 withdraw missing", "en", "ar");
 
@@ -403,7 +403,7 @@ class SurveyServiceTest {
     // UC-004 BR-006: a survey gets its address path from its name, and a number when it is taken.
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_givesAnAddressPathFromTheNameAndAFreeOneWhenItIsTaken() {
         Survey first = service.create(draft("UC004 Path: Survey"));
         assertEquals("uc004-path-survey", first.urlPath);
@@ -414,7 +414,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void create_keepsAnEnteredAddressPathAndRefusesABadOne() {
         Survey draft = draft("UC004 entered path");
         draft.urlPath = " my_path-1 ";
@@ -439,7 +439,7 @@ class SurveyServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void updateMetadata_keepsThePathWhenNoneIsEnteredAndMovesItWhenOneIs() {
         Survey created = service.create(draft("UC004 keep path"));
         Survey edited = draft("UC004 renamed");

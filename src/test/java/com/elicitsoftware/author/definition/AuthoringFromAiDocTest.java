@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Keeps {@code docs/ai/AUTHORING_FROM_AI.md} honest (UC-042, NFR-017).
  *
- * <p>The document tells an AI agent how to write a {@code .elicit} definition without access to
+ * <p>The document tells an AI agent how to write a {@code .esurvey} definition without access to
  * this source tree, so anything in it that restates the code can go stale silently and the only
  * symptom is a model producing files nobody can import. This test is the gate: the document's
  * field counts, table order, format markers, lookup ids and worked example are all checked
@@ -54,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class AuthoringFromAiDocTest {
 
     private static final Path DOC = Path.of("docs", "ai", "AUTHORING_FROM_AI.md");

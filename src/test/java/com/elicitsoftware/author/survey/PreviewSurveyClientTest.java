@@ -127,7 +127,7 @@ class PreviewSurveyClientTest {
             AuthoringException refusal = assertThrows(AuthoringException.class, () -> client(unset).dropReportingSchema(KEY));
 
             assertTrue(refusal.getMessage().contains("service token not configured"), refusal.getMessage());
-            assertTrue(refusal.getMessage().contains("ELICIT_SERVICE_TOKEN"), refusal.getMessage());
+            assertTrue(refusal.getMessage().contains("SURVEY_SERVICE_TOKEN"), refusal.getMessage());
         }
         assertTrue(atPreview.isEmpty(), "an unauthenticated request is never sent");
     }
@@ -151,7 +151,7 @@ class PreviewSurveyClientTest {
 
         AuthoringException refusal = assertThrows(AuthoringException.class, () -> client(TOKEN).dropReportingSchema(KEY));
 
-        assertTrue(refusal.getMessage().contains("ELICIT_SERVICE_TOKEN"), refusal.getMessage());
+        assertTrue(refusal.getMessage().contains("SURVEY_SERVICE_TOKEN"), refusal.getMessage());
         assertTrue(refusal.getMessage().contains("same service token"), refusal.getMessage());
     }
 

@@ -4,7 +4,7 @@ The Author image carries **English only**. Every other language of the tool's ow
 strings (navigation, buttons, menus, grid headers, dialog labels, notifications and the built-in
 guide; UC-040) is supplied by the deployment from a mounted directory. They are not survey content:
 the words an author writes into a survey are translated on the Translations page, stored in
-`survey.translations`, and travel inside the `.elicit` export (UC-043..UC-046).
+`survey.translations`, and travel inside the `.esurvey` export (UC-043..UC-046).
 
 | Where | What it is |
 | --- | --- |

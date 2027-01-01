@@ -25,7 +25,7 @@ import java.util.Map;
  * and Author's fixtures. The application datasource connects as the superuser so Flyway can
  * DDL and so tests never fail on privilege gaps; privilege regressions in the {@code survey}
  * schema are Survey's concern. Author's own migrations create the {@code author} schema through
- * the {@code owner} datasource, as {@code elicit_owner}; {@code AuthorSchemaGrantsTest} checks
+ * the {@code owner} datasource, as {@code survey_db_owner}; {@code AuthorSchemaGrantsTest} checks
  * what they grant.</p>
  */
 public class PostgresTestResource implements QuarkusTestResourceLifecycleManager {
@@ -47,7 +47,7 @@ public class PostgresTestResource implements QuarkusTestResourceLifecycleManager
                 // Author's own migrations run as the schema owner, as they do at a site (C-005).
                 // The owner datasource follows the address above; the role is created by
                 // db/testcontainers-init.sql.
-                "quarkus.datasource.owner.username", "elicit_owner",
+                "quarkus.datasource.owner.username", "survey_db_owner",
                 "quarkus.datasource.owner.password", "SURVEYPW");
     }
 

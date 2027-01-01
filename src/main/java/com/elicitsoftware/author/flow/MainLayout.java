@@ -185,7 +185,7 @@ public class MainLayout extends AppLayout implements AfterNavigationListener {
 
     /**
      * The Access section: the users Author knows and, in the {@code DATABASE} authorization mode,
-     * their roles (UC-055, UC-056), and the authors of every survey (UC-054). Gated on {@code elicit_author_admin}, like the System section.
+     * their roles (UC-055, UC-056), and the authors of every survey (UC-054). Gated on {@code survey_author_admin}, like the System section.
      */
     private SideNavItem createAccessSection() {
         SideNavItem accessSection = new SideNavItem(getTranslation("mainLayout.nav.access"));
@@ -199,7 +199,7 @@ public class MainLayout extends AppLayout implements AfterNavigationListener {
 
     /**
      * The System section: setup and diagnostics for the administrator or operator wiring up a
-     * deployment (UC-034 to UC-038). Gated on {@code elicit_author_admin}, which grants no authoring.
+     * deployment (UC-034 to UC-038). Gated on {@code survey_author_admin}, which grants no authoring.
      */
     private SideNavItem createSystemSection() {
         SideNavItem systemSection = new SideNavItem(getTranslation("mainLayout.nav.system"));

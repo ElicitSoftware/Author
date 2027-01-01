@@ -10,7 +10,7 @@ paths:
 - Run tests through the Quarkus Dev MCP tools (`devui-testing_runTests`, `devui-testing_runTest`),
   not `mvn test`; see `quarkus.md`.
 - Use `@QuarkusTest` for integration tests; Dev Services starts the backing services.
-- A test that calls a `@SurveyGuarded` service signs in (`@TestSecurity` with `elicit_author`);
+- A test that calls a `@SurveyGuarded` service signs in (`@TestSecurity` with `survey_author`);
   `FixtureGrantCallback` grants it the surveys already in the test database.
 - Tests replay a verbatim mirror of Survey's migrations (`src/test/resources/db/schema-mirror`,
   refreshed by `scripts/sync-survey-schema.sh`) into a Testcontainers Postgres.

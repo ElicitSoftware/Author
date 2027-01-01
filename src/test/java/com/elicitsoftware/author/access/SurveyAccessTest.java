@@ -65,7 +65,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = SurveyAccessTest.ME, roles = {"elicit_author"})
+@TestSecurity(user = SurveyAccessTest.ME, roles = {"survey_author"})
 class SurveyAccessTest {
 
     static final String ME = "surveyaccess.me";
@@ -195,7 +195,7 @@ class SurveyAccessTest {
 
     /** UC-053 BR-001: the administrator role opens no survey, whatever is granted. */
     @Test
-    @TestSecurity(user = "surveyaccess.adminonly", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "surveyaccess.adminonly", roles = {"survey_author_admin"})
     void theAdministratorRoleAloneOpensNoSurvey() {
         // Even with a grant on a survey, as an author administrator may give themselves.
         Integer any = Survey.<Survey>findAll().firstResult().id;

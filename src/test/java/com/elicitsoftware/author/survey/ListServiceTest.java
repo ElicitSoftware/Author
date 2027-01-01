@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-014 Manage Select Groups and Items. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class ListServiceTest {
 
     @Inject
@@ -71,7 +71,7 @@ class ListServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "list.author", roles = {"elicit_author"})
+    @TestSecurity(user = "list.author", roles = {"survey_author"})
     void create_mintsKeysAndOrdersOptions() {
         Survey s = fixture();
         SelectGroup g = service.create(s.id, draft("Colors"), List.of(
@@ -99,7 +99,7 @@ class ListServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "list.author", roles = {"elicit_author"})
+    @TestSecurity(user = "list.author", roles = {"survey_author"})
     void update_editsInPlaceRetiresRemovedAndAddsNew() {
         Survey s = fixture();
         SelectGroup g = yesNo(s);
@@ -137,7 +137,7 @@ class ListServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "list.author", roles = {"elicit_author"})
+    @TestSecurity(user = "list.author", roles = {"survey_author"})
     void assignList_choiceTypeOnly() {
         Survey s = fixture();
         SelectGroup g = yesNo(s);

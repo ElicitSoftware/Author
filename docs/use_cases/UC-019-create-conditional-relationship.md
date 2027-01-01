@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The designer board is open, and the survey has at least one question assigned to a section.
 
 ## Main Success Scenario

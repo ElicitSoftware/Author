@@ -175,7 +175,7 @@ Non-functional (Usability):
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role and has the designer open.
+- The author is signed in with the `survey_author` role and has the designer open.
 - At least one edit has been made in this designer session (for undo) or undone (for redo).
 
 ## Main Success Scenario

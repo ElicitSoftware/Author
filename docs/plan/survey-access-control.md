@@ -7,19 +7,19 @@ precedence over this document once they are written.
 Status (2026-12-17): PRs 1 to 3 and 5 have landed (#185, #196, #198, #200); PR 4, the manual
 chapter and end-to-end, is #201. Section 5 was rewritten on that date for a path per survey,
 before #200 implemented it. Earlier status
-(2026-11-16): only the rename of `elicit_admin` to `elicit_author_admin` has landed (#99).
+(2026-11-16): only the rename of `survey_admin` to `survey_author_admin` has landed (#99).
 The new requirement and use-case IDs were renumbered on that date, because the installation
 manual (#101) took the ones first chosen here: the new IDs start at FR-080, NFR-027, C-029 and
 UC-053.
 
 ## Context
 
-Today anyone holding `elicit_author` can open, edit, export and delete every survey in the
+Today anyone holding `survey_author` can open, edit, export and delete every survey in the
 authoring database. There is no user table, no owner column and no check narrower than the
 role (FR-033, UC-002 BR-001). The goal is to limit which users can alter which surveys, using
 the same identity model as Admin (OIDC principal matched to a local user row, with an optional
 local-table role fallback), plus screens to manage the user/survey relationships, gated on
-`elicit_author_admin`. That is Author's existing administrator role, renamed from `elicit_admin`
+`survey_author_admin`. That is Author's existing administrator role, renamed from `survey_admin`
 so it is not confused with Admin's role of that name; it gates the System section too.
 
 Decisions already made:
@@ -29,9 +29,9 @@ Decisions already made:
    `survey` schema".
 2. **Ungranted surveys are hidden**: absent from the list, URLs answer "not found". No
    read-only mode.
-3. **`elicit_author_admin` is manage-only.** It opens the access screens and the System
+3. **`survey_author_admin` is manage-only.** It opens the access screens and the System
    section, and nothing else. To
-   edit a survey an author admin also needs `elicit_author` and a grant, which they may give
+   edit a survey an author admin also needs `survey_author` and a grant, which they may give
    themselves.
 4. **No backfill.** A new deployment has no surveys; whoever creates or imports one is given a
    grant row for it. Everything else is denied by default.
@@ -46,7 +46,7 @@ creates the schema itself):
 | Table | Columns | Notes |
 | --- | --- | --- |
 | `author.users` | `id`, `username` (unique), `first_name`, `last_name`, `email`, `active`, `created_at`, `last_seen_at` | `username` = OIDC principal name, as in Admin. Names nullable (some identity providers send none). |
-| `author.user_roles` | `user_id`, `role_name` | PK on both; CHECK `role_name IN ('elicit_author','elicit_author_admin')`. Used only in DATABASE mode. |
+| `author.user_roles` | `user_id`, `role_name` | PK on both; CHECK `role_name IN ('survey_author','survey_author_admin')`. Used only in DATABASE mode. |
 | `author.user_surveys` | `user_id`, `survey_key uuid`, `granted_by`, `granted_at` | PK `(user_id, survey_key)`; index on `survey_key`. |
 
 - **Grants key on `survey_key`, with no foreign key to `survey.surveys`.** The key is the
@@ -54,24 +54,24 @@ creates the schema itself):
   migration depend on the preview Survey having migrated first, and would force an ordering
   between two Flyway instances in tests. Access is resolved by a join, so a dangling grant is
   inert; `SurveyService.delete` removes a survey's grants in its own transaction.
-- Grants `USAGE` on the schema and DML on the three tables to `survey_user`.
+- Grants `USAGE` on the schema and DML on the three tables to `survey_db_user`.
 
 Configuration, mirroring Admin's `owner` block (`Admin/src/main/resources/application.properties`,
 the `quarkus.datasource.owner.*` and `quarkus.flyway.owner.*` lines):
 
 - `pom.xml`: move `quarkus-flyway` and `quarkus-flyway-postgresql` from test to compile scope;
   rewrite the comment above them; regenerate and commit `Notice.txt`.
-- `src/main/resources/application.properties`: a named `owner` datasource (`elicit_owner`,
-  `${ELICIT_OWNER_DB_PASSWORD}`), `quarkus.flyway.owner.schemas=author`,
+- `src/main/resources/application.properties`: a named `owner` datasource (`survey_db_owner`,
+  `${SURVEY_OWNER_DB_PASSWORD}`), `quarkus.flyway.owner.schemas=author`,
   `create-schemas=true`, `table=flyway_author_history`, `locations=db/migration`,
   `migrate-at-start=true`; `%dev` URL and password; add
   `com.elicitsoftware.author.access.model` to `quarkus.hibernate-orm.packages`;
-  `elicit.authorization.mode=${ELICIT_AUTHORIZATION:OIDC}`.
+  `survey.authorization.mode=${SURVEY_AUTHORIZATION:OIDC}`.
 - Tests keep the schema mirror untouched. The existing `%test.quarkus.flyway.*` block (default
   datasource, `db/schema-mirror,db/test`) stays; `PostgresTestResource.start()` additionally
-  supplies the `owner` datasource URL and credentials (`elicit_owner` already exists in
+  supplies the `owner` datasource URL and credentials (`survey_db_owner` already exists in
   `db/testcontainers-init.sql`). Hibernate `validate` then covers the new tables at every boot.
-- Deployment: add `ELICIT_OWNER_DB_PASSWORD` and the `owner` JDBC URL to the `author` service
+- Deployment: add `SURVEY_OWNER_DB_PASSWORD` and the `owner` JDBC URL to the `author` service
   in the umbrella's `docker-compose.yml`, `e2e_multisite/site1/docker-compose.yml` and
   `e2e_multisite_multilingual/usa/docker-compose.yml` (Elicit#72 moved all three there); add the password to
   `diagnostics/RequiredConfigCheck.java`.
@@ -82,14 +82,14 @@ the `quarkus.datasource.owner.*` and `quarkus.flyway.owner.*` lines):
   (the value already written to `published_by`).
 - **Provisioning** (new `access/UserRegistrar`): an upsert run once per Vaadin session from a
   UI-init listener beside `NavigationControlAccessCheckerInitializer`, and lazily when a
-  creator is granted. Only for identities holding `elicit_author` or `elicit_author_admin`.
+  creator is granted. Only for identities holding `survey_author` or `survey_author_admin`.
   Names and email come from the ID token where present (the `OidcDiagnosticsView` pattern).
 - **Pre-registration:** an author admin can add a username before that person's first sign-in.
 - **Authorization mode:** port Admin's `AuthorizationModeConfig` and `UserRoleDatabaseLookup`
   (pointed at `author.user_roles`), and reshape
   `security/RoleSecurityIdentityAugmentor.java` to Admin's logic: a role from OIDC always
   wins; only a roleless identity in DATABASE mode gets roles from the local table.
-- **`security/AuthorRoles.java`:** `AUTHOR_ADMIN = "elicit_author_admin"` exists already (the
+- **`security/AuthorRoles.java`:** `AUTHOR_ADMIN = "survey_author_admin"` exists already (the
   renamed `ADMIN`); `ALL` becomes the two roles.
 - **`security/CurrentUser.java`:** add `isAuthorAdmin()`, `roleSource()`,
   `displayName()`, `userId()`.
@@ -105,7 +105,7 @@ Admin enforces its department scoping only in views; this does not copy that. Ne
 - `SurveyGrants`: `grantCreator(UUID)`, `grant`, `revoke`, `removeAllFor(UUID)`.
 - `@SurveyGuarded` (class-level interceptor binding), `@SurveyId` (parameter annotation),
   `@NotSurveyBound("reason")` (explicit opt-out), and `SurveyGuardInterceptor`.
-  - Every intercepted call requires `elicit_author`.
+  - Every intercepted call requires `survey_author`.
   - The survey is taken from a `@SurveyId` parameter, a `Survey` parameter, or a
     `StructuralElement` parameter.
   - A method that names no survey and has no opt-out throws: a forgotten annotation fails
@@ -142,7 +142,7 @@ Gate tests:
 
 ### 4. Management interface
 
-All gated on `elicit_author_admin`, reading through a separate `access/AccessAdminService`
+All gated on `survey_author_admin`, reading through a separate `access/AccessAdminService`
 that never goes through `SurveyService`. Modelled on Admin's `UsersView`/`EditUserView` and
 Author's System views.
 
@@ -153,10 +153,10 @@ Author's System views.
 | `flow/access/AccessUserView` | `access/users/:id?` | Edit a user: active flag and a multi-select of surveys. Role assignment shown only in DATABASE mode. |
 
 - `flow/MainLayout.java`: a new "Access" nav section beside the System section.
-- Landing: `/` becomes role-aware, so an author admin without `elicit_author` lands on
+- Landing: `/` becomes role-aware, so an author admin without `survey_author` lands on
   `access/surveys` (today it lands on the access-restricted page).
-- `keycloak/esurvey-realm.json`: the `elicit_author_admin` client role exists and is mapped to
-  `admin` already (renamed from `elicit_admin`); add an
+- `keycloak/esurvey-realm.json`: the `survey_author_admin` client role exists and is mapped to
+  `admin` already (renamed from `survey_admin`); add an
   `authoradmin` user holding only that role to exercise manage-only.
 
 ### 5. The preview Survey
@@ -184,7 +184,7 @@ the preview only opens for an access code Author handed out.
   12-character access code (the longest Survey's login accepts, from the alphabet Survey's
   `RandomStringGenerator` uses, drawn with `SecureRandom`, retried when the survey already has
   the code) and returns `<preview address>/<path>/<access code>`. Author connects as
-  `survey_user`, which already holds INSERT on `survey.respondents`. Being guarded, the method
+  `survey_db_user`, which already holds INSERT on `survey.respondents`. Being guarded, the method
   is reachable only for a survey the author is granted, so an issued code is the only door and
   an author holds codes only for their own surveys.
 - **Every click issues a new respondent**, so each preview starts from a blank survey. The
@@ -240,11 +240,11 @@ it in the configuration reference and the manual chapter:
   claim. Entra emits app roles in a `roles` claim and fills `groups` with object IDs, omitting it
   above 200 groups. A site that manages ElicitSurvey's roles in such a provider sets
   `quarkus.oidc.roles.role-claim-path` (to `roles` on Entra) on Author and on Admin; the role
-  names (`elicit_author`, `elicit_author_admin`) are then app-role values. The
+  names (`survey_author`, `survey_author_admin`) are then app-role values. The
   `keycloak/esurvey-realm.json` step in section 4 is the bundled example only.
 - **DATABASE mode is the expected route on a non-Keycloak provider**, not a corner case. Without
   the claim path every such user arrives roleless and reaches the `author.user_roles` lookup, and
-  `ELICIT_AUTHOR_BOOTSTRAP_ADMIN` is then the first-run path rather than a fallback. The manual
+  `SURVEY_AUTHOR_BOOTSTRAP_ADMIN` is then the first-run path rather than a fallback. The manual
   chapter leads with it for that audience, with the claim-path setting beside it for sites that
   prefer provider-managed roles. The mechanism is Admin's unchanged: a provider role always
   wins, and the table is consulted only when the provider supplies none.
@@ -275,7 +275,7 @@ it in the configuration reference and the manual chapter:
 ### Defaults chosen
 
 - **First author admin in DATABASE mode:** a property,
-  `elicit.author.bootstrap-admin=${ELICIT_AUTHOR_BOOTSTRAP_ADMIN:}`, applied at startup when no
+  `survey.author.bootstrap-admin=${SURVEY_AUTHOR_BOOTSTRAP_ADMIN:}`, applied at startup when no
   active user holds the role. Admin instead ships a seeded `admin` account.
 - **Last author admin:** cannot be deactivated or demoted in DATABASE mode.
 - **Only author admins grant access.** A granted author cannot share a survey with others.
@@ -292,14 +292,14 @@ Use the `aiup-core` skills: `/requirements`, `/use-case-diagram`, `/use-case-spe
 | ID | Change |
 | --- | --- |
 | FR-080 (new) | Limit Surveys to Granted Authors |
-| FR-081 (new) | Manage Survey Access (`elicit_author_admin`) |
+| FR-081 (new) | Manage Survey Access (`survey_author_admin`) |
 | FR-082 (new) | Manage Author Users |
 | FR-083 (new) | Assign Roles Locally (DATABASE mode) |
 | NFR-027 (new) | Access enforced below the interface (the two gate tests) |
-| C-029 (new) | Access data is local: never in a `.elicit` file, never at a site |
+| C-029 (new) | Access data is local: never in a `.esurvey` file, never at a site |
 | C-030 (new) | Scope of access control (see Limitations) |
 | C-005 | Narrowed to "No Migrations of the Survey Schema" |
-| C-008 | Adds `elicit_author_admin` and the Admin-style local role fallback |
+| C-008 | Adds `survey_author_admin` and the Admin-style local role fallback |
 | FR-033 | Role plus grant |
 | FR-003, FR-043, FR-046 | Import pointer only when openable; diagnostics cover the `author` schema and role source |
 
@@ -331,7 +331,7 @@ redirect URIs, with Keycloak and Entra as the two worked examples), `README.md`,
 New: `AuthorSchemaGrantsTest`, `RoleSecurityIdentityAugmentorDatabaseModeTest` (with a
 `DatabaseAuthorizationTestProfile`, as in Admin), `UserRegistrarTest`, `BootstrapAdminTest`,
 `SurveyAccessTest` (user A creates; user B is denied on list, find, each service family,
-export, delete and re-import; revocation; inactive user; admin without `elicit_author`),
+export, delete and re-import; revocation; inactive user; admin without `survey_author`),
 `AccessAdminServiceTest`, view tests for the three access views, the two gate tests, and an
 exporter assertion that no access data appears in the file. All cite the UC and BR IDs.
 
@@ -380,10 +380,10 @@ accumulate before they are enforced, so `main` stays usable.
      not-found.
   4. Sign in as `authoradmin`: only the Access section is shown; grant the second author;
      confirm they can now open and edit the survey.
-  5. Import a `.elicit` whose key belongs to a hidden survey and confirm the message names
+  5. Import a `.esurvey` whose key belongs to a hidden survey and confirm the message names
      nothing.
   6. Export a survey and confirm the file carries no access data.
-  7. Restart with `ELICIT_AUTHORIZATION=DATABASE` and `ELICIT_AUTHOR_BOOTSTRAP_ADMIN` set, and
+  7. Restart with `SURVEY_AUTHORIZATION=DATABASE` and `SURVEY_AUTHOR_BOOTSTRAP_ADMIN` set, and
      confirm a roleless Keycloak user gets roles from `author.user_roles`.
 - The realm change only loads into a fresh Keycloak, so `keycloak/db` has to be cleared first.
 

@@ -30,7 +30,7 @@ import static org.hamcrest.Matchers.equalTo;
 class TrustedProxyTest {
 
     @Test
-    @TestSecurity(user = "proxy.author", roles = {"elicit_author"})
+    @TestSecurity(user = "proxy.author", roles = {"survey_author"})
     void aTrustedProxyDecidesTheSiteAddressAndTheClient() {
         given()
                 .header("X-Forwarded-Proto", "https")

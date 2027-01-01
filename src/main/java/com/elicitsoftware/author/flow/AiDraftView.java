@@ -43,7 +43,7 @@ import jakarta.inject.Inject;
  * The other two paths — the blank form (UC-003) and importing a definition (UC-005) — are
  * actions Author performs. This one is a round trip that happens somewhere else: the author
  * takes the specification to an AI session, describes the survey they want, and comes back with
- * a {@code .elicit} draft to import. So the page's job is to hand over the specification and to
+ * a {@code .esurvey} draft to import. So the page's job is to hand over the specification and to
  * state the round trip, not to perform any of it (BR-006).
  * <p>
  * The specification itself is English, the language it is written and gated in (NFR-017). The

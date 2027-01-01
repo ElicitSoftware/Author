@@ -97,7 +97,7 @@ class RoleSecurityIdentityAugmentorDatabaseModeTest {
     @Test
     void anotherApplicationsRoleDoesNotCountAsAnAuthorRole() {
         AuthorUsers.put("site.admin", true, AuthorRoles.AUTHOR);
-        SecurityIdentity session = signIn("site.admin", "elicit_admin", "offline_access");
+        SecurityIdentity session = signIn("site.admin", "survey_admin", "offline_access");
         assertTrue(session.hasRole(AuthorRoles.AUTHOR));
         assertEquals(RoleSecurityIdentityAugmentor.ROLE_SOURCE_DATABASE, roleSource(session));
     }

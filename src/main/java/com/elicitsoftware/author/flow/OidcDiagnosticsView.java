@@ -34,7 +34,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 /**
  * OIDC diagnostics (UC-038): the current sign-in's principal, roles, the authorization mode and
  * where the roles came from, and the tokens masked to their last four characters unless
- * {@code elicit.debug.reveal-tokens=true}. Mirrors the Admin console's page.
+ * {@code survey.debug.reveal-tokens=true}. Mirrors the Admin console's page.
  */
 @Route(value = "oidc", layout = MainLayout.class)
 @RolesAllowed(AuthorRoles.AUTHOR_ADMIN)
@@ -58,7 +58,7 @@ public class OidcDiagnosticsView extends VerticalLayout implements HasDynamicTit
     @Inject
     Instance<AccessTokenCredential> accessTokenInstance;
 
-    @ConfigProperty(name = "elicit.debug.reveal-tokens", defaultValue = "false")
+    @ConfigProperty(name = "survey.debug.reveal-tokens", defaultValue = "false")
     boolean revealTokens;
 
     /** Creates the page's layout; its content is added once the injected identity is available. */

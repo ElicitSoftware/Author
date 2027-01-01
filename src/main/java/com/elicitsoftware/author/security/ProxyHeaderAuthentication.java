@@ -30,7 +30,7 @@ import java.net.UnknownHostException;
 import java.util.Set;
 
 /**
- * Signs a request in under the username a trusted proxy put in the header {@code ELICIT_AUTH_HEADER}
+ * Signs a request in under the username a trusted proxy put in the header {@code SURVEY_AUTH_HEADER}
  * names (UC-058 steps 2 and 3). The header counts only on a connection from a trusted proxy, judged
  * by the connection's own peer address rather than any forwarded one (BR-002). The identity is made
  * by {@link ProxyHeaderIdentityProvider} through the identity provider manager, so the role

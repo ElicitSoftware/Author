@@ -66,7 +66,7 @@ class ServiceTokenTest {
             IllegalStateException failure = assertThrows(IllegalStateException.class, () -> token(shortToken).validate());
 
             String message = failure.getMessage();
-            assertTrue(message.contains("ELICIT_SERVICE_TOKEN"), message);
+            assertTrue(message.contains("SURVEY_SERVICE_TOKEN"), message);
             assertTrue(message.contains("32"), message);
             assertFalse(message.contains(shortToken), "the value is not in the message");
             assertFalse(message.contains(Integer.toString(shortToken.length())), "nor is its length");
@@ -83,7 +83,7 @@ class ServiceTokenTest {
                 assertDoesNotThrow(serviceToken::validate);
                 assertEquals(1, log.lines().size(), log.text());
                 assertEquals(1, log.warnings(), log.text());
-                assertTrue(log.text().contains("ELICIT_SERVICE_TOKEN is not set"), log.text());
+                assertTrue(log.text().contains("SURVEY_SERVICE_TOKEN is not set"), log.text());
             }
             assertFalse(serviceToken.isConfigured());
             assertEquals(Optional.empty(), serviceToken.authorization());
@@ -93,7 +93,7 @@ class ServiceTokenTest {
     /** UC-050 BR-008, UC-034 A4: the development value starts, with a warning that does not print it. */
     @Test
     void theDevelopmentValueIsWarnedAbout() {
-        assertEquals("elicit-dev-service-token-not-for-a-real-site", ServiceToken.DEVELOPMENT_VALUE);
+        assertEquals("survey-dev-service-token-not-for-a-real-site", ServiceToken.DEVELOPMENT_VALUE);
         ServiceToken serviceToken = token(ServiceToken.DEVELOPMENT_VALUE);
         try (CapturedLog log = CapturedLog.of(LOGGER)) {
             assertDoesNotThrow(serviceToken::validate);
@@ -122,7 +122,7 @@ class ServiceTokenTest {
 
         assertEquals("service-token", response.getName());
         assertEquals(HealthCheckResponse.Status.DOWN, response.getStatus());
-        assertEquals("ELICIT_SERVICE_TOKEN is not set", response.getData().orElseThrow().get("reason"));
+        assertEquals("SURVEY_SERVICE_TOKEN is not set", response.getData().orElseThrow().get("reason"));
     }
 
     /** NFR-025: with a token the readiness check is up and says nothing about the value. */

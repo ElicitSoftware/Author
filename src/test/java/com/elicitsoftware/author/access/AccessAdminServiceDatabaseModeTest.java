@@ -59,7 +59,7 @@ class AccessAdminServiceDatabaseModeTest {
     @Test
     void anotherRoleIsRefused() {
         long id = user("dbsvc.foreign", true);
-        assertThrows(AuthoringException.class, () -> access.update(id, true, Set.of("elicit_admin")));
+        assertThrows(AuthoringException.class, () -> access.update(id, true, Set.of("survey_admin")));
         assertTrue(access.find(id).orElseThrow().roles().isEmpty());
     }
 

@@ -34,7 +34,7 @@ public class FixtureGrantCallback implements QuarkusTestBeforeEachCallback {
         }
         // Only an author: a test about someone without the role must find no user recorded.
         if (security == null || security.user().isEmpty()
-                || !java.util.Arrays.asList(security.roles()).contains("elicit_author")) {
+                || !java.util.Arrays.asList(security.roles()).contains("survey_author")) {
             return;
         }
         String username = security.user();

@@ -3,7 +3,7 @@
 **Status:** research / proposal, 2026-09-25. Nothing here is implemented. This
 document builds on the content-translation design that shipped as Survey UC-009
 (BR-005: content follows the respondent's language where the survey publishes it)
-and Author UC-043, and adds nothing to the schema, to the `.elicit` file, or to the
+and Author UC-043, and adds nothing to the schema, to the `.esurvey` file, or to the
 Survey runtime. It is a user-interface proposal for Author alone.
 
 Source: the Survey proposal named above (sections 3.2, 4.1, 5.1–5.5, 10, 11.2);
@@ -102,7 +102,7 @@ from that document:
 | 5.4 | `ElementService.remove` / `restore` cascading to translations; the stale-wording notification on base edits; `ExportValidation` warnings |
 | 5.5 | The JSON hand-off export and `TranslationImportService` |
 
-This proposal adds **no table, no column, no `.elicit` record, no migration and
+This proposal adds **no table, no column, no `.esurvey` record, no migration and
 no change to Admin or Survey**. It is Author view code, one read model, one
 session-scoped selection, and the write path the dialogs need. That is worth
 stating plainly, because it means this work can be scheduled independently of
@@ -672,7 +672,7 @@ are noted here so the dependency is visible:
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role (UC-002).
+- The author is signed in with the `survey_author` role (UC-002).
 - The survey has at least one language in `content_languages` (UC-044).
 - The author has opened the survey's editor or designer.
 

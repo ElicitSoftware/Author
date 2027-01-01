@@ -31,7 +31,7 @@ import java.util.UUID;
 /**
  * Author's one call to the preview Survey, the Survey instance that renders drafts against
  * Author's own database: dropping a survey's reporting schema before the survey is deleted
- * (UC-047 BR-008, Survey UC-011). Author connects to the database as {@code survey_user}, which
+ * (UC-047 BR-008, Survey UC-011). Author connects to the database as {@code survey_db_user}, which
  * cannot drop a schema; the preview Survey owns the reporting schemas and exposes the drop.
  * <p>
  * The address is {@code author.preview.survey.url}. The call is bounded: a few seconds to

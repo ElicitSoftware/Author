@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The System screens render for an {@code elicit_author_admin} holder, show their sections, and never
+ * The System screens render for an {@code survey_author_admin} holder, show their sections, and never
  * render a secret.
  *
  * <p>Traceability: UC-034 (View System Overview), UC-035 (Diagnose Database), UC-036 (Diagnose
@@ -49,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "system.admin", roles = {"elicit_author_admin"})
+@TestSecurity(user = "system.admin", roles = {"survey_author_admin"})
 class SystemViewsRenderTest extends QuarkusBrowserlessTest {
 
     @Inject
@@ -60,7 +60,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         var config = ConfigProvider.getConfig();
         return List.of(config.getValue("quarkus.datasource.password", String.class),
                 config.getValue("quarkus.oidc.credentials.secret", String.class),
-                config.getValue("elicit.service.token", String.class));
+                config.getValue("survey.service.token", String.class));
     }
 
     private <T extends Component> T attach(Class<T> type) {
@@ -102,10 +102,10 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
 
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.password") && s.present()));
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.datasource.owner.password")
-                && s.envVar().equals("ELICIT_OWNER_DB_PASSWORD") && s.present()), "the schema owner's password runs Author's migrations");
+                && s.envVar().equals("SURVEY_OWNER_DB_PASSWORD") && s.present()), "the schema owner's password runs Author's migrations");
         assertTrue(settings.stream().anyMatch(s -> s.property().equals("quarkus.oidc.credentials.secret") && s.present()));
-        assertTrue(settings.stream().anyMatch(s -> s.property().equals("elicit.service.token")
-                && s.envVar().equals("ELICIT_SERVICE_TOKEN") && s.present()), "NFR-025: the service token is a required setting");
+        assertTrue(settings.stream().anyMatch(s -> s.property().equals("survey.service.token")
+                && s.envVar().equals("SURVEY_SERVICE_TOKEN") && s.present()), "NFR-025: the service token is a required setting");
         for (var setting : settings) {
             for (String secret : secrets()) {
                 assertFalse(setting.toString().contains(secret), "a required-setting report carries no value");
@@ -129,7 +129,7 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
 
         assertTrue(containsId(view, SystemOverviewView.SERVICE_TOKEN_WARNING_ID));
         String text = view.getElement().getTextRecursively();
-        assertTrue(text.contains("ELICIT_SERVICE_TOKEN"), text);
+        assertTrue(text.contains("SURVEY_SERVICE_TOKEN"), text);
         assertFalse(text.contains(ServiceToken.DEVELOPMENT_VALUE), "the development value itself is not rendered");
     }
 
@@ -207,8 +207,8 @@ class SystemViewsRenderTest extends QuarkusBrowserlessTest {
         assertEquals(view.getTranslation("oidcDiagnosticsView.title"), find(H3.class, view).single().getText());
         String info = find(Pre.class, view).single().getText();
         assertTrue(info.contains("User: system.admin"), info);
-        assertTrue(info.contains("Has elicit_author_admin: true"), info);
-        assertTrue(info.contains("Has elicit_author: false"), info);
+        assertTrue(info.contains("Has survey_author_admin: true"), info);
+        assertTrue(info.contains("Has survey_author: false"), info);
         assertTrue(info.contains("Authorization Mode: OIDC"), "UC-038 BR-003: the mode is named: " + info);
         assertTrue(info.contains("Signed In Through: identity provider"), "UC-058: " + info);
         assertEquals("Authorization", view.getTranslation("mainLayout.nav.systemOidc"), "the menu item names the page as its heading does");

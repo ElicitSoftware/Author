@@ -11,7 +11,7 @@
 
 --------------------------------
 -- Author's own schema (C-005, C-029): who uses Author and what they may do. It exists only in
--- the authoring database, is never written to a .elicit file and never reaches a site. Flyway
+-- the authoring database, is never written to a .esurvey file and never reaches a site. Flyway
 -- creates the schema itself (quarkus.flyway.owner.create-schemas) and keeps its history beside
 -- these tables, in author.flyway_author_history. Nothing in the survey schema is touched.
 --------------------------------
@@ -31,7 +31,7 @@ CREATE TABLE author.users
     CONSTRAINT users_username_uk UNIQUE (username)
 );
 
--- A role assigned locally (UC-056). Read only when elicit.authorization.mode=DATABASE, and
+-- A role assigned locally (UC-056). Read only when survey.authorization.mode=DATABASE, and
 -- only for an identity the provider gave no Author role.
 CREATE TABLE author.user_roles
 (

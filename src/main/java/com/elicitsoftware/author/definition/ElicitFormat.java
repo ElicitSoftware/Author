@@ -63,7 +63,7 @@ public final class ElicitFormat {
      */
     public static final String TRANSLATION_FIELDS =
             "translation_id, translation_key, element_type, element_key, field, language, value, source_hash";
-    public static final String FILE_EXTENSION = ".elicit";
+    public static final String FILE_EXTENSION = ".esurvey";
 
     /** Tables in dependency (and file) order. */
     public static final List<String> TABLES = List.of(

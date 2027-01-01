@@ -6,15 +6,15 @@
 **Use Case Name:** Draft a Definition Outside Author  
 **Primary Actor:** Survey Author  
 **Secondary Actor:** AI Agent (any vendor, in the author's own session)  
-**Goal:** Describe a wanted survey to an AI agent, away from Author and without a running ElicitSurvey installation, and receive a `.elicit` draft that Author imports as an ordinary working copy, so that the author starts from a structured draft instead of an empty survey.  
+**Goal:** Describe a wanted survey to an AI agent, away from Author and without a running ElicitSurvey installation, and receive a `.esurvey` draft that Author imports as an ordinary working copy, so that the author starts from a structured draft instead of an empty survey.  
 **Status:** Implemented  
 **Requirements:** [FR-048, FR-063, NFR-017, C-022](../requirements.md)
 
 ## Preconditions
 
 - The author has access to an AI session. The agent needs no access to this source tree, to any database, or to a running ElicitSurvey installation.
-- The author has the AI authoring specification, or can reach an Author that carries it: Author offers it on its *Draft with AI* page to anyone signed in with the `elicit_author` role, and the same document is `docs/ai/AUTHORING_FROM_AI.md` in this repository.
-- To import the result afterwards, the author is signed in to Author with the `elicit_author` role.
+- The author has the AI authoring specification, or can reach an Author that carries it: Author offers it on its *Draft with AI* page to anyone signed in with the `survey_author` role, and the same document is `docs/ai/AUTHORING_FROM_AI.md` in this repository.
+- To import the result afterwards, the author is signed in to Author with the `survey_author` role.
 
 ## Main Success Scenario
 
@@ -23,7 +23,7 @@
 3. The author takes the specification to an AI session and describes the survey they want.
 4. The agent reads the specification: the survey model (steps, sections, questions, the default path, the rules that connect them), the record layouts, the lookup id tables, and the rules a definition must obey.
 5. The agent asks the author about anything that decides structure — the topics to cover, what repeats per person or item, what must be conditional.
-6. The agent writes a `.elicit` file: one `surveys` record first, then the remaining records in dependency order, each with its full field count, and every `*_key` field left empty.
+6. The agent writes a `.esurvey` file: one `surveys` record first, then the remaining records in dependency order, each with its full field count, and every `*_key` field left empty.
 7. The agent marks the file `# ELICIT_SURVEY_DRAFT_V1` and writes `AI draft` into the survey's `published_by`, leaving `published_comment` empty.
 8. The author returns to Author and chooses Import definition, which the *Draft with AI* page links to and which links back.
 9. The system accepts the draft marker, mints a key for the survey and for every element, remaps the file's local ids, rebases the display keys, and creates an ordinary working copy.
@@ -114,6 +114,6 @@ An imported draft is an ordinary working copy. Its draft-ness is expressed by fa
 
 Author hands over the specification and states the round trip; the drafting happens in a session Author has no part in. Nothing is sent anywhere by the tool — the author carries the specification out and carries the draft back — so the path needs no network access, no vendor account and no configuration, and works with whatever agent the author already uses.
 
-The specification is served role-gated and from the classpath, exactly as the manual is (UC-039 BR-004): it is authoring documentation, and `elicit_author_admin` does not imply `elicit_author` (UC-002 BR-001). What the image serves is the reviewed document byte for byte, so the drift gate on the document (BR-002) governs what an author actually receives.
+The specification is served role-gated and from the classpath, exactly as the manual is (UC-039 BR-004): it is authoring documentation, and `survey_author_admin` does not imply `survey_author` (UC-002 BR-001). What the image serves is the reviewed document byte for byte, so the drift gate on the document (BR-002) governs what an author actually receives.
 
 The specification stays in English, the language it is written and gated in. The instruction copied in front of it is the tool's own chrome and is translated (UC-040), so an author addresses the agent in their language even though the document it reads is English.

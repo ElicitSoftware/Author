@@ -114,7 +114,7 @@ step-by-step procedure that follows.
 
 Every element gets a key the moment it is created and keeps it for life. Removing an element
 \term{retires} it rather than deleting it, so answers already recorded at a site keep their
-meaning. When the survey is ready you \term{export} a \file{.elicit} file; the Admin app
+meaning. When the survey is ready you \term{export} a \file{.esurvey} file; the Admin app
 installs it at a site the first time and updates it in place after that, matching elements by
 key. Deleting a whole survey is the one thing that does remove rows; it has its own chapter
 (Chapter~\ref{sec:delete}), because it cannot be undone.
@@ -135,10 +135,10 @@ Author in a browser and you are sent to the sign-in page.
 \screenshot{01-sign-in}{The identity provider's sign-in page. Author itself never asks for a
 password.}
 
-Authoring requires the \val{elicit_author} role. The \ui{Access} and \ui{System} pages require
-another, \val{elicit_author_admin}. Neither implies the other, and neither is implied by the Admin
-console's \val{elicit_admin}: an account with only \val{elicit_author_admin} can read those
-pages but not open a survey. If you sign in and the surveys are not there, \val{elicit_author} is
+Authoring requires the \val{survey_author} role. The \ui{Access} and \ui{System} pages require
+another, \val{survey_author_admin}. Neither implies the other, and neither is implied by the Admin
+console's \val{survey_admin}: an account with only \val{survey_author_admin} can read those
+pages but not open a survey. If you sign in and the surveys are not there, \val{survey_author} is
 the first thing to check with whoever administers your identity provider.
 
 The header carries \ui{Manual}, which opens this document, and a language selector for Author's
@@ -210,7 +210,7 @@ surveys list and in the navigation.
 
 Author does none of the drafting. What the page gives you is the \emph{specification}: one
 self-contained document that teaches an agent the survey model and the exact record format of a
-\file{.elicit} file, and the four steps of the round trip:
+\file{.esurvey} file, and the four steps of the round trip:
 
 \begin{enumerate}
   \item \ui{Copy prompt to clipboard} puts a short instruction and the whole specification on
@@ -219,7 +219,7 @@ self-contained document that teaches an agent the survey model and the exact rec
   \item Describe the survey you want. A good agent will ask you the questions that decide
         structure: the topics to cover, what repeats per person or per item, what has to be
         conditional.
-  \item Save the \file{.elicit} file it writes.
+  \item Save the \file{.esurvey} file it writes.
   \item Bring it back to \ui{Import definition}. The two pages link to each other.
 \end{enumerate}
 
@@ -709,14 +709,14 @@ Then choose \ui{Export…}.
 \screenshot{18-export}{Exporting. The release note is required: it is recorded on the survey and
 inside the file, and it is what a colleague sees in the Surveys list.}
 
-The export writes a \file{.elicit} file in the \val{ELICIT_SURVEY_EXPORT_V1} format,
+The export writes a \file{.esurvey} file in the \val{ELICIT_SURVEY_EXPORT_V1} format,
 records who exported it and the note, and mints a revision. Hand that file to the Admin app's
 \ui{Apply Survey Definition}: the first time it installs the survey at a site, and every time
 after that it updates it in place, matching elements by their keys. Elements you removed travel
 as retirements, so answers already recorded keep their meaning.
 
 \begin{elicitnote}[The round trip]
-\ui{Import definition} in the application navigation reads a \file{.elicit} file back into
+\ui{Import definition} in the application navigation reads a \file{.esurvey} file back into
 Author for further editing, keeping every key. That is how you pick up a survey someone else
 exported, or start from one of the sample definitions.
 \end{elicitnote}
@@ -734,7 +734,7 @@ The confirmation therefore asks for three things:
 
 \begin{itemize}
   \item \textbf{Take the backup.} \ui{Download backup} saves the whole survey exactly as it stands,
-        even with validation errors, to a \file{.elicit} file. \ui{Import definition} reads
+        even with validation errors, to a \file{.esurvey} file. \ui{Import definition} reads
         it back with every key unchanged, which is the only way to undo a delete.
   \item \textbf{Read what it says about sites.} If the survey has been exported, the confirmation
         names who exported it last and the release note. Author holds the master copy; every site
@@ -767,16 +767,16 @@ collected at a site are never affected.
 \label{sec:access}
 
 This chapter is for an \term{author administrator}: someone who holds
-\val{elicit_author_admin}. That role opens the \ui{Access} section of the navigation, with two
+\val{survey_author_admin}. That role opens the \ui{Access} section of the navigation, with two
 pages, \ui{Users} and \ui{Survey access}, and the \ui{System} section. It does not open a
-survey. An author administrator who also writes surveys needs \val{elicit_author} as well, and
+survey. An author administrator who also writes surveys needs \val{survey_author} as well, and
 access to each survey, which they may give themselves.
 
 Two things decide what someone can do in Author:
 
 \begin{itemize}
-  \item Their \term{role}. \val{elicit_author} opens the authoring pages;
-        \val{elicit_author_admin} opens \ui{Access} and \ui{System}. Neither includes the other.
+  \item Their \term{role}. \val{survey_author} opens the authoring pages;
+        \val{survey_author_admin} opens \ui{Access} and \ui{System}. Neither includes the other.
         Roles normally come from the identity provider. A site that keeps them in Author instead
         assigns them on the \ui{Users} page.
   \item Which surveys they are an \term{author} of. An author sees and changes only those. Whoever
@@ -784,7 +784,7 @@ Two things decide what someone can do in Author:
         never without one. An author administrator adds and removes the others.
 \end{itemize}
 
-Neither of these travels with a survey. An exported \file{.elicit} file carries no users, roles or
+Neither of these travels with a survey. An exported \file{.esurvey} file carries no users, roles or
 authors, so a site that applies it learns nothing about who wrote it.
 
 \subsection{Users}
@@ -819,15 +819,15 @@ of.}
         this is where they are entered.
   \item \ui{Active}: an inactive user keeps everything recorded about them but receives no role
         assigned here. Signing in never makes a user active again.
-  \item \ui{Roles}: shown only where the site keeps roles in Author. Tick \val{elicit_author},
-        \val{elicit_author_admin}, both or neither. The roles apply from the user's next sign-in.
+  \item \ui{Roles}: shown only where the site keeps roles in Author. Tick \val{survey_author},
+        \val{survey_author_admin}, both or neither. The roles apply from the user's next sign-in.
         Where the identity provider assigns roles, the page says so and offers none to choose.
   \item \ui{Surveys}: the surveys this user is an author of. This is the same choice as on the
         \ui{Survey access} page, made from the person's side.
 \end{itemize}
 
 \begin{elicitcaution}[One author administrator always remains]
-Where the site keeps roles in Author, the last active user holding \val{elicit_author_admin}
+Where the site keeps roles in Author, the last active user holding \val{survey_author_admin}
 can neither lose that role nor be made inactive. Make someone else an author administrator first.
 \end{elicitcaution}
 
@@ -850,7 +850,7 @@ can still be chosen.}
 \begin{elicitnote}[What this page does not do]
 \ui{Survey access} shows a survey's name, title and authors and nothing of its content. It has no
 way to open, export or delete a survey. Being an author of a survey gives no role: someone you add
-still needs \val{elicit_author} to open it. An author cannot pass a survey on; only an author
+still needs \val{survey_author} to open it. An author cannot pass a survey on; only an author
 administrator can.
 \end{elicitnote}
 
@@ -868,12 +868,12 @@ authors with it.
         live with the real glyphs.
   \item \ui{Draft with AI} — the specification that lets an AI agent write a first draft,
         and the round trip it belongs to.
-  \item \ui{Import definition} — bring an existing \file{.elicit} file into Author.
-  \item \ui{Access} (with \val{elicit_author_admin}) — the people who use Author, the roles
+  \item \ui{Import definition} — bring an existing \file{.esurvey} file into Author.
+  \item \ui{Access} (with \val{survey_author_admin}) — the people who use Author, the roles
         each of them holds where the site keeps roles in Author itself, and under \ui{Survey access}
         the authors of every survey: whoever creates or imports a survey is recorded as its
         author, and an author administrator adds or removes others (Chapter~\ref{sec:access}).
-  \item \ui{System} (with \val{elicit_author_admin}) — version, database, branding, connections
+  \item \ui{System} (with \val{survey_author_admin}) — version, database, branding, connections
         and the authorization diagnostics for a deployment.
 \end{itemize}
 

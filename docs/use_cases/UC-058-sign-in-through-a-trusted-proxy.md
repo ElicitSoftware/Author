@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- The system administrator has started Author with `ELICIT_AUTH_HEADER` naming the header the proxy sets, `X-Forwarded-User` for example, and with the proxy's address among the trusted proxies (`ELICIT_TRUSTED_PROXIES`).
+- The system administrator has started Author with `SURVEY_AUTH_HEADER` naming the header the proxy sets, `X-Forwarded-User` for example, and with the proxy's address among the trusted proxies (`SURVEY_TRUSTED_PROXIES`).
 - The proxy signs people in and sets that header to the signed-in username on every request it forwards, replacing any value the browser sent.
 
 ## Main Success Scenario
@@ -45,7 +45,7 @@
 
 ### A3: The authorization mode is OIDC
 
-**Trigger:** `ELICIT_AUTH_HEADER` is set but the authorization mode is `OIDC` (step 4)  
+**Trigger:** `SURVEY_AUTH_HEADER` is set but the authorization mode is `OIDC` (step 4)  
 **Flow:**
 
 1. The system signs the person in under the username but grants no role, because the header carries none.
@@ -83,15 +83,15 @@ The proxy decides who may reach Author; Author decides what they may do. Roles c
 
 ### BR-002: Only a trusted proxy is believed
 
-The header counts only on a connection from an address in `quarkus.http.proxy.trusted-proxies` (`ELICIT_TRUSTED_PROXIES`), the same list Author trusts the forwarding headers from (NFR-029). A site narrows that list to its proxy, so that nothing else on its network can name a user.
+The header counts only on a connection from an address in `quarkus.http.proxy.trusted-proxies` (`SURVEY_TRUSTED_PROXIES`), the same list Author trusts the forwarding headers from (NFR-029). A site narrows that list to its proxy, so that nothing else on its network can name a user.
 
 ### BR-003: The identity provider is not used while the header is named
 
-With `ELICIT_AUTH_HEADER` set, nobody is sent to the identity provider.
+With `SURVEY_AUTH_HEADER` set, nobody is sent to the identity provider.
 
 ### BR-004: Off unless the header is named
 
-Without `ELICIT_AUTH_HEADER` the header is ignored, whatever a request carries.
+Without `SURVEY_AUTH_HEADER` the header is ignored, whatever a request carries.
 
 ### BR-005: A broad trust list is reported
 
@@ -107,7 +107,7 @@ The signed-out page and its way back in are reachable without signing in and sho
 
 ### BR-008: A gatekeeper's own sign-out takes over
 
-`ELICIT_AUTH_LOGOUT_URL` names the gatekeeper's sign-out address (`/oauth2/sign_out` for oauth2-proxy, for example). When it is set, Sign out sends the browser there and does not mark the browser, because the gatekeeper's sign-in has ended.
+`SURVEY_AUTH_LOGOUT_URL` names the gatekeeper's sign-out address (`/oauth2/sign_out` for oauth2-proxy, for example). When it is set, Sign out sends the browser there and does not mark the browser, because the gatekeeper's sign-in has ended.
 
 ---
 

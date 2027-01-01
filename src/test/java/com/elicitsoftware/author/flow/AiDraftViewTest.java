@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AiDraftViewTest extends QuarkusBrowserlessTest {
 
     @Test
-    @TestSecurity(user = "aidraft.author", roles = {"elicit_author"})
+    @TestSecurity(user = "aidraft.author", roles = {"survey_author"})
     void handsOverTheSpecificationBothWays() {
         AiDraftView view = navigate(AiDraftView.class);
 
@@ -48,7 +48,7 @@ class AiDraftViewTest extends QuarkusBrowserlessTest {
 
     /** The clipboard payload is the author's instruction plus the specification, verbatim. */
     @Test
-    @TestSecurity(user = "aidraft.author", roles = {"elicit_author"})
+    @TestSecurity(user = "aidraft.author", roles = {"survey_author"})
     void theCopiedPromptCarriesTheWholeSpecification() {
         AiDraftView view = navigate(AiDraftView.class);
 
@@ -64,7 +64,7 @@ class AiDraftViewTest extends QuarkusBrowserlessTest {
 
     /** Step 4 of the round trip: the page does not leave the author to find the import page. */
     @Test
-    @TestSecurity(user = "aidraft.author", roles = {"elicit_author"})
+    @TestSecurity(user = "aidraft.author", roles = {"survey_author"})
     void pointsAtTheImportPage() {
         AiDraftView view = navigate(AiDraftView.class);
 
@@ -74,7 +74,7 @@ class AiDraftViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "aidraft.author", roles = {"elicit_author"})
+    @TestSecurity(user = "aidraft.author", roles = {"survey_author"})
     void isReachableFromTheNavigationAndFromTheSurveysList() {
         navigate(AiDraftView.class);
         MainLayout layout = (MainLayout) UI.getCurrent().getChildren()
@@ -92,7 +92,7 @@ class AiDraftViewTest extends QuarkusBrowserlessTest {
 
     /** The other end of the round trip advertises where a draft comes from (UC-042 step 6). */
     @Test
-    @TestSecurity(user = "aidraft.author", roles = {"elicit_author"})
+    @TestSecurity(user = "aidraft.author", roles = {"survey_author"})
     void theImportPageLinksBack() {
         ImportDefinitionView importView = navigate(ImportDefinitionView.class);
 

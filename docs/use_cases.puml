@@ -1,5 +1,5 @@
 @startuml Use Cases Overview
-' Source: docs/requirements.md (revised 2026-09-17 for the .elicit export workflow)
+' Source: docs/requirements.md (revised 2026-09-17 for the .esurvey export workflow)
 left to right direction
 
 actor "Survey Author" as author
@@ -62,11 +62,6 @@ rectangle "Elicit Author" {
     usecase "UC-048\nManage Report Services" as UC048
     usecase "UC-049\nMark Elements for a Report" as UC049
     usecase "UC-052\nManage Post-Survey Actions" as UC052
-
-    ' Requirements Collection & First-Draft Generation (FR-027..FR-029)
-    usecase "UC-025\nAuthor the Requirements-Collection Meta-Survey" as UC025
-    usecase "UC-026\nGenerate First-Draft Structure from Meta-Survey Answers" as UC026
-    usecase "UC-027\nRefine Generated Structure" as UC027
 
     ' Preview (FR-030)
     usecase "UC-028\nPreview Survey as Respondent" as UC028
@@ -132,7 +127,7 @@ author --> UC007
 author --> UC008
 author --> UC009
 author --> UC010
-UC008 --> adminapp : .elicit file
+UC008 --> adminapp : .esurvey file
 
 ' Question Authoring
 author --> UC011
@@ -159,9 +154,6 @@ author --> UC052
 author --> UC049
 
 ' Requirements Collection & First-Draft Generation
-author --> UC025
-author --> UC026
-author --> UC027
 
 ' Preview
 author --> UC028
@@ -210,9 +202,6 @@ UC050 ..> UC039 : <<extend>> hands over to the author's manual
 ' Relationships worth calling out explicitly
 UC008 ..> UC007 : <<include>>
 UC009 ..> UC007 : <<extend>>
-UC025 ..> UC003 : <<include>>
-UC026 ..> UC003 : <<include>>
-UC027 ..> UC011 : <<extend>>
 UC018 ..> UC007 : <<extend>> retroactive warning
 UC015 ..> UC016 : <<include>> placing renumbers
 UC011 ..> UC015 : <<extend>> question into section
@@ -239,13 +228,12 @@ UC052 ..> UC008 : <<extend>> post-survey actions travel in the definition file
 UC049 ..> UC008 : <<extend>> report marks travel in the definition file
 UC049 ..> UC043 : <<extend>> a mark's label is translatable
 
-' Not yet specified: UC-017 (FR-017), UC-025 (FR-027), UC-026 (FR-028) and UC-027 (FR-029)
-' are declared here as planned scope. Their requirements are Open and they have no
-' file under docs/use_cases/ yet; every other use case on this diagram has one.
+' Not yet specified: UC-017 (FR-017) is declared here as planned scope. Its requirement is Open
+' and it has no file under docs/use_cases/ yet; every other use case on this diagram has one.
 note as N_planned
-  UC-017, UC-025, UC-026 and UC-027
-  are planned scope: requirements Open, no
-  use case specification written yet.
+  UC-017 is planned scope: requirement
+  Open, no use case specification
+  written yet.
 end note
 
 @enduml

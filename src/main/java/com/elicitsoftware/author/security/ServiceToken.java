@@ -38,7 +38,7 @@ import java.util.Optional;
 public class ServiceToken {
 
     /** The environment variable the packaged configuration reads the token from. */
-    public static final String VARIABLE = "ELICIT_SERVICE_TOKEN";
+    public static final String VARIABLE = "SURVEY_SERVICE_TOKEN";
 
     /** The shortest token accepted. */
     public static final int MINIMUM_LENGTH = 32;
@@ -47,7 +47,7 @@ public class ServiceToken {
      * The value the platform's compose files and the development profile carry, so that a
      * checkout runs with no setup. It is public knowledge and protects nothing at a real site.
      */
-    public static final String DEVELOPMENT_VALUE = "elicit-dev-service-token-not-for-a-real-site";
+    public static final String DEVELOPMENT_VALUE = "survey-dev-service-token-not-for-a-real-site";
 
     /** What a caller reports when it has no token to send. */
     public static final String NOT_CONFIGURED = "service token not configured";
@@ -57,10 +57,10 @@ public class ServiceToken {
     /**
      * Reads the configured token, trimmed; a blank value counts as no token.
      *
-     * @param configured the {@code elicit.service.token} property
+     * @param configured the {@code survey.service.token} property
      */
     @Inject
-    public ServiceToken(@ConfigProperty(name = "elicit.service.token") Optional<String> configured) {
+    public ServiceToken(@ConfigProperty(name = "survey.service.token") Optional<String> configured) {
         this.token = configured.map(String::trim).filter(v -> !v.isEmpty()).orElse(null);
     }
 

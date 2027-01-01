@@ -11,13 +11,13 @@
 
 ## Preconditions
 
-- The administrator is authenticated and holds the `elicit_author_admin` role (UC-001). That role grants no authoring access (UC-002).
+- The administrator is authenticated and holds the `survey_author_admin` role (UC-001). That role grants no authoring access (UC-002).
 
 ## Main Success Scenario
 
 1. The administrator opens Authorization from the System section.
 2. The system displays the current identity's details: principal name, whether the identity is anonymous, the full set of roles, how the session signed in (identity provider or a trusted proxy's header, UC-058), the authorization mode, where the roles came from, whether the authoring and administrator roles are held, the token issuer and email claim, and the identity and access tokens masked to their last four characters.
-3. The administrator reads the information to diagnose an access issue, typically an author whose token carries no `elicit_author` role.
+3. The administrator reads the information to diagnose an access issue, typically an author whose token carries no `survey_author` role.
 
 ## Alternative Flows
 
@@ -43,11 +43,11 @@
 
 ### BR-001: Tokens are masked
 
-Tokens show only their last four characters unless `elicit.debug.reveal-tokens=true` is set for a debugging session (NFR-014).
+Tokens show only their last four characters unless `survey.debug.reveal-tokens=true` is set for a debugging session (NFR-014).
 
 ### BR-002: Roles are shown as granted, with their source
 
-The screen reports the roles the session holds, unchanged, so a missing `elicit_author` is visible as such (UC-002), and names where they came from: `oidc` for the identity provider, `database` for Author's own assignments (UC-056).
+The screen reports the roles the session holds, unchanged, so a missing `survey_author` is visible as such (UC-002), and names where they came from: `oidc` for the identity provider, `database` for Author's own assignments (UC-056).
 
 ### BR-003: The authorization mode is shown
 

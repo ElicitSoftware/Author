@@ -61,7 +61,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void handsTheOverlayOneEdgePerRuleWithCardFallbacks() {
         SurveyDesignerView view = open(fixture());
         assertTrue(view.ruleKinds.values().stream().allMatch(Checkbox::getValue), "UC-020 step 1: every kind of rule is shown by default");
@@ -76,7 +76,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
 
     /** UC-020 A4, BR-008: each kind of rule is shown and hidden on its own. */
     @Test
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void eachKindOfRuleIsShownAndHiddenOnItsOwn() {
         SurveyDesignerView view = open(fixture());
         Checkbox show = view.ruleKinds.get("SHOW");
@@ -94,7 +94,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
 
     /** UC-020 BR-008: starting a rule of a hidden kind shows that kind, and only that one. */
     @Test
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void startingARuleShowsItsKind() {
         SurveyDesignerView view = open(fixture());
         SectionCard card = view.lanes.get(0).cards.get(1);
@@ -109,7 +109,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void droppingARuleGlyphOnAQuestionStartsAPendingArrow() {
         SurveyDesignerView view = open(fixture());
         SectionCard card = view.lanes.get(0).cards.get(1);
@@ -126,7 +126,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void releasingTheArrowOnASectionOpensThePrefilledDialogAndSavesTheRule() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -165,7 +165,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
      */
     @Test
     @TestTransaction
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void aRepeatArrowFromAMultiSelectStartsOnFieldExistsAndSaysItRepeatsPerItem() {
         Survey s = fixture();
         em.createNativeQuery("UPDATE survey.questions SET type_id = (SELECT id FROM survey.question_types WHERE name = 'MULTI_SELECT') "
@@ -203,7 +203,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void selectingAnArrowOpensTheRuleForEditingWithRemove() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -228,7 +228,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     /** UC-019 BR-001: a rule between two questions of one section is stored question-only and fires from every mount. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void savingARuleWithinOneSectionStoresItQuestionOnly() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -256,7 +256,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     /** UC-019 BR-001: a rule onto a question in another section names the step and section it is shown in. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void savingARuleAcrossSectionsStoresTheFullPath() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -283,7 +283,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     /** UC-019 BR-001: editing a question-only rule keeps it question-only. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void editingAQuestionOnlyRuleKeepsItQuestionOnly() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -314,7 +314,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
      */
     @Test
     @TestTransaction
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void aTokenTypedAsAReferenceSettlesOnItsName() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -339,7 +339,7 @@ class SurveyDesignerViewRulesTest extends QuarkusBrowserlessTest {
     /** An import can write the column directly (UC-005); the dialog shows the name the platform means. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "rules.author", roles = {"elicit_author"})
+    @TestSecurity(user = "rules.author", roles = {"survey_author"})
     void openingARuleSavedWithItsBracketsShowsTheNameAlone() {
         Survey s = fixture();
         em.createNativeQuery("UPDATE survey.relationships SET token = '<S1>' WHERE survey_id = ?1")

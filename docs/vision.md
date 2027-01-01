@@ -2,11 +2,11 @@
 
 > This is the AIUP seed document. `/requirements`, `/entity-model`, and the rest of
 > the AIUP workflow read from here. The planning docs in the repo root
-> (`survey-authoring-development-plan.md`, `survey-requirements-collection-system.md`,
+> (`survey-authoring-development-plan.md`,
 > `creating-fhhs-style-surveys.md`) remain useful for *what* authors need to do
 > (question banks, branching, tokens, metadata, requirements collection). They predate
 > two platform changes that this document reflects and they do not: the Kimball Type 2
-> versioning of the shared schema, and the **`.elicit` definition-file pipeline** that
+> versioning of the shared schema, and the **`.esurvey` definition-file pipeline** that
 > Admin now implements for installing and updating surveys. Where they describe writing
 > straight into a shared production database, this document supersedes them.
 >
@@ -23,7 +23,7 @@ ElicitSurvey Author is the survey **authoring** module of the
 researchers, educators, analysts, and other survey creators to build
 sophisticated surveys through visual interfaces — defining steps, sections,
 questions, branching logic, dynamic tokens, and dimensional metadata — and to
-**export those definitions as `.elicit` files** that any ElicitSurvey deployment
+**export those definitions as `.esurvey` files** that any ElicitSurvey deployment
 installs or updates through its Admin app.
 
 Author works in its **own** database (a local instance of the shared `survey`
@@ -32,7 +32,7 @@ production survey database. The hand-off between authoring and deployment is
 the definition file:
 
 ```
-Author  ── edit working copy ── validate ── export survey.elicit ──▶  target site
+Author  ── edit working copy ── validate ── export survey.esurvey ──▶  target site
                                                                      Admin "Apply Survey Definition"
                                                                        first time: install (all rows version 0)
                                                                        later:      update in place, matched by element key
@@ -64,7 +64,7 @@ survey updates the same rows at every site instead of installing a second copy.
 - Capture branching logic, relationships, and conditional display rules.
 - Support dynamic text / token requirements in question content.
 - Model dimensional / ontology metadata for downstream analytics.
-- Import an existing `.elicit` definition for further editing, preserving its keys.
+- Import an existing `.esurvey` definition for further editing, preserving its keys.
 - Validate a definition (dangling references, malformed rules, missing options)
   before it can be exported.
 - Export definitions in the `ELICIT_SURVEY_EXPORT_V1` format that Admin's
@@ -73,14 +73,12 @@ survey updates the same rows at every site instead of installing a second copy.
 - Express **removals** so they reach deployed sites: a removed element is
   retired (its validity window closed), exported as retired, and closed at the
   target by Admin's update — never deleted, so recorded answers survive.
-- Generate first-draft survey structures from a guided
-  requirements-collection flow ("survey-to-build-surveys" meta-survey).
 - Present the tool itself in each author's language (browser or on-page choice),
   including right-to-left layout, with translations a deployment can mount
   without rebuilding.
 - Teach the definition format to an AI agent: a self-contained specification an
   author can hand to any AI session, away from Author, and get back a draft
-  `.elicit` file that Author imports and they refine here.
+  `.esurvey` file that Author imports and they refine here.
 - Let authors preview a survey as a respondent using the Survey app in the
   local authoring stack.
 - Teach the tool itself: an in-app guide to the survey model and a printable
@@ -96,10 +94,9 @@ survey updates the same rows at every site instead of installing a second copy.
 - Ontology / dimensional metadata authoring, including reassigning a
   question's ontology tag — with an explicit warning that this is a
   **retroactive** change at deployed sites (see Constraints).
-- Validation, export, and import of `.elicit` definition files.
+- Validation, export, and import of `.esurvey` definition files.
 - Removing and restoring structural elements (retire semantics).
-- Requirements collection and first-draft structure generation.
-- The AI-facing specification of the survey model and the `.elicit` record
+- The AI-facing specification of the survey model and the `.esurvey` record
   format, and importing the drafts written from it. A draft carries its own format
   marker so it reaches a deployed site only after review and export here.
 - Author-facing documentation: the in-app survey-model guide and the printable
@@ -131,9 +128,9 @@ survey updates the same rows at every site instead of installing a second copy.
     of those scripts may be replayed into a throwaway test database.)
   - Maven build, Docker deploy
   - OIDC / Keycloak authorization, matching Admin's setup; Author uses its own
-    Keycloak client (`elicit-author`) and role (`elicit_author`). Where the provider
+    Keycloak client (`survey-author`) and role (`survey_author`). Where the provider
     sends no ElicitSurvey role, roles can come from Author's own `author` schema instead
-    (`elicit.authorization.mode=DATABASE`, as in Admin).
+    (`survey.authorization.mode=DATABASE`, as in Admin).
 - **Definition-file contract:** Author must stay byte-compatible with the
   `ELICIT_SURVEY_EXPORT_V1` format as implemented by Admin's
   `SurveyDefinitionExportService` / `SurveyDefinitionImportService` /
@@ -175,5 +172,6 @@ survey updates the same rows at every site instead of installing a second copy.
 
 The [Family Health History Survey (FHHS)](https://github.com/ElicitSoftware/FHHS)
 is the canonical reference deployment of the ElicitSurvey platform and a model for the
-kind of survey Author is meant to produce. `samples/ElicitDesigner.elicit` is a
-worked example of the file Author exists to produce.
+kind of survey Author is meant to produce. Its definition,
+`family-history-survey.esurvey` in the FHHS repository, is a worked example of the file Author
+exists to produce.
