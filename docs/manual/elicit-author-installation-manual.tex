@@ -526,11 +526,11 @@ docker compose up -d author keycloak jaeger
 
 \val{author} waits for the database and for the preview to report ready, so the start order
 of Section~\ref{sec:startorder} is kept for you. Every application image is pulled at one tag,
-\opt{ELICIT_TAG} (default \val{latest}), so Author and its preview are always the same
+\opt{RELEASE_TAG} (default \val{latest}), so Author and its preview are always the same
 release:
 
 \begin{elicitcmd}
-ELICIT_TAG=3.0.0-beta.1 docker compose up -d author keycloak jaeger
+RELEASE_TAG=3.0.0-beta.1 docker compose up -d author keycloak jaeger
 \end{elicitcmd}
 
 \begin{elicitsecurity}
