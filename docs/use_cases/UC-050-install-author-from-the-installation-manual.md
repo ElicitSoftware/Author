@@ -19,16 +19,16 @@
 ## Main Success Scenario
 
 1. The administrator opens the installation manual and confirms from its title page that its version is the release being installed.
-2. The system's manual explains what Author is and what it needs: a database of its own, an OIDC client, a preview Survey, and the brand and translations directories. It states that Author calls neither Survey, Admin, FHHS nor Pedigree at a site, and that the exported `.elicit` file is the only thing that travels from Author to a site.
+2. The system's manual explains what Author is and what it needs: a database of its own, an OIDC client, a preview Survey, and the brand and translations directories. It states that Author calls neither Survey, Admin, FHHS nor Pedigree at a site, and that the exported `.esurvey` file is the only thing that travels from Author to a site.
 3. The administrator works through the prerequisites checklist.
-4. The administrator provisions the `author` database following the manual: creating it in the cluster, granting it to the ElicitSurvey roles, and creating the `survey` schema owned by `elicit_owner`. The tables are left to the preview Survey's migrations (BR-002).
-5. The administrator creates the `elicit-author` client at the identity provider, with its redirect and post-logout URIs and its secret. They create the client's two roles, `elicit_author` and `elicit_author_admin`, and grant each to the people who need it (BR-003).
+4. The administrator provisions the `author` database following the manual: creating it in the cluster, granting it to the ElicitSurvey roles, and creating the `survey` schema owned by `survey_db_owner`. The tables are left to the preview Survey's migrations (BR-002).
+5. The administrator creates the `elicit-author` client at the identity provider, with its redirect and post-logout URIs and its secret. They create the client's two roles, `survey_author` and `survey_author_admin`, and grant each to the people who need it (BR-003).
 6. The administrator starts the preview Survey: a Survey instance of the same release, pointed at the `author` database, with the preview settings the manual lists and the deployment's service token (BR-008). They wait for it to report ready. On its first start it builds the `survey` schema there.
 7. The administrator starts Author with its database, its client secret, the same service token as the preview, the identity provider's address, the preview Survey's addresses (the one Author calls and, when it differs, the one a browser opens), and the brand and translations directories. The values are taken from the configuration reference, which marks each setting as one to set, one that may be set, or one to leave alone, and identifies every secret.
 8. The administrator mounts the site's brand directory and the curated translations, so that Author reads its own `author/` sub-directory. They leave `author.content.languages` at the release's value (BR-005).
 9. The administrator verifies the installation in the order the manual gives, starting with Author's health endpoint, which reports ready.
-10. A user holding `elicit_author` signs in and reaches the Surveys list.
-11. A user holding `elicit_author_admin` opens the System overview, which reports every required setting as present (UC-034), and the database diagnostics, which report the `survey` schema (UC-035).
+10. A user holding `survey_author` signs in and reaches the Surveys list.
+11. A user holding `survey_author_admin` opens the System overview, which reports every required setting as present (UC-034), and the database diagnostics, which report the `survey` schema (UC-035).
 12. A survey created and exported in Author is applied at a site through Admin.
 13. The administrator hands Author to its authors, pointing them at the author's manual (UC-039).
 
@@ -74,7 +74,7 @@
 **Flow:**
 
 1. The manual sends the administrator to the authorization diagnostics screen, System > Authorization (UC-038), which shows the roles the identity provider actually sent.
-2. The administrator grants `elicit_author` on the `elicit-author` client, not on Admin's client.
+2. The administrator grants `survey_author` on the `elicit-author` client, not on Admin's client.
 3. Use case continues at step 10.
 
 ### A6: The preview Survey is unreachable
@@ -117,7 +117,7 @@ Author works in a database of its own, named `author` by convention, which may s
 
 ### BR-003: Two roles, on Author's own client
 
-`elicit_author` grants authoring and `elicit_author_admin` grants the System section (C-021). Both are roles of the `elicit-author` client. Neither is implied by the other or by Admin's `elicit_admin`, so being an administrator of a site grants nothing in Author.
+`survey_author` grants authoring and `survey_author_admin` grants the System section (C-021). Both are roles of the `elicit-author` client. Neither is implied by the other or by Admin's `survey_admin`, so being an administrator of a site grants nothing in Author.
 
 ### BR-004: Development secrets are named as such
 

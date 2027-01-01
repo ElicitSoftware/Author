@@ -98,7 +98,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void drawsLanesWithClosedCardsAndKeepsTheTreeInTheDrawer() {
         SurveyDesignerView view = open(fixture());
 
@@ -121,7 +121,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void clickingACardOpensItSelectsItAndUpdatesTheBreadcrumb() {
         SurveyDesignerView view = open(fixture());
         SectionCard card = view.lanes.get(0).cards.get(0);
@@ -143,7 +143,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void aQuestionRowSelectsOnTheFirstClickAndEditsOnTheSecond() {
         // UC-011 trigger, #181: a click on a question row selects it at once, with no wait to rule
         // out a double click; the second click of a double click opens the question's editor.
@@ -169,7 +169,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void selectingAndExpandingRedrawNothingAndReadNothing() {
         // UC-006 BR-003, Author#179: a selection or an expand/collapse changes the board in place,
         // and the breadcrumb, preview and drawer follow it without reading the survey again.
@@ -213,7 +213,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void draggingAStepGlyphOntoTheFirstZoneReordersTheSteps() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -235,7 +235,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void droppingASectionIntoAnotherLaneMountsIt() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -259,7 +259,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void paletteDropOpensTheDialogAndCancelCreatesNothing() {
         SurveyDesignerView view = open(fixture());
         int lanesBefore = view.lanes.size();
@@ -276,7 +276,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void aNewQuestionStartsAsTextAndItsTypeIsChosenInTheDialog_UC011BR006() {
         SurveyDesignerView view = open(fixture());
         assertTrue(find(ComboBox.class, view.palette).all().isEmpty(), "UC-011 BR-006: the palette picks no type");
@@ -296,7 +296,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void renamingAStepShowsTheRetroactiveWarningAndGatesSave() {
         SurveyDesignerView view = open(fixture());
         StructureNode stepOne = view.lanes.get(0).node();
@@ -319,7 +319,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void selectingASectionPreviewsItAsARespondentSeesIt() {
         SurveyDesignerView view = open(fixture());
         assertTrue(view.preview.isVisible(), "the preview pane is on by default");
@@ -364,7 +364,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
      */
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void aSampleAnswerIsPreviewedEscapedAsTheSiteRendersIt() {
         Survey s = fixture();
         setSample(s, "FixtureQ2", "<b>Bob</b>");
@@ -425,7 +425,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void everyDragHasAMenuEquivalent() {
         SurveyDesignerView view = open(fixture());
         StepLane lane = view.lanes.get(0);
@@ -448,7 +448,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void drawerToolboxHasCollapsiblePanelsWithListsSectionsAndQuestions() {
         SurveyDesignerView view = open(fixture());
         DesignerToolbox toolbox = view.toolbox();
@@ -469,7 +469,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void panelSearchesFilterOnlyTheirOwnPanel() {
         SurveyDesignerView view = open(fixture());
         DesignerToolbox toolbox = view.toolbox();
@@ -499,7 +499,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void droppingAListOnAChoiceQuestionAssignsItAndOnATextQuestionIsRefused() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -516,7 +516,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void droppingABankQuestionIntoACardReusesIt() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -534,7 +534,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void droppingARowIntoAnotherCardSelectsItsNewRow_UC011A4() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -550,7 +550,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void droppingABankSectionIntoALaneMountsItThereOnce() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -567,7 +567,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void taggedRowsAndCardsShowTheirTagBadge() {
         SurveyDesignerView view = open(fixture());
         StepLane lane = view.lanes.get(0);
@@ -583,7 +583,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void markedRowsAndCardsShowTheirReportBadge() {
         SurveyDesignerView view = open(fixture());
         StepLane lane = view.lanes.get(0);
@@ -606,7 +606,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void reportingTagsMenuOpensTheElementsTagList() {
         SurveyDesignerView view = open(fixture());
         SectionCard sectionB = view.lanes.get(0).cards.get(1);
@@ -625,7 +625,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void leavingTheDesignerRestoresTheApplicationNavigation() {
         open(fixture());
         assertNotNull(find(StructureNavigationTree.class, layout()).single());
@@ -643,7 +643,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void anAddressSelectsAnElementByItsDurableId() {
         Survey s = fixture();
         StructureNode step = structureOf(s).roots().get(1);
@@ -652,7 +652,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void anAddressNamingAnAssignmentSelectsTheElementInThatContainer() {
         Survey s = fixture();
         StructureNode section = node(s, StructureNode.Kind.SECTION, "Fixture Section C");
@@ -665,7 +665,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void anAddressNamingARuleOpensItsEditorOverTheTarget() {
         Survey s = fixture();
         Relationship rule = Relationship.find("surveyId", s.id).firstResult();
@@ -679,7 +679,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void anAddressThatNamesNothingSelectsNothing() {
         Survey s = fixture();
         assertNull(openAt(s, "question:999999").selected(), "UC-006 A2: no selection, not an error page");
@@ -699,7 +699,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void theSectionsPanelHoldsASectionNoStepMounts() {
         Survey s = fixture();
         StructureNode sectionC = node(s, StructureNode.Kind.SECTION, "Fixture Section C");
@@ -718,7 +718,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void anAddressForAnUnplacedSectionRevealsItInThePanel() {
         Survey s = fixture();
         StructureNode sectionC = node(s, StructureNode.Kind.SECTION, "Fixture Section C");
@@ -735,7 +735,7 @@ class SurveyDesignerViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "designer.author", roles = {"elicit_author"})
+    @TestSecurity(user = "designer.author", roles = {"survey_author"})
     void anUnplacedElementCanBeRemovedFromThePanel() {
         Survey s = fixture();
         StructureNode sectionC = node(s, StructureNode.Kind.SECTION, "Fixture Section C");

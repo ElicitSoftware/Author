@@ -13,7 +13,7 @@ design from scratch.
   lookup resolves a durable id to the one version row whose effective window covers
   the respondent's snapshot anchor) and Survey's executable specs,
   `Survey/src/test/java/com/elicitsoftware/scd/*SpecTest`.
-- What Author writes and reads: the `.elicit` definition-file contract in Admin —
+- What Author writes and reads: the `.esurvey` definition-file contract in Admin —
   `SurveyDefinitionExportService` (class javadoc = format spec),
   `SurveyDefinitionImportService`, `SurveyDefinitionUpdateService`,
   `SurveyDefinitionFileFields`, and Admin UC-013/014/017/018.
@@ -39,7 +39,7 @@ determined by `respondents.first_access_dt`.
 ## Where Author sits
 
 ```
-Author working DB ──export──▶ survey.elicit ──apply (Admin)──▶ site DB (versioned, pinned)
+Author working DB ──export──▶ survey.esurvey ──apply (Admin)──▶ site DB (versioned, pinned)
 ```
 
 - Author edits **working copies** in its own database: exactly one row per
@@ -123,7 +123,7 @@ out of date by hash instead (UC-043 BR-003).
   (Admin's install leaves them NULL; update copies them from the file).
 - `is_draft boolean` — **being dropped** (Survey `V015`, both migration tracks)
   together with the `{table}_one_draft_un` indexes and the trailing `is_draft`
-  field of every `.elicit` record. Nothing produces or consumes draft rows.
+  field of every `.esurvey` record. Nothing produces or consumes draft rows.
   Author does not map it.
 
 Constraints: `UNIQUE({entity}_id, version)`, `UNIQUE({entity}_key, version)`,

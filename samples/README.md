@@ -1,9 +1,9 @@
 # Sample survey definitions
 
-## `ElicitDesigner.elicit`
+## `ElicitDesigner.esurvey`
 
 A meta-survey: it interviews a requester about the steps and sections of the survey they
-want to build, and its completed responses are the skeleton for a new `.elicit` definition
+want to build, and its completed responses are the skeleton for a new `.esurvey` definition
 file. It deliberately stops there — questions, answer lists, conditional rules and the
 ontology/metadata layer are added afterwards by an author with the full picture.
 
@@ -33,7 +33,7 @@ because `survey_key` is fixed. Its `element_key`s are UUIDv5-derived from stable
 so regenerating produces identical keys and an update matches existing rows instead of
 orphaning them.
 
-## `fhhs_base.elicit`
+## `fhhs_base.esurvey`
 
 What comes out of the designer when a researcher uses it to recreate the Family Health
 History Survey. `fhhs_base.answers.md` is the researcher's answer sheet;

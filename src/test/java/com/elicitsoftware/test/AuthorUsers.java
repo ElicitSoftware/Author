@@ -152,7 +152,7 @@ public final class AuthorUsers {
 
     /** Leaves no user holding the administrator role, as on a database nobody has administered yet. */
     public static void removeEveryAdministrator() {
-        QuarkusTransaction.requiringNew().run(() -> AuthorUserRole.delete("id.roleName", "elicit_author_admin"));
+        QuarkusTransaction.requiringNew().run(() -> AuthorUserRole.delete("id.roleName", "survey_author_admin"));
     }
 
     private static void removeNow(String username) {

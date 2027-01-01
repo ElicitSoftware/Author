@@ -41,7 +41,7 @@ public class AuthorUserRole extends PanacheEntityBase {
      * Assigns a role to a user.
      *
      * @param userId   the user's id
-     * @param roleName {@code elicit_author} or {@code elicit_author_admin} (UC-056 BR-006)
+     * @param roleName {@code survey_author} or {@code survey_author_admin} (UC-056 BR-006)
      */
     public AuthorUserRole(long userId, String roleName) {
         this.id = new Key(userId, roleName);

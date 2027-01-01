@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @QuarkusTestResource(PostgresTestResource.class)
 class ProxyHeaderSignInTest {
 
-    /** A GET guarded by {@code @RolesAllowed(elicit_author)}. */
+    /** A GET guarded by {@code @RolesAllowed(survey_author)}. */
     private static final String AUTHOR_ONLY = "/api/authoring-spec";
 
     @Inject

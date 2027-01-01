@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The survey exists in Author (created in UC-003 or imported in UC-005).
 
 ## Main Success Scenario

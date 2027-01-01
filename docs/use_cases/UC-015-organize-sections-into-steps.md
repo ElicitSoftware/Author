@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The survey exists in Author and has at least one step (UC-003, UC-005, UC-016).
 - The designer board is open for the survey (`survey/{id}/design`).
 

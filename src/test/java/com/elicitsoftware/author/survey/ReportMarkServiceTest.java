@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-049 Mark Elements for a Report. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class ReportMarkServiceTest {
 
     @Inject

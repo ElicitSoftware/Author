@@ -45,11 +45,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class RepeatPerItemSampleTest {
 
     /** The umbrella's keyless census template; Author sits inside the umbrella checkout (see scripts/sync-survey-schema.sh). */
-    private static final Path SAMPLE = Path.of("..", "samples", "census-household-survey.template.elicit");
+    private static final Path SAMPLE = Path.of("..", "samples", "census-household-survey.template.esurvey");
 
     @Inject
     SurveyDefinitionImporter importer;

@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuthoringSpecificationResourceTest {
 
     @Test
-    @TestSecurity(user = "spec.author", roles = {"elicit_author"})
+    @TestSecurity(user = "spec.author", roles = {"survey_author"})
     void anAuthorGetsTheSpecification() {
         Response response = given().when().get("/api/authoring-spec").then()
                 .statusCode(200)
@@ -57,7 +57,7 @@ class AuthoringSpecificationResourceTest {
      * (NFR-017) reads the working tree.
      */
     @Test
-    @TestSecurity(user = "spec.author", roles = {"elicit_author"})
+    @TestSecurity(user = "spec.author", roles = {"survey_author"})
     void whatIsServedIsTheDocumentUnderDocs() throws Exception {
         String served = given().when().get("/api/authoring-spec").then()
                 .statusCode(200).extract().asString();
@@ -67,7 +67,7 @@ class AuthoringSpecificationResourceTest {
     }
 
     @Test
-    @TestSecurity(user = "spec.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "spec.admin", roles = {"survey_author_admin"})
     void theAdminRoleAloneIsRefused() {
         given().when().get("/api/authoring-spec").then().statusCode(403);
     }

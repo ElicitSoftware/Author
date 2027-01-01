@@ -5,13 +5,13 @@
 **Use Case ID:** UC-039  
 **Use Case Name:** Consult the Author's Manual  
 **Primary Actor:** Survey Author  
-**Goal:** Obtain a printable, illustrated manual that walks through building a survey from an empty Surveys list to an exported `.elicit` file, stamped with the version of Author it was shipped with, so that the procedure can be followed away from the screen and attributed to one build.  
+**Goal:** Obtain a printable, illustrated manual that walks through building a survey from an empty Surveys list to an exported `.esurvey` file, stamped with the version of Author it was shipped with, so that the procedure can be followed away from the screen and attributed to one build.  
 **Status:** Implemented  
 **Requirements:** [FR-047, NFR-016](../requirements.md)
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The running application was built from an image that carries the manual.
 
 ## Main Success Scenario
@@ -55,7 +55,7 @@
 
 ### A4: The author is signed in without the authoring role
 
-**Trigger:** The signed-in user does not hold `elicit_author` (step 1)  
+**Trigger:** The signed-in user does not hold `survey_author` (step 1)  
 **Flow:**
 
 1. The system refuses access to the manual as it refuses the authoring views.

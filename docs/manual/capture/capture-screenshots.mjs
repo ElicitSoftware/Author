@@ -26,7 +26,7 @@ const OUT = process.env.MANUAL_IMAGES || path.resolve(import.meta.dirname, '../i
 const FIXTURES = path.resolve(import.meta.dirname, 'fixtures');
 const DEFINITION = process.env.MANUAL_SURVEY_DEFINITION
   ? path.resolve(process.env.MANUAL_SURVEY_DEFINITION)
-  : path.join(FIXTURES, 'family-health-history.elicit');
+  : path.join(FIXTURES, 'family-health-history.esurvey');
 
 /** The survey name a definition installs, as the Surveys grid lists it; an export carries it. */
 function surveyNameFrom(definition) {
@@ -523,7 +523,7 @@ async function main() {
     await dismiss();
   });
 
-  // 18 — Export: the release note and the .elicit file Admin installs (UC-008).
+  // 18 — Export: the release note and the .esurvey file Admin installs (UC-008).
   await attempt('18-export', async () => {
     await goto(surveyUrl);
     await page.getByRole('button', { name: 'Export…' }).click();

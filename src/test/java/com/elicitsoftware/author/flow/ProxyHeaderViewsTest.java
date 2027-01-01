@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProxyHeaderViewsTest extends QuarkusBrowserlessTest {
 
     @Test
-    @TestSecurity(user = "proxy.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "proxy.admin", roles = {"survey_author_admin"})
     void theOverviewWarnsAboutABroadTrustList() {
         navigate(SystemOverviewView.class);
         assertTrue(find(com.vaadin.flow.component.Component.class).all().stream()

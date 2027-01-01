@@ -70,7 +70,7 @@
 
 ### BR-001: Roles come only from the Author client
 
-Roles are read from what the identity provider assigns to the `elicit-author` client. Only where the site has switched on the `DATABASE` authorization mode, and only for an identity the provider gave no Author role, are they read from Author's own assignments instead (UC-056). Roles held for the Admin or Survey applications, including Admin's `elicit_admin`, do not grant authoring access; nor does Author's own `elicit_author_admin`.
+Roles are read from what the identity provider assigns to the `elicit-author` client. Only where the site has switched on the `DATABASE` authorization mode, and only for an identity the provider gave no Author role, are they read from Author's own assignments instead (UC-056). Roles held for the Admin or Survey applications, including Admin's `survey_admin`, do not grant authoring access; nor does Author's own `survey_author_admin`.
 
 ### BR-002: Every authoring route requires authentication
 

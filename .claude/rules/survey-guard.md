@@ -14,5 +14,5 @@ methods names its survey (`@SurveyId int surveyId`, or a `Survey` or element par
 says it concerns none (`@NotSurveyBound("reason")`), and a method that does neither is
 refused at run time. Views never read survey entities themselves. `SurveyGuardCoverageTest`
 and `ViewsUseServicesTest` fail the build otherwise. A test that calls these services signs
-in (`@TestSecurity` with `elicit_author`); `FixtureGrantCallback` grants it the surveys
+in (`@TestSecurity` with `survey_author`); `FixtureGrantCallback` grants it the surveys
 already in the test database.

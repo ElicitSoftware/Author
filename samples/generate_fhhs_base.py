@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Transcribes a researcher's ElicitDesigner answers (fhhs_base.answers.md) into a skeleton
-.elicit file for the Family Health History Survey: survey identity, steps, sections,
+.esurvey file for the Family Health History Survey: survey identity, steps, sections,
 step/section mounts, reports and post-survey actions. No questions, answer lists, rules
 or metadata -- those are the author's job after import.
 
@@ -114,7 +114,7 @@ out += ["# generated: 2026-09-17T21:00:00-04:00", "# survey_revision: 2026-09-17
 for t in ORDER:
     out += [f"{t}: {line}" for line in records[t]]
 
-open(sys.argv[2] if len(sys.argv) > 2 else "fhhs_base.elicit", "w").write("\n".join(out) + "\n")
+open(sys.argv[2] if len(sys.argv) > 2 else "fhhs_base.esurvey", "w").write("\n".join(out) + "\n")
 for t in ORDER:
     print(f"  {t:22} {len(records[t]):3}  ({COUNTS[t]} fields each)")
 print(f"\nTotal records: {sum(len(records[t]) for t in ORDER)}")

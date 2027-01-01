@@ -44,7 +44,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055 step 2, UC-056 A2: the list shows the users, and no roles column in OIDC mode. */
     @Test
-    @TestSecurity(user = "access.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.admin", roles = {"survey_author_admin"})
     void listShowsUsersAndNoRolesInOidcMode() {
         AuthorUsers.put("view.listed", true);
         AccessUsersView view = navigate(AccessUsersView.class);
@@ -55,7 +55,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055 A1: the administrator who is looking at the list was recorded by signing in. */
     @Test
-    @TestSecurity(user = "access.self", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.self", roles = {"survey_author_admin"})
     void theSignedInAdministratorIsListed() {
         AccessUsersView view = navigate(AccessUsersView.class);
         assertTrue(view.grid.getGenericDataView().getItems().map(UserRow::username).anyMatch("access.self"::equals));
@@ -63,7 +63,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055 steps 3 and 4: adding a user by username, with a name and an email address. */
     @Test
-    @TestSecurity(user = "access.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.admin", roles = {"survey_author_admin"})
     void addingAUser() {
         AuthorUsers.remove("view.added");
         test(navigate(AccessUsersView.class).addUser).click();
@@ -89,7 +89,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055 A3, A6: a taken or missing username is refused on the field and nothing is added. */
     @Test
-    @TestSecurity(user = "access.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.admin", roles = {"survey_author_admin"})
     void aTakenOrMissingUsernameIsRefused() {
         AuthorUsers.put("view.taken", true);
         AccessUserView form = navigate(AccessUserView.class);
@@ -105,7 +105,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055 A8, BR-007: an existing user's name and email address are shown, changed and cleared. */
     @Test
-    @TestSecurity(user = "access.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.admin", roles = {"survey_author_admin"})
     void editingNameAndEmail() {
         AuthorUsers.remove("view.named");
         access.add("view.named", "Grace", "Hopper", "grace@example.org");
@@ -126,7 +126,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055 A9: something that is not an email address is refused on the field; nothing is stored. */
     @Test
-    @TestSecurity(user = "access.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.admin", roles = {"survey_author_admin"})
     void anInvalidEmailIsRefused() {
         AuthorUsers.remove("view.bademail");
         AccessUserView form = navigate(AccessUserView.class);
@@ -140,7 +140,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055 A4, BR-008: an existing user's username is fixed. */
     @Test
-    @TestSecurity(user = "access.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.admin", roles = {"survey_author_admin"})
     void deactivatingAUser() {
         AuthorUsers.put("view.deactivate", true);
         AccessUserView form = open("view.deactivate");
@@ -155,7 +155,7 @@ class AccessUsersViewTest extends QuarkusBrowserlessTest {
 
     /** UC-055: a user that no longer exists leads back to the list. */
     @Test
-    @TestSecurity(user = "access.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "access.admin", roles = {"survey_author_admin"})
     void aMissingUserLeadsBackToTheList() {
         navigate("access/user/-1", AccessUsersView.class);
     }

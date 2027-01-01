@@ -16,7 +16,7 @@ Keycloak?
 ## Short Answer
 
 Yes. Author is the right module for it. It is a single-user working-copy tool
-whose only output the rest of the platform consumes is the `.elicit` export
+whose only output the rest of the platform consumes is the `.esurvey` export
 file (see `docs/requirements.md`, lifecycle requirements). A desktop edition
 therefore never needs to reach a server database, Keycloak, or any other
 ElicitSurvey service. Three things stand in the way, none of which is a redesign:
@@ -31,7 +31,7 @@ ElicitSurvey service. Three things stand in the way, none of which is a redesign
 ## Why Author Fits
 
 - Author edits working copies in its own database and publishes by exporting
-  a `.elicit` file that Admin installs at each site. The server-side database
+  a `.esurvey` file that Admin installs at each site. The server-side database
   is an implementation detail, not a shared resource.
 - The entity set is small: 15 tables (`surveys`, `steps`, `sections`,
   `questions`, `steps_sections`, `sections_questions`, `select_groups`,
@@ -53,7 +53,7 @@ constructs H2 does not support:
 
 | Construct | Count in mirror | Needed by Author? |
 | --- | --- | --- |
-| `GRANT` to `survey_user` / `surveyadmin_user` / `surveyreport_user` | 73 | No. Single local user. |
+| `GRANT` to `survey_db_user` / `survey_db_admin` / `survey_db_report` | 73 | No. Single local user. |
 | `CREATE TRIGGER ... scd_close_predecessor` (plpgsql) | 8, on the authoring tables | No, see below. |
 | `insert_fact_respondent` / `update_fact_respondent` triggers | 2, on `respondents` | No. Respondent tables are not Author's. |
 | `gen_random_uuid()` column defaults | 5 | No. Keys are set in Java. |
@@ -90,7 +90,7 @@ the 15 authoring tables, their sequences, foreign keys, unique constraints on
 element keys, and the reference data that V003 populates (`question_types`,
 `action_types`, `operator_types`, base `ontology` / `dimensions` rows). Keep
 column names and types identical to Survey's so `SurveyDefinitionExporter`
-and `SurveyDefinitionImporter` need no change and the exported `.elicit`
+and `SurveyDefinitionImporter` need no change and the exported `.esurvey`
 file is byte-for-byte what the server edition would produce.
 
 Suggested datasource settings for the desktop profile:
@@ -125,7 +125,7 @@ Two product shapes are possible and the choice affects the installer:
 - **Application database.** One H2 file under the user's home directory holds
   all surveys. The `SurveysView` list is the entry point, as today. Simplest;
   recommended first.
-- **Document model.** Each survey project is its own H2 file (or the `.elicit`
+- **Document model.** Each survey project is its own H2 file (or the `.esurvey`
   file itself is the save format and H2 is only a working cache). Author gains
   open / save / save-as semantics and the installer registers a file extension
   so double-clicking a project opens Author. More work; revisit once the
@@ -150,13 +150,13 @@ extension at build time. The desktop edition is therefore a Maven profile
 ### No Keycloak, but the code still expects a user
 
 Keycloak answers two questions on every request: who is this, and do they
-hold `elicit_author`. On a desktop the answer is always "the person at the
+hold `survey_author`. On a desktop the answer is always "the person at the
 keyboard, yes". What has to exist in the desktop profile:
 
 - **A stand-in `SecurityIdentity`.** `CurrentUser`, the views'
   `@RolesAllowed`, and `NavigationControlAccessCheckerInitializer` all read
   `SecurityIdentity`. A small `HttpAuthenticationMechanism` that authenticates
-  every loopback request as a fixed local principal carrying `elicit_author`
+  every loopback request as a fixed local principal carrying `survey_author`
   keeps every view and service unchanged. `RoleSecurityIdentityAugmentor`,
   `UnauthorizedView`, and `AccessDeniedErrorView` become dead code in this
   profile and do no harm.

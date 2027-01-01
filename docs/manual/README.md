@@ -50,7 +50,7 @@ version (UC-039 BR-004). The PDF lands at
 `src/main/resources/manual/elicit-author-manual.pdf` —
 deliberately **not** under `META-INF/resources`, which Quarkus would serve
 without a role check. It reaches the browser only through `ManualResource`
-(`/api/manual`), which requires `elicit_author` (UC-039 A4).
+(`/api/manual`), which requires `survey_author` (UC-039 A4).
 
 There is no TeX installation to maintain: the script typesets inside a TeX Live
 container (`TEXLIVE_IMAGE`, default `texlive/texlive:latest`), which is where
@@ -87,7 +87,7 @@ the Vaadin-managed one at the project root.
 The script signs in, walks the sample survey **Family Health History** and
 writes `images/NN-*.png` at 2× for print. It needs no greenfield database and
 nothing authored by hand: when the deployment does not already hold that survey
-it imports `capture/fixtures/family-health-history.elicit` through Import
+it imports `capture/fixtures/family-health-history.esurvey` through Import
 definition (UC-005) first. The fixture is the structure the manual describes:
 
 - steps `About you` and `Each child`
@@ -107,7 +107,7 @@ script reports what it missed at the end and exits non-zero, so a changed
 selector is visible in CI rather than only in the PDF.
 
 The Access figures (26 to 29) are taken in a second session, signed in as an
-author administrator: the realm's `admin` holds `elicit_author_admin`. They show
+author administrator: the realm's `admin` holds `survey_author_admin`. They show
 the walked survey with the author who imported it as its author, and open its
 authors dialog without saving.
 

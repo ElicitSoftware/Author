@@ -10,7 +10,7 @@ educators, and other survey designers build survey structure (steps, sections, q
 branching logic, dynamic tokens, and dimensional/ontology metadata through a visual interface.
 
 Authors work on **plain working copies** in Author's own database and **export** a survey as an
-`.elicit` definition file (`ELICIT_SURVEY_EXPORT_V1`). A deployed site installs or updates that
+`.esurvey` definition file (`ELICIT_SURVEY_EXPORT_V1`). A deployed site installs or updates that
 file through the Admin app's *Apply Survey Definition*: the first apply installs it, later
 applies update it in place, matched by the UUID element keys every survey element carries and
 versioned Kimball Type 2 style at the site so past respondents keep what they started with.
@@ -21,7 +21,7 @@ this project's [AIUP](https://unifiedprocess.ai/) artifacts under [`docs/`](docs
 
 Author's local database carries the `survey` schema that Survey's `db/migration` scripts create;
 Author never migrates it. Its own migrations create one small schema beside it, `author`, holding
-the users Author knows and their locally assigned roles. `samples/ElicitDesigner.elicit` is an example of
+the users Author knows and their locally assigned roles. `samples/ElicitDesigner.esurvey` is an example of
 the file Author produces.
 
 Authentication and authorization are controlled by an OpenID Connect (OIDC) provider — Keycloak
@@ -104,7 +104,7 @@ Key environment variables (see `src/main/resources/application.properties`):
 
 | Variable | Purpose |
 |---|---|
-| `SURVEY_DB_PASSWORD` | Password for the `survey_user` Postgres role |
+| `SURVEY_DB_PASSWORD` | Password for the `survey_db_user` Postgres role |
 | `OIDC_CLIENT_SECRET` | Client secret for the `elicit-author` OIDC client |
 | `SURVEY_SERVICE_TOKEN` | The deployment's service token, at least 32 characters; sent as a bearer credential on Author's call to the preview Survey, which is given the same value |
 | `CORS_ALLOWED_ORIGINS` | Allowed CORS origins, if this app is called cross-origin |
@@ -113,7 +113,7 @@ Key environment variables (see `src/main/resources/application.properties`):
 ## Status
 
 Milestone 1 delivered the branded OIDC shell, entities over the `survey` schema, survey
-list/create/edit, `.elicit` import and export with validation, and a structure navigation tree.
+list/create/edit, `.esurvey` import and export with validation, and a structure navigation tree.
 Milestone 2 adds the **designer** (`survey/{id}/design`): a flow-chart board where steps are lanes,
 sections are collapsible cards and questions are rows, each with a glyph that is its drag handle —
 drag from the palette to create, within a container to reorder, into another container to copy;
@@ -127,7 +127,7 @@ survey starts with the built-in respondent report — and the report marks that 
 the respondent and administrator reports show. The printable
 [author's manual](docs/manual/README.md) ships inside the image alongside that guide. A survey can
 also start from an AI draft: [`docs/ai/AUTHORING_FROM_AI.md`](docs/ai/AUTHORING_FROM_AI.md)
-explains the survey model and the `.elicit` record format to an AI agent, and Author offers that
+explains the survey model and the `.esurvey` record format to an AI agent, and Author offers that
 same document on its **Draft with AI** page (`ai-draft`, beside **New survey** on the surveys
 list), so an author with no checkout can copy it into an AI session and import the draft it
 writes. Author sends nothing to any AI service — the author carries the specification out and the

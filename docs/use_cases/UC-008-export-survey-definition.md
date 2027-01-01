@@ -6,13 +6,13 @@
 **Use Case Name:** Export Survey Definition  
 **Primary Actor:** Survey Author  
 **Secondary Actors:** Admin App (Apply Survey Definition)  
-**Goal:** Produce a `.elicit` definition file for the survey, attributed to the author with a release note and a fresh revision, so that any ElicitSurvey site can install or update the survey through its Admin app.  
+**Goal:** Produce a `.esurvey` definition file for the survey, attributed to the author with a release note and a fresh revision, so that any ElicitSurvey site can install or update the survey through its Admin app.  
 **Status:** Draft  
 **Requirements:** [FR-004, FR-006, FR-007, C-015, C-017, C-019, NFR-002, NFR-009, NFR-011](../requirements.md)
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The survey exists in Author.
 
 ## Main Success Scenario

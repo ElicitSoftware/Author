@@ -25,7 +25,7 @@ import java.io.InputStream;
  * Serves the packaged author's manual at {@code /api/manual} (UC-039 step 2).
  * <p>
  * The manual is authoring documentation, so it is gated on the authoring role exactly as the
- * authoring views are: a signed-in user without {@code elicit_author} is refused (UC-039 A4).
+ * authoring views are: a signed-in user without {@code survey_author} is refused (UC-039 A4).
  * A build that carries no manual answers 404, and the header does not offer the link in the
  * first place (UC-039 A1).
  */

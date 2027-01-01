@@ -65,7 +65,7 @@ provisioning a site's Survey and Admin is the platform's installation manual.
 
 \term{Author} is the tool in which surveys are designed. An author lays out steps, sections and
 questions, connects them with rules, and \emph{exports} the result as a survey definition
-file (\file{.elicit}). An administrator applies that file at a site through Admin's
+file (\file{.esurvey}). An administrator applies that file at a site through Admin's
 \ui{Apply Survey Definition}. The file is the only thing that ever travels from Author to a
 site: Author calls neither Survey, Admin, FHHS nor Pedigree at any site, and no site calls
 Author.
@@ -129,8 +129,8 @@ reporting schema. \\
 
 \begin{itemize}
   \item \textbf{PostgreSQL 17}, with the ElicitSurvey database roles (\val{dbowner}, \val{dbuser},
-        \val{elicit_owner}, \val{survey_user}, \val{surveyadmin_user} and
-        \val{surveyreport_user}; the script below grants to all of them). A site's cluster
+        \val{survey_db_owner}, \val{survey_db_user}, \val{survey_db_admin} and
+        \val{survey_db_report}; the script below grants to all of them). A site's cluster
         already has them; the platform's installation manual gives the role script for a
         cluster that does not.
   \item \textbf{An OIDC provider} on which you can create a confidential client and two
@@ -167,15 +167,15 @@ GRANT CONNECT ON DATABASE author TO dbuser;
 GRANT USAGE, CREATE ON SCHEMA public TO dbowner;
 GRANT USAGE ON SCHEMA public TO dbuser;
 
-CREATE SCHEMA survey AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA survey TO survey_user;
-GRANT USAGE ON SCHEMA survey TO surveyadmin_user;
-GRANT USAGE ON SCHEMA survey TO surveyreport_user;
+CREATE SCHEMA survey AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA survey TO survey_db_user;
+GRANT USAGE ON SCHEMA survey TO survey_db_admin;
+GRANT USAGE ON SCHEMA survey TO survey_db_report;
 
-CREATE SCHEMA surveyreport AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA surveyreport TO surveyreport_user;
-GRANT USAGE ON SCHEMA surveyreport TO surveyadmin_user;
-GRANT USAGE ON SCHEMA surveyreport TO survey_user;
+CREATE SCHEMA surveyreport AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_report;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_admin;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_user;
 
 GRANT USAGE, CREATE ON SCHEMA surveyreport TO dbowner;
 GRANT SELECT, INSERT, UPDATE, DELETE
@@ -187,7 +187,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA surveyreport
   GRANT USAGE ON SEQUENCES TO dbowner;
 \end{elicitsql}
 
-Author connects as \val{survey_user}, the role the preview's migrations grant full access to
+Author connects as \val{survey_db_user}, the role the preview's migrations grant full access to
 every definition table. Author never creates or alters the \val{survey} schema.
 
 \subsection{Author's own schema}
@@ -197,7 +197,7 @@ Author keeps one schema of its own in the same database, \val{author}: the peopl
 Author (\val{author.users}), the roles assigned to them locally (\val{author.user_roles},
 Section~\ref{sec:localroles}) and their grants on surveys (\val{author.user_surveys}, not used
 by this version). Author creates and upgrades it at every start, with migrations it runs as
-the schema owner, \val{elicit_owner}, so it needs that role's password as
+the schema owner, \val{survey_db_owner}, so it needs that role's password as
 \opt{SURVEY_OWNER_DB_PASSWORD} and does not start without it. The script above already gives
 the owner what it needs, the right to create a schema in the database. The migrations record
 themselves in \val{author.flyway_author_history} and touch nothing in \val{survey}.
@@ -241,16 +241,16 @@ the post-logout redirect \val{https://<author host>/} (Section~\ref{sec:anyoidc}
 \subsection{The roles}
 
 \begin{plaintable}{tab:roles}{The roles Author checks, both on the elicit-author client}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{\thead{Role} & \thead{What it permits}}
-\val{elicit_author} & Authoring: every survey screen, import and export, the author's manual
+\val{survey_author} & Authoring: every survey screen, import and export, the author's manual
 and the AI drafting page. Without it a signed-in user sees only a page saying access was not
 granted. \\
 \addlinespace
-\val{elicit_author_admin} & The \ui{Access} section, the users Author knows and their roles
+\val{survey_author_admin} & The \ui{Access} section, the users Author knows and their roles
 (Section~\ref{sec:localroles}), and the \ui{System} section, setup and diagnostics. It grants
 no authoring; give a person both roles if they need both. \\
 \end{plaintable}
 
-Neither role implies the other, and neither is implied by Admin's \val{elicit_admin}. Being an
+Neither role implies the other, and neither is implied by Admin's \val{survey_admin}. Being an
 administrator of a site grants nothing in Author.
 
 \subsection{Roles from Author's own database}
@@ -275,7 +275,7 @@ provider signs the person in with, compared exactly, capitals included; \ui{Syst
 shows it as \ui{User}, names the authorization mode, and shows \val{database} as the role
 source when the roles came from Author.
 
-\opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN} names the first holder of \val{elicit_author_admin}. It is
+\opt{SURVEY_AUTHOR_BOOTSTRAP_ADMIN} names the first holder of \val{survey_author_admin}. It is
 applied at start, and only while no active user holds that role, so it can stay set. In the
 default mode, \val{OIDC}, both the table and this setting are ignored.
 
@@ -284,7 +284,7 @@ site does in the Admin console: \ui{Access}, then \ui{Users}, lists the people A
 \ui{Add user} takes the username a person will sign in with, before they ever have; opening a
 user offers the two roles, either, both or neither, and whether the user is active. An
 inactive user keeps the assignment but is given no role, and a change takes effect at the
-person's next sign-in. Author refuses to take \val{elicit_author_admin} from, or deactivate,
+person's next sign-in. Author refuses to take \val{survey_author_admin} from, or deactivate,
 the only active user who holds it.
 
 The same page exists in \val{OIDC} mode, without the roles: it shows who has signed in to
@@ -331,7 +331,7 @@ authentication behind the \val{header-auth} profile, for trying it on the evalua
 \subsection{The bundled example}
 
 The umbrella's Keycloak realm, \file{keycloak/esurvey-realm.json}, carries this client, both
-roles and two accounts: \val{author}/\val{author} with \val{elicit_author}, and
+roles and two accounts: \val{author}/\val{author} with \val{survey_author}, and
 \val{admin}/\val{admin} with both Author roles besides Admin's. It is an evaluation provider,
 and it allows a post-logout redirect to any address.
 
@@ -356,7 +356,7 @@ Author's own roles (Section~\ref{sec:localroles}): set \opt{SURVEY_AUTHORIZATION
 assign everyone else under \ui{Access} > \ui{Users}. Nothing more is needed at the provider.
 
 \paragraph{Roles: or keep them at the provider.} A site that would rather manage
-\val{elicit_author} and \val{elicit_author_admin} at its provider defines them there and tells
+\val{survey_author} and \val{survey_author_admin} at its provider defines them there and tells
 Author which claim carries them in \opt{quarkus.oidc.roles.role-claim-path}. Left unset, Author
 reads Keycloak's role claims and the generic \val{groups} claim. On Entra, define the two as app
 roles of Author's app registration and set the claim path to \val{roles}; Entra's \val{groups}
@@ -452,7 +452,7 @@ preview respondent finishes, so map here each service the preview should reach; 
 is not called, and that preview's delivery fails naming this setting. \\
 \end{plaintable}
 
-The preview connects as \val{survey_user} and migrates as \val{elicit_owner}, with the same
+The preview connects as \val{survey_db_user} and migrates as \val{survey_db_owner}, with the same
 passwords those roles have in the cluster (\optlit{ELICIT\_DB\_PASSWORD} and
 \optlit{ELICIT\_OWNER\_DB\_PASSWORD}).
 
@@ -566,8 +566,8 @@ JDBC_URL='jdbc:postgresql://db.example.org:5432/author'\
 '?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60'
 docker run -d --name author -p 8084:8080 \
   -e QUARKUS_DATASOURCE_JDBC_URL="$JDBC_URL" \
-  -e SURVEY_DB_PASSWORD='<survey_user password>' \
-  -e SURVEY_OWNER_DB_PASSWORD='<elicit_owner password>' \
+  -e SURVEY_DB_PASSWORD='<survey_db_user password>' \
+  -e SURVEY_OWNER_DB_PASSWORD='<survey_db_owner password>' \
   -e QUARKUS_OIDC_AUTH_SERVER_URL='https://idp.example.org/realms/esurvey/' \
   -e OIDC_CLIENT_SECRET='<elicit-author client secret>' \
   -e SURVEY_SERVICE_TOKEN='<the token the preview was given>' \
@@ -610,11 +610,11 @@ site must set the value (\chgset), may (\chgmay), or should leave it alone (\chg
 The database Author works in. The shipped default names a database called \val{survey};
 point it at \val{author}, keeping the default's connection options, which
 Chapter~\ref{sec:images} shows in full. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgkeep & The role Author connects
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgkeep & The role Author connects
 as. \\
 \opt{quarkus.datasource.password} & --- & \chgset & Its password. Environment variable
 \opt{SURVEY_DB_PASSWORD}. A secret. \\
-\opt{quarkus.datasource.owner.password} & --- & \chgset & The password of \val{elicit_owner},
+\opt{quarkus.datasource.owner.password} & --- & \chgset & The password of \val{survey_db_owner},
 the schema owner Author runs its own migrations as (Section~\ref{sec:authorschema}).
 Environment variable \opt{SURVEY_OWNER_DB_PASSWORD}. A secret. \\
 \opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/esurvey/} &
@@ -758,9 +758,9 @@ curl -fsS http://localhost:8084/q/health/ready
 
 \begin{enumerate}
   \setcounter{enumi}{2}
-  \item A user holding \val{elicit_author} signs in at Author's address and reaches the
+  \item A user holding \val{survey_author} signs in at Author's address and reaches the
         \ui{Surveys} list.
-  \item A user holding \val{elicit_author_admin} opens \ui{System}. The overview reports every
+  \item A user holding \val{survey_author_admin} opens \ui{System}. The overview reports every
         required setting as present and the database check passes; the database screen
         reports the \val{survey} schema and the preview's migration level.
   \item An author creates a survey, adds a question, and exports it. An administrator applies
@@ -786,12 +786,12 @@ The database \val{author} does not exist. & The cluster was initialized before t
 script was mounted. Run it once by hand (Chapter~\ref{sec:database}). \\
 \addlinespace
 Sign-in works, then a page says access was not granted. & The user lacks
-\val{elicit_author}, or holds it on another client. \ui{System} > \ui{Authorization}
+\val{survey_author}, or holds it on another client. \ui{System} > \ui{Authorization}
 shows the roles the session holds and where they came from. A provider that sends none needs
 \val{DATABASE} mode (Section~\ref{sec:localroles}). \\
 \addlinespace
 Author does not start, naming a migration or \val{permission denied for database}. &
-\val{elicit_owner} may not create a schema in the \val{author} database. Grant \val{dbowner}
+\val{survey_db_owner} may not create a schema in the \val{author} database. Grant \val{dbowner}
 \val{CREATE} on it, as the script in Chapter~\ref{sec:database} does. \\
 \addlinespace
 Sign-in loops, or the provider rejects the redirect. & The redirect URI on

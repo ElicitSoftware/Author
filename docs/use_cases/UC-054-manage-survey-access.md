@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- The author administrator is authenticated and holds the `elicit_author_admin` role (UC-001).
+- The author administrator is authenticated and holds the `survey_author_admin` role (UC-001).
 
 ## Main Success Scenario
 
@@ -102,11 +102,11 @@ An author who is granted on a survey cannot pass it on. An author administrator 
 
 ### BR-004: A grant is not a role
 
-A grant gives no role and needs none: it can be given to any user Author knows, one who is inactive or has not signed in yet included. Authoring still requires `elicit_author` (UC-002).
+A grant gives no role and needs none: it can be given to any user Author knows, one who is inactive or has not signed in yet included. Authoring still requires `survey_author` (UC-002).
 
 ### BR-005: The page leads into no survey
 
-Access > Survey access shows a survey's name, title and authors and nothing of its content, and offers no way to open, export or delete it. `elicit_author_admin` remains a role that manages and does not author (UC-002 BR-001).
+Access > Survey access shows a survey's name, title and authors and nothing of its content, and offers no way to open, export or delete it. `survey_author_admin` remains a role that manages and does not author (UC-002 BR-001).
 
 ### BR-006: Every survey is listed
 
@@ -118,7 +118,7 @@ The username of whoever gave the grant and the time are stored with it and are n
 
 ### BR-008: Grants are local
 
-Grants are never written to a `.elicit` file and never reach a site (C-029).
+Grants are never written to a `.esurvey` file and never reach a site (C-029).
 
 ---
 

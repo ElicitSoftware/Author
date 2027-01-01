@@ -59,13 +59,13 @@ class MissingSpecificationTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "spec.author", roles = {"elicit_author"})
+    @TestSecurity(user = "spec.author", roles = {"survey_author"})
     void theEndpointAnswersNotFound() {
         given().when().get("/api/authoring-spec").then().statusCode(404);
     }
 
     @Test
-    @TestSecurity(user = "spec.author", roles = {"elicit_author"})
+    @TestSecurity(user = "spec.author", roles = {"survey_author"})
     void nothingOffersThePath() {
         SurveysView surveys = navigate(SurveysView.class);
         assertFalse(surveys.aiDraft.isVisible(), "no specification, no button on the surveys list");

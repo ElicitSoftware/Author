@@ -149,7 +149,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
     // ---- UC-006 BR-007: a drag lights up only what can take it -----------------------------------
 
     @Test
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void aQuestionDragIsTakenOnlyInsideSections_UC011A8() {
         SurveyDesignerView view = open(fixture());
         Glyph chip = view.palette.questionChip();
@@ -173,7 +173,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void aRuleDragIsTakenOnlyByQuestionRows_UC019A7() {
         SurveyDesignerView view = open(fixture());
 
@@ -188,7 +188,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void stepsSectionsAndListsAreTakenOnlyWhereTheyGo_UC016A5_UC015A8_UC014A5() {
         SurveyDesignerView view = open(fixture());
         StepLane laneOne = view.lanes.get(0);
@@ -216,7 +216,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void aQuestionDroppedOnAStepAnywayIsAnsweredNotIgnored_UC011A8() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -232,7 +232,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void aRuleDroppedOnAnInsertionBarAnywayIsAnsweredNotIgnored_UC019A7() {
         SurveyDesignerView view = open(fixture());
 
@@ -246,7 +246,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void aStepDroppedOnAQuestionRowAnywayIsAnsweredNotIgnored_UC016A5() {
         SurveyDesignerView view = open(fixture());
         List<String> order = view.lanes.stream().map(lane -> lane.node().label()).toList();
@@ -261,7 +261,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void aRemovedRowTakesNothing_UC006BR007() {
         Survey s = fixture();
         SurveyDesignerView view = open(s);
@@ -284,7 +284,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void aSurveyWithNoStepOffersOnlyTheStepGlyph_UC006A4() {
         Survey s = fixture();
         retireAll(s, "relationships");
@@ -318,7 +318,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void noSectionMeansNoQuestionTools_UC011A8() {
         Survey s = fixture();
         retireAll(s, "relationships");
@@ -338,7 +338,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void noQuestionMeansNoRuleOrListTools_UC019A7_UC014A5() {
         Survey s = fixture();
         retireAll(s, "relationships");
@@ -358,7 +358,7 @@ class SurveyDesignerViewDropFeedbackTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "drop.author", roles = {"elicit_author"})
+    @TestSecurity(user = "drop.author", roles = {"survey_author"})
     void theToolsComeBackWhenTheBoardReloads_UC006BR008() {
         Survey s = fixture();
         retireAll(s, "relationships");

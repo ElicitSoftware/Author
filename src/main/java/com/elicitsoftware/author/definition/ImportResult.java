@@ -22,7 +22,7 @@ import java.util.UUID;
  * @param surveyKey      the survey key the file carried
  * @param surveyName     the survey's name
  * @param fileRevision   the revision stamped in the file's header, or null when it has none
- * @param imported       rows imported, by {@code .elicit} table name
+ * @param imported       rows imported, by {@code .esurvey} table name
  * @param skippedRetired retired rows skipped, by versioned table name
  * @param draftFormat    whether the file was an AI-drafted definition ({@code ELICIT_SURVEY_DRAFT_V1},
  *                       UC-042) rather than an export

@@ -90,7 +90,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void showsSurveyAndValidationForTheFixture() {
         Integer rule = buildStepTwo();
         try {
@@ -109,7 +109,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
      * fixture's step two has no rule (BR-012), so the panel has that error to say in Spanish.
      */
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void findingsAreInTheAuthorsLanguage() {
         Locale before = UI.getCurrent().getLocale();
         UI.getCurrent().getSession().setLocale(Locale.forLanguageTag("es-419"));
@@ -128,7 +128,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void exportDialogOpensWithReleaseNote() {
         Integer rule = buildStepTwo();
         try {
@@ -147,7 +147,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void emptySurveyShowsWarningsButAllowsExport() {
         SurveyEditorView view = open("AuthorFixtureEmpty");
         assertTrue(view.issues.stream().anyMatch(i -> !i.isError()));
@@ -155,7 +155,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void reportingButtonOpensTheReportingPage() {
         SurveyEditorView view = open("AuthorFixture");
         test(view.reporting).click();
@@ -164,7 +164,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void reportsButtonOpensTheReportsPage() {
         SurveyEditorView view = open("AuthorFixture");
         test(view.reports).click();
@@ -173,7 +173,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void postSurveyActionsButtonOpensThePostSurveyActionsPage() {
         SurveyEditorView view = open("AuthorFixture");
         test(view.postSurveyActions).click();
@@ -185,7 +185,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     /** UC-007 steps 5-6 / FR-061: a finding is a link to its element and says where that element sits. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void aFindingLinksToItsElementAndSaysWhereItSits() {
         Survey s = Survey.find("name", "AuthorFixture").firstResult();
         StructureNode sectionC = structure.tree(s.id, false).all().stream()
@@ -213,7 +213,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void aFindingWithNothingToOpenStaysPlainText() {
         SurveyEditorView view = open("AuthorFixtureEmpty");
         assertTrue(view.issues.stream().anyMatch(i -> "surveys".equals(i.kind())), view.issues.toString());
@@ -223,7 +223,7 @@ class SurveyEditorViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "editor.author", roles = {"elicit_author"})
+    @TestSecurity(user = "editor.author", roles = {"survey_author"})
     void unknownSurveyShowsNotFound() {
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
                 () -> navigate(SurveyEditorView.class, Map.of(SurveyEditorView.SURVEY_ID, "999999")));

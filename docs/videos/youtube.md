@@ -323,7 +323,7 @@ ElicitSurvey Author 14: Check and export a survey
 **Description**
 
 ```
-How to check a survey and export it as a .elicit file in ElicitSurvey Author.
+How to check a survey and export it as a .esurvey file in ElicitSurvey Author.
 
 The validation panel lists errors, which must be fixed, and warnings, which may stay. Export asks for a release note, writes the file and records the revision. You hand the file to Admin under Apply Survey Definition: the first time it installs the survey at a site, and after that it updates the survey in place.
 
@@ -346,7 +346,7 @@ ElicitSurvey Author 15: Import a definition, and draft a survey with AI
 **Description**
 
 ```
-How to import a .elicit file into ElicitSurvey Author, and how to draft a survey with an AI agent.
+How to import a .esurvey file into ElicitSurvey Author, and how to draft a survey with an AI agent.
 
 Import definition reads a survey a colleague exported and opens it as an ordinary working copy. Draft with AI gives you a prompt and a specification that teach an AI agent the survey model and the file format; Author itself sends nothing anywhere. You import the file the agent writes, then correct what the validation panel reports.
 

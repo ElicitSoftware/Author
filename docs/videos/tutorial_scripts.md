@@ -22,8 +22,8 @@ Draft of 2026-12-26, written from the author's manual (`docs/manual/elicit-autho
 - **Words to keep** (the manual's): say "export", never "publish". The credential a respondent
   types is the "access code"; a "token" is only the placeholder in a question's text. Say
   "step", "section", "question", "rule", "list of options", "analysis tag", "report mark".
-- **Said aloud:** `tools/narrate.py` respells what is written for the eye (`RESPELL`: ".elicit"
-  is said "dot elicit") and corrects what the voice misreads (`SAID`). Add a word there when the
+- **Said aloud:** `tools/narrate.py` respells what is written for the eye (`RESPELL`: ".esurvey"
+  is said "dot e survey") and corrects what the voice misreads (`SAID`). Add a word there when the
   voice gets one wrong.
 
 ## The survey, when a video starts "built"
@@ -284,7 +284,7 @@ designer board.
 | Pointer on Validation: one warning, the Spanish texts not translated yet. | When the survey is ready, go back to the overview and read the validation panel. Errors must be fixed before an export. Warnings may stay. |
 | Click Export…. | Ours is ready. Choose Export. |
 | Type `First release.` in Release note. | The release note is required. It's recorded on the survey and inside the file, and it's what a colleague sees in the Surveys list. |
-| Click Export. The dialog names the revision and offers the file. Click the Download link. | Export. Author writes a dot elicit file and records the revision. Download it. |
+| Click Export. The dialog names the revision and offers the file. Click the Download link. | Export. Author writes a dot e survey file and records the revision. Download it. |
 | Hold on the dialog. Click Close. | Hand that file to the Admin app, under Apply Survey Definition. The first time, it installs the survey at a site. Every time after, it updates the survey in place, matching each element by its key. |
 | Click Surveys. Pointer on the release note in the list. | That's a survey, from the first click to the file. The last videos cover importing, deleting, and access. |
 
@@ -293,11 +293,11 @@ designer board.
 ## 15. Import a definition, and draft with AI
 
 **Length:** 0:56. **Start:** the state at the end of video 14, the Surveys list. **Before
-recording:** the umbrella's `samples/census-household-survey.template.elicit` on disk.
+recording:** the umbrella's `samples/census-household-survey.template.esurvey` on disk.
 
 | On screen | Narration |
 |---|---|
-| Click Import definition. | Import definition reads a dot elicit file into Author. That's how you pick up a survey a colleague exported. |
+| Click Import definition. | Import definition reads a dot e survey file into Author. That's how you pick up a survey a colleague exported. |
 | Click Upload File… and pick the census sample. The page reports what it imported. | Choose Upload File, and pick the file. Here it's the census household sample that comes with ElicitSurvey. Author reports what it read. |
 | Click Open in editor. Pointer on Validation. | Open in editor, and it's an ordinary working copy, with its own validation panel. |
 | Click Surveys. Click Draft with AI. | There's a third way to start a survey: Draft with AI, on the Surveys list. |

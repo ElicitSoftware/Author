@@ -26,7 +26,7 @@ import java.util.Optional;
 
 /**
  * Names the first author administrator in {@code DATABASE} authorization mode (UC-056 A4, A5,
- * BR-007). Without it nobody could hold {@code elicit_author_admin} at a site whose identity
+ * BR-007). Without it nobody could hold {@code survey_author_admin} at a site whose identity
  * provider sends no Elicit role, because the role is assigned by someone who already holds it.
  */
 @ApplicationScoped
@@ -50,7 +50,7 @@ public class BootstrapAdmin {
 
     /**
      * Applies the setting: in {@code DATABASE} mode, while no active user holds
-     * {@code elicit_author_admin}, the named user is added when unknown, made active and given
+     * {@code survey_author_admin}, the named user is added when unknown, made active and given
      * the role. With an administrator already there, or in {@code OIDC} mode, nothing changes.
      *
      * @param username the configured first administrator, or {@code null} when none is named

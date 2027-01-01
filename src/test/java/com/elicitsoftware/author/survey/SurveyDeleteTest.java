@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-047 Delete Survey. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class SurveyDeleteTest {
 
     private static final List<String> OWNED = List.of(
@@ -102,7 +102,7 @@ class SurveyDeleteTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void delete_removesTheSurveyAndEveryRowItOwns() {
         PreviewSurveyStub preview = previewSurvey(false);
         int id = fixture("AuthorFixture").id;
@@ -119,7 +119,7 @@ class SurveyDeleteTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void delete_dropsThePreviewsReportingSchemaFirst() {
         PreviewSurveyStub preview = previewSurvey(false);
         Survey s = fixture("AuthorFixture");
@@ -135,7 +135,7 @@ class SurveyDeleteTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void delete_isRefusedWhenThePreviewCannotDropTheSchema() {
         previewSurvey(true);
         int id = fixture("AuthorFixture").id;
@@ -152,7 +152,7 @@ class SurveyDeleteTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void delete_handsASharedTagToTheSurveyStillUsingIt() {
         int id = fixture("AuthorFixture").id;
         int other = fixture("AuthorFixtureEmpty").id;
@@ -174,7 +174,7 @@ class SurveyDeleteTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void delete_removesWhatThePreviewRecorded() {
         int id = fixture("AuthorFixture").id;
         int previewed = previewRun(id, "UC047");
@@ -246,7 +246,7 @@ class SurveyDeleteTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void anExportTakenFirstImportsBackUnderTheSameKey() {
         // The empty fixture: export validates, and an export is all this needs.
         Survey s = fixture("AuthorFixtureEmpty");
@@ -264,7 +264,7 @@ class SurveyDeleteTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "author.one", roles = {"elicit_author"})
+    @TestSecurity(user = "author.one", roles = {"survey_author"})
     void aBackupKeepsASurveyThatCannotBeExported() {
         Survey s = fixture("AuthorFixture");
         UUID key = s.surveyKey;

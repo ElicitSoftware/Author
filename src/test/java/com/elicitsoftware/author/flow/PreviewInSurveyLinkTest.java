@@ -56,7 +56,7 @@ class PreviewInSurveyLinkTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "preview.author", roles = {"elicit_author"})
+    @TestSecurity(user = "preview.author", roles = {"survey_author"})
     void everyPageOfASurveyOffersThePreviewAtTheEndOfItsToolbar() {
         Survey survey = Survey.find("name", "AuthorFixture").firstResult();
         for (Class<? extends Component> pageClass : PAGES) {
@@ -79,7 +79,7 @@ class PreviewInSurveyLinkTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "preview.author", roles = {"elicit_author"})
+    @TestSecurity(user = "preview.author", roles = {"survey_author"})
     void isHiddenWithoutAPreviewAddress() {
         PreviewInSurveyLink link = new PreviewInSurveyLink();
         assertFalse(link.isVisible(), "hidden until a page shows it");

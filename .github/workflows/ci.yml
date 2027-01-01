@@ -50,8 +50,8 @@ jobs:
           fi
           git clone --quiet --depth 1 --branch "$BRANCH" "$UMBRELLA" Elicit
           echo "umbrella: $BRANCH $(git -C Elicit log -1 --format='%h %s')"
-          test -f Elicit/samples/census-household-survey.template.elicit
-          test -f Elicit/samples/family-history-survey.template.elicit
+          test -f Elicit/samples/census-household-survey.template.esurvey
+          test -f Elicit/samples/family-history-survey.template.esurvey
           test -d Elicit/elicit-i18n/author
 
       - name: Check out Author inside it

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates the Elicit Survey Designer meta-survey as a .elicit import file.
+Generates the Elicit Survey Designer meta-survey as a .esurvey import file.
 
 Field layouts follow the post-Survey-V015 ELICIT_SURVEY_EXPORT_V1 contract (no trailing
 is_draft field), as read by Author's ElicitFormat and Admin's SurveyDefinitionImportService.
@@ -55,7 +55,7 @@ add("surveys", 1, SURVEY_KEY, "ElicitDesigner", 1,
     "Elicit Survey Designer",
     "A meta-survey: it interviews you about the steps and sections of the survey you "
     "want to build, and its completed responses are the skeleton an author turns into "
-    "a .elicit definition file for import into any Elicit deployment.",
+    "a .esurvey definition file for import into any Elicit deployment.",
     f"{SURVEY_PREFIX}-0001-0000-0001-0000-0000-0000",
     "", "elicit-designer", "Initial publication",
     "en", "es-419",
@@ -115,7 +115,7 @@ def question(tag, qtype, text, section, order, *, required="false", short=None, 
 question("intro", "HTML",
     "<h2>Design a new Elicit survey</h2><p>This tool interviews you about the shape of the "
     "survey you want to build — its steps (pages) and the sections on each one. Every answer "
-    "maps onto one row of the <code>.elicit</code> definition file that gets imported into an "
+    "maps onto one row of the <code>.esurvey</code> definition file that gets imported into an "
     "Elicit deployment.</p>"
     "<p><b>This interview sets up the structure only.</b> What you produce here is a skeleton: "
     "the survey's identity, its steps, the sections on each step, and how results are "
@@ -262,7 +262,7 @@ question("outro", "HTML",
     "anything the author needs that the earlier questions had no room for.</p>"
     "<p><b>How it is used.</b> Nothing is built until you confirm. An author then maps each "
     "answer onto the matching step and section record, adds the questions, answer lists and "
-    "conditional rules, and uploads the finished <code>.elicit</code> file through "
+    "conditional rules, and uploads the finished <code>.esurvey</code> file through "
     "<em>Apply Survey Definition</em> in the Admin app.</p>"
     "<p><b>Why it matters.</b> The notes box is the right place for things this interview "
     "cannot express: which steps should repeat per family member, wording that must change "
@@ -349,7 +349,7 @@ for t in ORDER:
         out.append(f"{t}: {line}")
 
 text = "\n".join(out) + "\n"
-open(sys.argv[2] if len(sys.argv) > 2 else "ElicitDesigner.elicit", "w").write(text)
+open(sys.argv[2] if len(sys.argv) > 2 else "ElicitDesigner.esurvey", "w").write(text)
 
 for t in ORDER:
     print(f"  {t:22} {len(records[t]):3}  ({COUNTS[t]} fields each)")

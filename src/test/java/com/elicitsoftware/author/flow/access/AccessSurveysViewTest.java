@@ -62,7 +62,7 @@ class AccessSurveysViewTest extends QuarkusBrowserlessTest {
 
     /** UC-054 step 2, A1: every survey with its authors, and the filter for those with none. */
     @Test
-    @TestSecurity(user = "surveysview.admin", roles = {"elicit_author_admin", "elicit_author"})
+    @TestSecurity(user = "surveysview.admin", roles = {"survey_author_admin", "survey_author"})
     void listShowsEverySurveyAndFiltersThoseWithNoAuthors() {
         Survey granted = newSurvey();
         Survey orphan = newSurvey();
@@ -79,7 +79,7 @@ class AccessSurveysViewTest extends QuarkusBrowserlessTest {
 
     /** UC-054 steps 3 to 5: choosing a survey's authors stores the grants and refreshes the list. */
     @Test
-    @TestSecurity(user = "surveysview.admin", roles = {"elicit_author_admin", "elicit_author"})
+    @TestSecurity(user = "surveysview.admin", roles = {"survey_author_admin", "survey_author"})
     void choosingAuthorsStoresTheGrants() {
         AuthorUsers.put("surveysview.second", true);
         Survey survey = newSurvey();
@@ -103,7 +103,7 @@ class AccessSurveysViewTest extends QuarkusBrowserlessTest {
 
     /** UC-054 A6: closing the dialog changes nothing. */
     @Test
-    @TestSecurity(user = "surveysview.admin", roles = {"elicit_author_admin", "elicit_author"})
+    @TestSecurity(user = "surveysview.admin", roles = {"survey_author_admin", "survey_author"})
     void cancellingChangesNothing() {
         Survey survey = newSurvey();
         AccessSurveysView view = navigate(AccessSurveysView.class);
@@ -115,7 +115,7 @@ class AccessSurveysViewTest extends QuarkusBrowserlessTest {
 
     /** UC-054 A4: a user's page shows the user's surveys and saves a changed choice. */
     @Test
-    @TestSecurity(user = "surveysview.admin", roles = {"elicit_author_admin", "elicit_author"})
+    @TestSecurity(user = "surveysview.admin", roles = {"survey_author_admin", "survey_author"})
     void aUsersSurveysAreChosenOnTheUserPage() {
         AuthorUsers.put("surveysview.user", true);
         Survey survey = newSurvey();
@@ -136,7 +136,7 @@ class AccessSurveysViewTest extends QuarkusBrowserlessTest {
 
     /** UC-054 BR-003: the page is the author administrator's; an author is turned away. */
     @Test
-    @TestSecurity(user = "surveysview.author", roles = {"elicit_author"})
+    @TestSecurity(user = "surveysview.author", roles = {"survey_author"})
     void anAuthorCannotOpenThePage() {
         navigate("access/surveys", com.elicitsoftware.author.flow.AccessDeniedErrorView.class);
     }

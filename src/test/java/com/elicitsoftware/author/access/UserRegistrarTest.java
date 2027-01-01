@@ -123,7 +123,7 @@ class UserRegistrarTest extends QuarkusBrowserlessTest {
 
     /** UC-055 A5 / BR-002: a person holding no Author role is not recorded. */
     @Test
-    @TestSecurity(user = "registrar.roleless", roles = {"elicit_admin"})
+    @TestSecurity(user = "registrar.roleless", roles = {"survey_admin"})
     void aPersonWithoutAnAuthorRoleIsNotRecorded() {
         var session = UI.getCurrent().getSession();
         session.setAttribute(UserRegistrationInitializer.RECORDED_ATTRIBUTE, null);

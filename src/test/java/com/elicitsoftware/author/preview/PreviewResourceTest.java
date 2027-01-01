@@ -40,7 +40,7 @@ class PreviewResourceTest {
 
     /** UC-028 steps 2 and 3, BR-004: an uncached redirect to the survey's path and a new code. */
     @Test
-    @TestSecurity(user = ME, roles = {"elicit_author"})
+    @TestSecurity(user = ME, roles = {"survey_author"})
     void given_aGrantedSurvey_when_theLinkIsFollowed_then_theBrowserIsSentToTheIssuedPreview() {
         Survey draft = new Survey();
         draft.name = "Linked " + UUID.randomUUID();
@@ -59,14 +59,14 @@ class PreviewResourceTest {
 
     /** UC-028 A1: a survey that does not exist, or is not the author's, answers not found. */
     @Test
-    @TestSecurity(user = ME, roles = {"elicit_author"})
+    @TestSecurity(user = ME, roles = {"survey_author"})
     void given_noSuchSurvey_when_theLinkIsFollowed_then_itIsNotFound() {
         given().redirects().follow(false).when().get("/api/preview/2147483000").then().statusCode(404);
     }
 
     /** UC-028 precondition: previewing is authoring; an author administrator alone is refused. */
     @Test
-    @TestSecurity(user = "previewresource.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "previewresource.admin", roles = {"survey_author_admin"})
     void given_noAuthorRole_when_theLinkIsFollowed_then_itIsForbidden() {
         given().redirects().follow(false).when().get("/api/preview/1").then().statusCode(403);
     }

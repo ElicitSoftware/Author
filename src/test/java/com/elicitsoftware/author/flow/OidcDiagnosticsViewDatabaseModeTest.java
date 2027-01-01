@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OidcDiagnosticsViewDatabaseModeTest extends QuarkusBrowserlessTest {
 
     @Test
-    @TestSecurity(user = "oidc.dbmode.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "oidc.dbmode.admin", roles = {"survey_author_admin"})
     void theDatabaseModeIsNamed() {
         String info = find(Pre.class, navigate(OidcDiagnosticsView.class)).single().getText();
         assertTrue(info.contains("Authorization Mode: DATABASE"), info);

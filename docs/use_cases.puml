@@ -1,5 +1,5 @@
 @startuml Use Cases Overview
-' Source: docs/requirements.md (revised 2026-09-17 for the .elicit export workflow)
+' Source: docs/requirements.md (revised 2026-09-17 for the .esurvey export workflow)
 left to right direction
 
 actor "Survey Author" as author
@@ -132,7 +132,7 @@ author --> UC007
 author --> UC008
 author --> UC009
 author --> UC010
-UC008 --> adminapp : .elicit file
+UC008 --> adminapp : .esurvey file
 
 ' Question Authoring
 author --> UC011

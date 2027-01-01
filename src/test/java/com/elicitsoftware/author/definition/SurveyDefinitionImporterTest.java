@@ -42,10 +42,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-005 Import Survey Definition. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 public class SurveyDefinitionImporterTest {
 
-    static final Path SAMPLE = Path.of("samples", "ElicitDesigner.elicit");
+    static final Path SAMPLE = Path.of("samples", "ElicitDesigner.esurvey");
 
     @Inject
     SurveyDefinitionImporter importer;

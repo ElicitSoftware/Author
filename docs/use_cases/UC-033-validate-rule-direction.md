@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role.
+- The author is signed in with the `survey_author` role.
 - The designer board is open for a survey with at least one rule, or the author is creating one (UC-019).
 
 ## Main Success Scenario

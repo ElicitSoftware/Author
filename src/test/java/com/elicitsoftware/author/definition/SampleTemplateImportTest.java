@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * UC-005: the umbrella's keyless templates ({@code ../samples/*.template.elicit}) are the Family
+ * UC-005: the umbrella's keyless templates ({@code ../samples/*.template.esurvey}) are the Family
  * History Survey and the census sample with every key cleared, for an author to build a survey
  * of their own on. Import definition is the only way one reaches Author, so this holds each to
  * it: the whole file imports, every key is minted (C-017), the result validates (UC-007), and a
@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class SampleTemplateImportTest {
 
     /** The umbrella's samples; Author sits inside the umbrella checkout (see scripts/sync-survey-schema.sh). */
@@ -57,7 +57,7 @@ class SampleTemplateImportTest {
     ExportValidation validation;
 
     @ParameterizedTest
-    @ValueSource(strings = {"family-history-survey.template.elicit", "census-household-survey.template.elicit"})
+    @ValueSource(strings = {"family-history-survey.template.esurvey", "census-household-survey.template.esurvey"})
     @TestTransaction
     void aKeylessTemplateImportsWholeWithMintedKeysAndValidates(String file) throws IOException {
         Path template = SAMPLES.resolve(file);

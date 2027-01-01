@@ -79,8 +79,8 @@ class ElicitI18NProviderTest {
     void parameters_areFormatted_onlyWhenGiven() {
         ElicitI18NProvider p = curated();
 
-        assertEquals("Imported family-history-survey.elicit",
-                p.getTranslation("importDefinitionView.imported", Locale.ENGLISH, "family-history-survey.elicit"));
+        assertEquals("Imported family-history-survey.esurvey",
+                p.getTranslation("importDefinitionView.imported", Locale.ENGLISH, "family-history-survey.esurvey"));
         assertEquals("Import failed: {0}", p.getTranslation("importDefinitionView.importFailed", Locale.ENGLISH),
                 "no params given: the value is returned as-is, not run through MessageFormat");
     }

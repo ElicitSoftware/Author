@@ -7,7 +7,7 @@ import path from 'node:path';
 export const BASE = process.env.AUTHOR_URL || 'http://localhost:8084';
 /** The definition video 15 imports and video 16 deletes: a sample of the umbrella's. */
 export const IMPORTED = process.env.VIDEO_IMPORT
-  || path.resolve(import.meta.dirname, '../../../../samples/census-household-survey.template.elicit');
+  || path.resolve(import.meta.dirname, '../../../../samples/census-household-survey.template.esurvey');
 export const IMPORTED_NAME = process.env.VIDEO_IMPORT_NAME || 'Census Household Survey';
 export const SURVEY = 'FamilyHistory';
 export const TITLE = 'Family Health History';

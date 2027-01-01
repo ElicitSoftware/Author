@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * UC-001 / UC-002: the shell shows authoring navigation only to holders of {@code elicit_author}
+ * UC-001 / UC-002: the shell shows authoring navigation only to holders of {@code survey_author}
  * and carries the branded header.
  */
 @QuarkusTest
@@ -50,7 +50,7 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "mainlayout.author", roles = {"elicit_author"})
+    @TestSecurity(user = "mainlayout.author", roles = {"survey_author"})
     void authorSeesAuthoringNavigation() {
         MainLayout layout = attachLayout();
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.surveys")));
@@ -59,30 +59,30 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "mainlayout.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "mainlayout.admin", roles = {"survey_author_admin"})
     void adminRoleAloneDoesNotGrantAuthoring() {
         MainLayout layout = attachLayout();
-        assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.surveys")), "elicit_author_admin must not imply elicit_author (UC-002 BR-001)");
+        assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.surveys")), "survey_author_admin must not imply survey_author (UC-002 BR-001)");
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.logout")));
-        // UC-034..UC-038: elicit_author_admin sees the System section and its five entries.
-        assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.system")), "elicit_author_admin should see the System section");
+        // UC-034..UC-038: survey_author_admin sees the System section and its five entries.
+        assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.system")), "survey_author_admin should see the System section");
         // UC-055 / UC-056: and the Access section with its user list.
-        assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.access")), "elicit_author_admin should see the Access section");
+        assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.access")), "survey_author_admin should see the Access section");
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.accessUsers")));
         // UC-054: and the authors of every survey.
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.accessSurveys")));
         for (String entry : List.of("systemOverview", "systemDatabase", "systemBranding", "systemConnections", "systemOidc")) {
-            assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav." + entry)), "elicit_author_admin should see System > " + entry);
+            assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav." + entry)), "survey_author_admin should see System > " + entry);
         }
     }
 
     @Test
-    @TestSecurity(user = "mainlayout.author.only", roles = {"elicit_author"})
+    @TestSecurity(user = "mainlayout.author.only", roles = {"survey_author"})
     void authorRoleAloneDoesNotSeeSystem() {
         MainLayout layout = attachLayout();
         assertTrue(hasNavItem(layout, layout.getTranslation("mainLayout.nav.surveys")));
-        assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.system")), "elicit_author alone must not see the System section");
-        assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.access")), "elicit_author alone must not see the Access section");
+        assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.system")), "survey_author alone must not see the System section");
+        assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.access")), "survey_author alone must not see the Access section");
         assertFalse(hasNavItem(layout, layout.getTranslation("mainLayout.nav.systemOidc")));
     }
 
@@ -96,7 +96,7 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "mainlayout.author", roles = {"elicit_author"})
+    @TestSecurity(user = "mainlayout.author", roles = {"survey_author"})
     void headerCarriesBrandedTitle() {
         MainLayout layout = attachLayout();
         Anchor title = find(Anchor.class, layout).withClassName("brand-title").single();
@@ -109,7 +109,7 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
      * manual is covered by {@code MissingManualTest}.
      */
     @Test
-    @TestSecurity(user = "mainlayout.author", roles = {"elicit_author"})
+    @TestSecurity(user = "mainlayout.author", roles = {"survey_author"})
     void authorReachesTheManual() {
         MainLayout layout = attachLayout();
 
@@ -124,7 +124,7 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
 
     /** UC-039 A4: the manual is authoring documentation, so it is not offered without the role. */
     @Test
-    @TestSecurity(user = "mainlayout.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "mainlayout.admin", roles = {"survey_author_admin"})
     void adminRoleAloneIsNotOfferedTheManual() {
         MainLayout layout = attachLayout();
         assertEquals(0, find(Anchor.class, layout).withClassName("header-manual-link").all().size());
@@ -132,7 +132,7 @@ class MainLayoutTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "mainlayout.author", roles = {"elicit_author"})
+    @TestSecurity(user = "mainlayout.author", roles = {"survey_author"})
     void afterNavigationDoesNotThrow() {
         MainLayout layout = attachLayout();
         assertDoesNotThrow(() -> UI.getCurrent().navigate(SurveysView.class));

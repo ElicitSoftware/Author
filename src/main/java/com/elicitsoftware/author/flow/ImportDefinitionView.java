@@ -44,7 +44,7 @@ import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.util.List;
 
-/** Import a {@code .elicit} definition into Author as a new working copy (UC-005). */
+/** Import a {@code .esurvey} definition into Author as a new working copy (UC-005). */
 @Route(value = "import", layout = MainLayout.class)
 @RolesAllowed(AuthorRoles.AUTHOR)
 public class ImportDefinitionView extends VerticalLayout implements HasDynamicTitle {

@@ -88,7 +88,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aSurveyThatPublishesNothingStillGetsAPicker() {
         TranslationsView view = open(survey(null));
 
@@ -111,7 +111,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     /** UC-046 A4, NFR-023: the upload refuses a file over the accepted size before sending it. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void theUploadCarriesTheAcceptedSize() {
         TranslationsView view = open(survey("es-419"));
 
@@ -120,7 +120,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aPublishedLanguageIsPreselectedAndItsStringsListed() {
         TranslationsView view = open(survey("es-419"));
 
@@ -154,7 +154,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     /** UC-043 BR-009: the page opens on the first 50 strings and offers 25, 50 and 100. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void theListOpensOnAPageOfFifty() {
         TranslationsView view = open(longSurvey());
 
@@ -174,7 +174,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     /** UC-043 BR-009, step 3: every string is reachable, however many there are. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void everyStringIsReachedByPaging() {
         TranslationsView view = open(longSurvey());
         int total = view.rows.size();
@@ -201,7 +201,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     /** UC-043 BR-009: another page size or filter starts again at the first page. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aNewPageSizeOrFilterReturnsToTheFirstPage() {
         TranslationsView view = open(longSurvey());
         int total = view.rows.size();
@@ -226,7 +226,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     /** UC-043 BR-009: a save reloads the list and leaves the author on the page being worked on. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void savingATranslationKeepsThePage() {
         TranslationsView view = open(longSurvey());
         test(view.next).click();
@@ -244,7 +244,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     /** UC-043 BR-009: a page the filtered list no longer reaches gives way to the last one. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aPageThatEmptiesGivesWayToTheLastOne() {
         TranslationsView view = open(longSurvey());
         test(view.onlyOutstanding).click();
@@ -265,7 +265,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     /** UC-043 A4, BR-009: with no language chosen there is nothing to page through. */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void thePagerIsHiddenUntilALanguageIsChosen() {
         TranslationsView view = open(survey(null));
 
@@ -274,7 +274,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void choosingAnUnpublishedLanguagePublishesItAndShowsItsStrings() {
         Survey s = survey("ar");
         TranslationsView view = open(s);
@@ -298,7 +298,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void withdrawingALanguageAsksFirstAndOffersItAgain() {
         Survey s = survey("ar,es-419");
         TranslationsView view = open(s);
@@ -321,7 +321,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void withdrawingTheLastLanguageLeavesNothingSelected() {
         Survey s = survey("es-419");
         TranslationsView view = open(s);
@@ -341,7 +341,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
      */
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aReturnedFileIsImportedFromItsBytesAndTheGridReloaded() throws Exception {
         Survey s = survey("es-419");
         TranslationsView view = open(s);
@@ -361,7 +361,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aTypedTagElicitDoesNotCarryIsRefused() {
         Survey s = survey("ar");
         TranslationsView view = open(s);
@@ -377,7 +377,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aTypedTagThatIsNotALanguageIsRefusedAndNothingIsPublished() {
         Survey s = survey("ar");
         TranslationsView view = open(s);
@@ -391,7 +391,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void theBaseLanguageIsRefusedWhenTyped() {
         Survey s = survey("ar");
         TranslationsView view = open(s);
@@ -404,7 +404,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void typingALanguageTheSurveyAlreadyPublishesJustSelectsIt() {
         Survey s = survey("ar,es-419");
         TranslationsView view = open(s);
@@ -417,7 +417,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "translations.author", roles = {"elicit_author"})
+    @TestSecurity(user = "translations.author", roles = {"survey_author"})
     void aPublishedTagElicitDoesNotCarryIsStillOfferedAsUnsupported() {
         Survey s = survey("ar");
         // Seeded on the column directly: publishLanguage would refuse "fr" (UC-044 BR-004), but an
@@ -434,7 +434,7 @@ class TranslationsViewTest extends QuarkusBrowserlessTest {
     }
 
     @Test
-    @TestSecurity(user = "translations.admin", roles = {"elicit_author_admin"})
+    @TestSecurity(user = "translations.admin", roles = {"survey_author_admin"})
     void adminRoleAloneCannotOpenTheTranslationsPage() {
         Survey fixture = Survey.find("name", "AuthorFixture").firstResult();
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,

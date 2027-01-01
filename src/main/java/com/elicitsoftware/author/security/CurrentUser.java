@@ -36,7 +36,7 @@ public class CurrentUser {
     }
 
     /**
-     * Whether the signed-in user holds the authoring role ({@code elicit_author}).
+     * Whether the signed-in user holds the authoring role ({@code survey_author}).
      *
      * @return {@code true} when the user holds the role; {@code false} otherwise
      */

@@ -45,9 +45,9 @@ class AuthorSchemaGrantsTest {
     @ParameterizedTest
     @ValueSource(strings = {"author.users", "author.user_roles", "author.user_surveys"})
     void surveyUserHasFullDmlOn(String table) {
-        assertEquals(true, scalar("SELECT has_schema_privilege('survey_user', 'author', 'USAGE')"));
+        assertEquals(true, scalar("SELECT has_schema_privilege('survey_db_user', 'author', 'USAGE')"));
         for (String privilege : new String[]{"SELECT", "INSERT", "UPDATE", "DELETE"}) {
-            assertEquals(true, scalar("SELECT has_table_privilege('survey_user', '" + table + "', '" + privilege + "')"),
+            assertEquals(true, scalar("SELECT has_table_privilege('survey_db_user', '" + table + "', '" + privilege + "')"),
                     privilege + " on " + table);
         }
     }
@@ -55,7 +55,7 @@ class AuthorSchemaGrantsTest {
     /** C-005: the migrations ran as the schema owner and keep a history of their own. */
     @Test
     void theSchemaBelongsToTheOwnerAndHasItsOwnHistory() {
-        assertEquals("elicit_owner", scalar(
+        assertEquals("survey_db_owner", scalar(
                 "SELECT tableowner FROM pg_tables WHERE schemaname = 'author' AND tablename = 'users'"));
         assertTrue(((Number) scalar("SELECT count(*) FROM author.flyway_author_history WHERE success")).intValue() >= 1);
     }
@@ -74,7 +74,7 @@ class AuthorSchemaGrantsTest {
             entityManager.createNativeQuery("INSERT INTO author.users (username) VALUES ('grants.check')")
                     .executeUpdate();
             entityManager.createNativeQuery("INSERT INTO author.user_roles (user_id, role_name) "
-                    + "SELECT id, 'elicit_admin' FROM author.users WHERE username = 'grants.check'").executeUpdate();
+                    + "SELECT id, 'survey_admin' FROM author.users WHERE username = 'grants.check'").executeUpdate();
         }));
     }
 }

@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- The author administrator is authenticated and holds the `elicit_author_admin` role (UC-001).
+- The author administrator is authenticated and holds the `survey_author_admin` role (UC-001).
 
 ## Main Success Scenario
 
@@ -61,7 +61,7 @@
 
 ### A5: A person without an Author role signs in
 
-**Trigger:** The session holds neither `elicit_author` nor `elicit_author_admin` (step 5)  
+**Trigger:** The session holds neither `survey_author` nor `survey_author_admin` (step 5)  
 **Flow:**
 
 1. The system adds no user and changes none.
@@ -77,7 +77,7 @@
 
 ### A7: The user is the only author administrator
 
-**Trigger:** In the `DATABASE` authorization mode, the user being deactivated is the only active user who holds `elicit_author_admin` in Author (step 2)  
+**Trigger:** In the `DATABASE` authorization mode, the user being deactivated is the only active user who holds `survey_author_admin` in Author (step 2)  
 **Flow:**
 
 1. The system refuses the change and says that another user must be made an author administrator first (UC-056 BR-009).
@@ -120,7 +120,7 @@ A user is identified by the name the identity provider signs the person in with,
 
 ### BR-002: Only holders of an Author role are recorded at sign-in
 
-A person who signs in with neither `elicit_author` nor `elicit_author_admin` is not added, so the list holds Author's users and not everyone the provider knows.
+A person who signs in with neither `survey_author` nor `survey_author_admin` is not added, so the list holds Author's users and not everyone the provider knows.
 
 ### BR-003: A user is recorded once per session
 
@@ -148,7 +148,7 @@ Once a user is added the username is fixed, because roles and grants hang on it.
 
 ### BR-009: Users are local
 
-Users are never written to a `.elicit` file and never reach a site (C-029).
+Users are never written to a `.esurvey` file and never reach a site (C-029).
 
 ---
 

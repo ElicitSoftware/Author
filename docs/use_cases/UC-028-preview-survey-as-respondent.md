@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role and is granted on the survey (UC-053).
+- The author is signed in with the `survey_author` role and is granted on the survey (UC-053).
 - The survey exists in Author and has an address path (UC-004).
 - The preview Survey runs on Author's database with auto-registration off (BR-003), and Author is configured with its address (BR-004).
 

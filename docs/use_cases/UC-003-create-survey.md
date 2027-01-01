@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- The author is signed in with the `elicit_author` role (UC-001, UC-002).
+- The author is signed in with the `survey_author` role (UC-001, UC-002).
 - The author is on the Surveys page.
 
 ## Main Success Scenario

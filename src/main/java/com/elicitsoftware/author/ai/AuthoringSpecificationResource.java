@@ -25,7 +25,7 @@ import java.io.InputStream;
  * Serves the packaged AI authoring specification at {@code /api/authoring-spec} (UC-042 step 2).
  * <p>
  * The specification is authoring documentation, so it is gated on the authoring role exactly as
- * the manual and the authoring views are: a signed-in user without {@code elicit_author} is
+ * the manual and the authoring views are: a signed-in user without {@code survey_author} is
  * refused. A build that carries no specification answers 404, and the navigation does not offer
  * it in the first place (UC-042 A5).
  */

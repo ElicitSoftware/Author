@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** UC-021 Assign, UC-022 Reassign, UC-023 Manage Entries, UC-024 Preview Impact. */
 @QuarkusTest
 @QuarkusTestResource(PostgresTestResource.class)
-@TestSecurity(user = "test.author", roles = {"elicit_author"})
+@TestSecurity(user = "test.author", roles = {"survey_author"})
 class ReportingServiceTest {
 
     @Inject
@@ -114,7 +114,7 @@ class ReportingServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "reporting.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reporting.author", roles = {"survey_author"})
     void assign_storesTheChosenScopeAndMintsAKey() {
         Survey s = fixture();
         StructureNode q2 = node(s, StructureNode.Kind.QUESTION, "FixtureQ2");
@@ -128,7 +128,7 @@ class ReportingServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "reporting.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reporting.author", roles = {"survey_author"})
     void assign_refusesADuplicateOnTheSameScope() {
         Survey s = fixture();
         StructureNode q4 = node(s, StructureNode.Kind.QUESTION, "FixtureQ4");
@@ -154,7 +154,7 @@ class ReportingServiceTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "reporting.author", roles = {"elicit_author"})
+    @TestSecurity(user = "reporting.author", roles = {"survey_author"})
     void reassign_recordsTheRetroactiveChangeUntilExport() {
         Survey s = fixture();
         Assignment age = service.assignments(s.id).stream().filter(a -> a.metadata().ontology.tag.equals("Age")).findFirst().orElseThrow();

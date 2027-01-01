@@ -1,8 +1,8 @@
 # FHHS through the ElicitSurvey Designer — a researcher's answers
 
-These are the answers a researcher gave to `ElicitDesigner.elicit` while trying to
+These are the answers a researcher gave to `ElicitDesigner.esurvey` while trying to
 recreate the Family Health History Survey (FHHS) from memory of the running survey.
-`generate_fhhs_base.py` transcribes them, plus the author notes, into `fhhs_base.elicit`.
+`generate_fhhs_base.py` transcribes them, plus the author notes, into `fhhs_base.esurvey`.
 
 ## Survey identity
 
