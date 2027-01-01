@@ -6,13 +6,13 @@
 **Use Case Name:** Draft a Definition Outside Author  
 **Primary Actor:** Survey Author  
 **Secondary Actor:** AI Agent (any vendor, in the author's own session)  
-**Goal:** Describe a wanted survey to an AI agent, away from Author and without a running Elicit installation, and receive a `.elicit` draft that Author imports as an ordinary working copy, so that the author starts from a structured draft instead of an empty survey.  
+**Goal:** Describe a wanted survey to an AI agent, away from Author and without a running ElicitSurvey installation, and receive a `.elicit` draft that Author imports as an ordinary working copy, so that the author starts from a structured draft instead of an empty survey.  
 **Status:** Implemented  
 **Requirements:** [FR-048, FR-063, NFR-017, C-022](../requirements.md)
 
 ## Preconditions
 
-- The author has access to an AI session. The agent needs no access to this source tree, to any database, or to a running Elicit installation.
+- The author has access to an AI session. The agent needs no access to this source tree, to any database, or to a running ElicitSurvey installation.
 - The author has the AI authoring specification, or can reach an Author that carries it: Author offers it on its *Draft with AI* page to anyone signed in with the `elicit_author` role, and the same document is `docs/ai/AUTHORING_FROM_AI.md` in this repository.
 - To import the result afterwards, the author is signed in to Author with the `elicit_author` role.
 
@@ -90,7 +90,7 @@
 
 ### BR-001: The specification is self-contained
 
-The document must be usable by an agent with no access to Elicit's source, database or running services. Anything it needs — the model, the layouts, the id tables, the rules, a worked example — is in the document.
+The document must be usable by an agent with no access to ElicitSurvey's source, database or running services. Anything it needs — the model, the layouts, the id tables, the rules, a worked example — is in the document.
 
 It also says where the public source is: the Survey runtime, the Admin application that installs a definition, Author itself, the deployed Family History Survey, and the sample definitions, each by repository address and by the files worth reading first. An agent that can browse reads how a rule is evaluated or a record is parsed instead of inferring it; the first draft that used a Repeat per selected item was written by an agent that had the code beside it. The links are further reading, never a dependency: nothing the document requires of a draft is stated only behind a link, and an agent that cannot follow them loses nothing it needs.
 

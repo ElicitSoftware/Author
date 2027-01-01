@@ -828,7 +828,7 @@ Every row is one key in `translations.properties`. Return a file `translations_<
 | `systemOverviewView.setting.datasourcePassword` | password of the database user Author connects as | System overview · purpose of a required setting | 60 |  |
 | `systemOverviewView.setting.ownerPassword` | password of the owner database user that runs migrations | System overview · purpose of a required setting; the owner is the database user that owns the schema | 70 |  |
 | `systemOverviewView.setting.oidcSecret` | client secret registered with the identity provider | System overview · purpose of a required setting | 60 |  |
-| `systemOverviewView.setting.serviceToken` | service token Author sends to the preview Survey | System overview · purpose of a required setting; the service token is the secret Elicit's applications authenticate each other with | 70 |  |
+| `systemOverviewView.setting.serviceToken` | service token Author sends to the preview Survey | System overview · purpose of a required setting; the service token is the secret ElicitSurvey's applications authenticate each other with | 70 |  |
 | `systemOverviewView.serviceToken.developmentValue` | {0} is the development value. Replace it before this Author is used at a real site. | System overview · warning below the required settings | 140 | params: {0} = environment variable name |
 | `systemDatabaseView.pageTitle` | System Database | System database · browser tab title | 40 |  |
 | `systemDatabaseView.title` | Database | System database · page heading | 30 |  |

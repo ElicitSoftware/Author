@@ -12,7 +12,7 @@
 ## Preconditions
 
 - The administrator holds the installation manual for the Author release being installed, from that release or built from its sources (UC-051).
-- A PostgreSQL cluster carrying the roles the Elicit database image creates is available, either a site's cluster or one of Author's own.
+- A PostgreSQL cluster carrying the roles the ElicitSurvey database image creates is available, either a site's cluster or one of Author's own.
 - An OIDC provider is available, on which the administrator can create a client and roles.
 - A container runtime is available. Author and its preview are released as container images only (BR-007).
 
@@ -21,7 +21,7 @@
 1. The administrator opens the installation manual and confirms from its title page that its version is the release being installed.
 2. The system's manual explains what Author is and what it needs: a database of its own, an OIDC client, a preview Survey, and the brand and translations directories. It states that Author calls neither Survey, Admin, FHHS nor Pedigree at a site, and that the exported `.elicit` file is the only thing that travels from Author to a site.
 3. The administrator works through the prerequisites checklist.
-4. The administrator provisions the `author` database following the manual: creating it in the cluster, granting it to the Elicit roles, and creating the `survey` schema owned by `elicit_owner`. The tables are left to the preview Survey's migrations (BR-002).
+4. The administrator provisions the `author` database following the manual: creating it in the cluster, granting it to the ElicitSurvey roles, and creating the `survey` schema owned by `elicit_owner`. The tables are left to the preview Survey's migrations (BR-002).
 5. The administrator creates the `elicit-author` client at the identity provider, with its redirect and post-logout URIs and its secret. They create the client's two roles, `elicit_author` and `elicit_author_admin`, and grant each to the people who need it (BR-003).
 6. The administrator starts the preview Survey: a Survey instance of the same release, pointed at the `author` database, with the preview settings the manual lists and the deployment's service token (BR-008). They wait for it to report ready. On its first start it builds the `survey` schema there.
 7. The administrator starts Author with its database, its client secret, the same service token as the preview, the identity provider's address, the preview Survey's addresses (the one Author calls and, when it differs, the one a browser opens), and the brand and translations directories. The values are taken from the configuration reference, which marks each setting as one to set, one that may be set, or one to leave alone, and identifies every secret.
@@ -52,7 +52,7 @@
 
 ### A3: Installing with the umbrella's compose file
 
-**Trigger:** The administrator runs Elicit from the umbrella checkout with Docker Compose (step 4)  
+**Trigger:** The administrator runs ElicitSurvey from the umbrella checkout with Docker Compose (step 4)  
 **Flow:**
 
 1. The manual states that the compose file already creates the `author` database on a fresh data directory, starts the preview Survey and Author in the right order, and that the umbrella's realm already carries the `elicit-author` client and its roles.

@@ -1,4 +1,4 @@
-# FHHS through the Elicit Designer — a researcher's answers
+# FHHS through the ElicitSurvey Designer — a researcher's answers
 
 These are the answers a researcher gave to `ElicitDesigner.elicit` while trying to
 recreate the Family Health History Survey (FHHS) from memory of the running survey.

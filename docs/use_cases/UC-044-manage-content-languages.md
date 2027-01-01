@@ -77,13 +77,13 @@ The published set says what the survey offers; what a respondent is offered at a
 
 The definition file carries every language the survey publishes. There is no per-site export: one revision is one file, distributed to every site, and a site's own mount decides what its respondents see.
 
-### BR-004: Only a language Elicit carries may be published
+### BR-004: Only a language ElicitSurvey carries may be published
 
 A content language must be one of the languages the applications themselves are translated into, named by `author.content.languages` and curated by ElicitSoftware. The reason is BR-002: a language the chrome does not have is never served, so content published in one would reach no respondent at any site. Offering the author a free choice invites work that is accepted, exported, distributed and then silently never shown.
 
 A language outside that set is refused wherever it is chosen or typed, with the route to getting one: ElicitSoftware translates the applications into it and adds it to the curated translations (the umbrella's `elicit-i18n/`), which sites mount. An author cannot get ahead of the curated set, which is the cost of never producing unshowable work.
 
-One exception, and it is about removal rather than authoring: a survey that already publishes a language Elicit does not carry — from an imported definition, or from before the set was curated — keeps showing it, marked, so that an author can see what the survey publishes and take it back out. Saving such a survey is allowed; adding such a language is not.
+One exception, and it is about removal rather than authoring: a survey that already publishes a language ElicitSurvey does not carry — from an imported definition, or from before the set was curated — keeps showing it, marked, so that an author can see what the survey publishes and take it back out. Saving such a survey is allowed; adding such a language is not.
 
 A tag is written in the same form the chrome bundles use (`es-419`, `ar`), so the two sets can be intersected without guessing.
 

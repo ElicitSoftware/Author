@@ -1,6 +1,6 @@
-# AI Assistant Guidelines for Elicit Survey Platform
+# AI Assistant Guidelines for ElicitSurvey Platform
 
-This document provides comprehensive guidance for AI coding assistants (GitHub Copilot, Cursor, ChatGPT, Claude, etc.) when working with the Elicit Survey Platform codebase.
+This document provides comprehensive guidance for AI coding assistants (GitHub Copilot, Cursor, ChatGPT, Claude, etc.) when working with the ElicitSurvey platform codebase.
 
 > **Note on versioned entities:** the code examples below (e.g. `Survey`,
 > `Question`) predate the shared schema's Kimball Type 2 versioning of
@@ -700,7 +700,7 @@ public class SurveyService {
 > updated in place. Their write pattern is "close the current version,
 > insert a new version row under the same durable key" — see
 > `docs/scd-contract.md`. No reusable service for that pattern exists yet
-> anywhere in the Elicit codebase; designing it is part of this project's
+> anywhere in the ElicitSurvey codebase; designing it is part of this project's
 > scope.
 
 ## Error Handling Patterns

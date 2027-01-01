@@ -1,4 +1,4 @@
-# Creating Complex Surveys Using Elicit Authoring Tool (FHHS as Test Case)
+# Creating Complex Surveys Using ElicitSurvey Author (FHHS as Test Case)
 
 *A comprehensive TDD guide for creating complex family health history surveys using the proposed visual survey authoring tool*
 

@@ -5,7 +5,7 @@
 **Use Case ID:** UC-029  
 **Use Case Name:** Explain the Survey Model  
 **Primary Actor:** Survey Author  
-**Goal:** Understand how an Elicit survey is put together — the nested containers, the default path, and the rules that connect them — using the same vocabulary and glyphs the designer uses, so that the designer is understandable on first use.  
+**Goal:** Understand how a survey in ElicitSurvey is put together — the nested containers, the default path, and the rules that connect them — using the same vocabulary and glyphs the designer uses, so that the designer is understandable on first use.  
 **Status:** Implemented  
 **Requirements:** [FR-034, FR-064, NFR-007](../requirements.md)
 
@@ -59,7 +59,7 @@ Every idea the diagram shows is also stated in text, and glyphs carry an accessi
 
 The guide explains these ideas, one section each, in this order:
 
-1. Elicit is a decision tree — the respondent walks a path, and answers decide what comes next.
+1. ElicitSurvey is a decision tree — the respondent walks a path, and answers decide what comes next.
 2. Containers nest — a survey holds steps, a step holds sections, a section holds questions; what each is for the respondent and for the author.
 3. Order is the default path — steps, sections and questions run in display order unless a rule says otherwise. Only the first step is built when a respondent signs in; everything after it is built just in time by a rule, usually Field exists → Show, so every later step, section or question needs one (FR-064, UC-007 BR-012).
 4. Rules are the arrows — a rule reads one upstream question's answer, compares it with an operator and a reference value, and performs an action on one downstream target: SHOW, REPEAT or TEXT.

@@ -11,7 +11,7 @@
 
 ## Preconditions
 
-- Author is checked out inside the Elicit umbrella checkout, which carries the shared brand package (`../docs/manual/elicit-brand.sty`).
+- Author is checked out inside the ElicitSurvey umbrella checkout, which carries the shared brand package (`../docs/manual/elicit-brand.sty`).
 - A container runtime is available and running.
 
 ## Main Success Scenario
@@ -94,7 +94,7 @@ A build that supplies neither version nor date renders both as "unknown". The fi
 
 ### BR-002: One brand package for every manual
 
-The installation manual is typeset with the umbrella's `docs/manual/elicit-brand.sty`, the package the platform's installation manual uses, read in place rather than copied (C-028). It is typeset in the Elicit default brand regardless of which brand any deployment mounts. Its command and SQL listings use the package's copy-safe verbatim environments (NFR-022).
+The installation manual is typeset with the umbrella's `docs/manual/elicit-brand.sty`, the package the platform's installation manual uses, read in place rather than copied (C-028). It is typeset in the ElicitSurvey default brand regardless of which brand any deployment mounts. Its command and SQL listings use the package's copy-safe verbatim environments (NFR-022).
 
 ### BR-003: Drift from the code fails the build
 
