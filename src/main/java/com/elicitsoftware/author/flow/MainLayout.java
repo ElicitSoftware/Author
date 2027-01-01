@@ -108,7 +108,8 @@ public class MainLayout extends AppLayout implements AfterNavigationListener {
         try {
             Image logo = new Image();
             logo.setSrc(brandUtil.getIconResourcePath(brandInfo));
-            logo.setAlt(getTranslation("common.logoAlt", brandInfo.getDisplayName(getLocale())));
+            logo.setAlt(getTranslation("common.logoAlt", brandInfo.isDefaultBrand()
+                    ? BrandUtil.BrandInfo.PRODUCT_NAME : brandInfo.getDisplayName(getLocale())));
             logo.addClassName("logo");
             Div logoContainer = new Div(logo);
             logoContainer.addClassName("logo-container");
